@@ -7,4 +7,9 @@
     # Deduplicate inputs by automatically adding `follows` entries
     inputs.flake-file.flakeModules.auto-follow
   ];
+
+  # Separate outputs to keep flake.nix lean
+  flake-file.outputs = ''
+    inputs: import ./outputs.nix inputs
+  '';
 }
