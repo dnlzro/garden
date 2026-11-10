@@ -10,9 +10,17 @@
         programs = {
           dprint = {
             enable = true;
-            includes = [ "*.md" ];
+            includes = [
+              "*.md"
+              "*.{json,jsonc}"
+            ];
             settings = {
-              plugins = pkgs.dprint-plugins.getPluginList (plugins: with plugins; [ dprint-plugin-markdown ]);
+              plugins = pkgs.dprint-plugins.getPluginList (
+                plugins: with plugins; [
+                  dprint-plugin-markdown
+                  dprint-plugin-json
+                ]
+              );
               markdown = {
                 textWrap = "never";
               };

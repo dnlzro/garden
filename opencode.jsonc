@@ -1,0 +1,13 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "references": {
+    "den": {
+      "repository": "denful/den",
+      "description": "Use for Den source code and module patterns",
+    },
+    "sini-config": {
+      "repository": "sini/nix-config",
+      "description": "Use for example flake using Den",
+    },
+  },
+}
