@@ -1,5 +1,4 @@
-{ inputs, ... }:
-{
+{ inputs, ... }: {
   imports = [
     # Use flake-file with:
     # - flake-parts, for modular configuration

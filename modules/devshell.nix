@@ -3,14 +3,16 @@
 
   imports = lib.optional (inputs ? devshell) inputs.devshell.flakeModule;
 
-  perSystem = { pkgs, ... }: lib.optionalAttrs (inputs ? devshell) {
-    devshells = {
-      default.devshell = {
-        packages = with pkgs; [
-          nixd
-          nh
-        ];
+  perSystem =
+    { pkgs, ... }:
+    lib.optionalAttrs (inputs ? devshell) {
+      devshells = {
+        default.devshell = {
+          packages = with pkgs; [
+            nixd
+            nh
+          ];
+        };
       };
     };
-  };
 }
