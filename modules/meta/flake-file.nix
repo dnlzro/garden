@@ -1,6 +1,6 @@
 { inputs, ... }: {
   imports = [
-    # Use flake-file with:
+    # Enables flake-file with:
     # - flake-parts, for modular configuration
     # - import-tree, for automatically importing all files under /modules
     inputs.flake-file.flakeModules.dendritic

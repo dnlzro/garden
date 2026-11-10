@@ -24,7 +24,6 @@
             strict = true;
           };
           statix.enable = true;
-          # TODO: Add https://github.com/Swarsel/pedantix
         };
         settings.excludes = [ "flake.nix" ];
       };
