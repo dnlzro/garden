@@ -22,10 +22,7 @@ let
     Docked apps are set through Home Manager, so each user pins their own apps.
   '';
 
-  # A producer for this quirk is either a plain value or a function of args.
-  # If it's a function, call it with only the args it asks for (filtered from
-  # the args the module was given; see usage below).
-  resolve = args: v: if lib.isFunction v then v (lib.intersectAttrs (lib.functionArgs v) args) else v;
+  batteries = import ./_lib.nix { inherit lib; };
 in
 {
   den.quirks.dock-apps.description = ''
@@ -37,20 +34,13 @@ in
     inherit description;
 
     __functor = _self: apps: _: {
-      name = "dock-apps(${builtins.concatStringsSep "," (map (a: a.name or "<anon>") apps)})";
+      name = batteries.name "dock-apps" apps;
 
-      homeManager =
-        args@{ inputs', pkgs, ... }:
-        {
-          targets.darwin.defaults."com.apple.dock".persistent-apps = lib.unique (
-            lib.flatten (
-              map (
-                a:
-                resolve args (a.dock-apps or (throw "dock-apps: ${a.name or "aspect"} does not declare dock-apps"))
-              ) apps
-            )
-          );
-        };
+      homeManager = args: {
+        targets.darwin.defaults."com.apple.dock".persistent-apps = lib.unique (
+          lib.flatten (batteries.collectQuirk "dock-apps" "dock-apps" args apps)
+        );
+      };
     };
   };
 }
