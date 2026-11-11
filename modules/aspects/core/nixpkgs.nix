@@ -4,6 +4,7 @@
       config = {
         nixpkgs = {
           config.allowUnfree = true;
+          overlays = [ (_: _: { local = self'.packages; }) ];
         };
       }
       # Only set when the home-manager module is imported (i.e. the host has a
