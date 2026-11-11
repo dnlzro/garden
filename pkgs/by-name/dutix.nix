@@ -1,0 +1,35 @@
+{
+  buildGoModule,
+  fetchFromGitHub,
+  go_1_27,
+  lib,
+}:
+(buildGoModule.override { go = go_1_27; }) (finalAttrs: {
+  pname = "dutix";
+  version = "0.5.0";
+
+  src = fetchFromGitHub {
+    owner = "jackchuka";
+    repo = "dutix";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-x3lQufJRCQxJ786YUxZGEn0u2hH+4EgDIBueB2EfwbI=";
+  };
+
+  vendorHash = "sha256-fLe3UzsN7uM5GKdoGY5ag9+H+Fav51ZcK1J/h5hYDes=";
+
+  subPackages = [ "cmd/dutix" ];
+
+  ldflags = [
+    "-s"
+    "-w"
+    "-X github.com/jackchuka/dutix/internal/version.Version=${finalAttrs.version}"
+  ];
+
+  meta = {
+    description = "Manage default apps for file extensions, UTIs and URL schemes on macOS";
+    homepage = "https://github.com/jackchuka/dutix";
+    license = lib.licenses.mit;
+    platforms = lib.platforms.darwin;
+    mainProgram = "dutix";
+  };
+})
