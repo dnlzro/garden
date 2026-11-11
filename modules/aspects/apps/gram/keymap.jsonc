@@ -1,0 +1,20 @@
+[
+  {
+    "context": "Workspace",
+    "bindings": {
+      // Toggles the "Focus" settings profile
+      //
+      // NOTE: Gram has no action to switch to a named profile. The picker
+      // lists "Disabled" followed by each profile, opens on the active one,
+      // and wraps around. So when there's only one profile, this sequence
+      // toggles it.
+      "cmd-k f": [
+        "action::Sequence",
+        [
+          "settings_profile_selector::Toggle",
+          ["workspace::SendKeystrokes", "down enter"],
+        ],
+      ],
+    },
+  },
+]
