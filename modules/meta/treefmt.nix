@@ -13,14 +13,21 @@
             includes = [
               "*.md"
               "*.{json,jsonc}"
+              "*.toml"
+              "*.{sh,bash}"
             ];
             settings = {
-              plugins = pkgs.dprint-plugins.getPluginList (
-                plugins: with plugins; [
-                  dprint-plugin-markdown
-                  dprint-plugin-json
-                ]
-              );
+              plugins =
+                pkgs.dprint-plugins.getPluginList (
+                  plugins: with plugins; [
+                    dprint-plugin-markdown
+                    dprint-plugin-json
+                    dprint-plugin-toml
+                  ]
+                )
+                ++ [
+                  "${pkgs.callPackage ../../pkgs/by-name/dprint-plugin-shuck.nix { }}/plugin.wasm"
+                ];
               markdown = {
                 textWrap = "never";
               };
