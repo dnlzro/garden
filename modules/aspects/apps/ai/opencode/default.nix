@@ -1,0 +1,75 @@
+{ aspectPath, lib, ... }: {
+  flake-file.inputs.llm-agents.url = "github:numtide/llm-agents.nix";
+
+  den.aspects = lib.setAttrByPath aspectPath {
+    homeManager =
+      {
+        config,
+        inputs',
+        pkgs,
+        ...
+      }:
+      let
+        llm = inputs'.llm-agents.packages;
+
+        # llm-agents ships OpenCode v2 as `opencode2`, not `opencode` (as
+        # upstream); re-expose to match
+        opencode = pkgs.symlinkJoin {
+          name = "opencode-${lib.getVersion llm.opencode2}";
+          paths = [ llm.opencode2 ];
+          meta = llm.opencode2.meta // {
+            mainProgram = "opencode";
+          };
+          postBuild = "ln -s $out/bin/opencode2 $out/bin/opencode";
+        };
+      in
+      {
+        programs.opencode = {
+          enable = true;
+          package = opencode;
+          # Provide Anthropic models via Claude Code
+          extraPackages = lib.optional (inputs' ? llm-agents) llm.claude-code;
+          settings = {
+            model = "claude-agent/haiku";
+            shell = lib.getExe pkgs.bash;
+            permissions = [
+              {
+                action = "external_directory";
+                resource = "/nix/store/**";
+                effect = "allow";
+              }
+            ];
+          };
+        };
+
+        home.shellAliases.oc = "opencode";
+
+        xdg.configFile."opencode/cli.json" = config.lib.file.mkRelativeSymlink ./cli.json;
+
+        xdg.configFile."opencode/AGENTS.md" = config.lib.file.mkRelativeSymlink ../AGENTS.md;
+
+        # Add Fish shell completions
+        #
+        # NOTE: `programs.fish.completions` only accepts text, not a derivation
+        # source, so `xdg.configFile` with `runCommand` is the right approach
+        # here.
+        #
+        # NOTE: OpenCode crashes on startup if HOME is read-only, which it is in
+        # the Nix sandbox (HOME=/homeless-shelter), so point it at $TMPDIR.
+        xdg.configFile."fish/completions/opencode.fish".source = pkgs.runCommand "opencode.fish" { } ''
+          export HOME=$TMPDIR
+          ${lib.getExe opencode} --completions fish > $out
+        '';
+
+        # Fish ships with built-in completions for Red Hat OpenShift (`oc`). So
+        # with `oc` aliased to opencode, that runs `opencode completion fish`,
+        # which fails and dumps help text.
+        #
+        # Instead, shadow the built-in completions with a shim that reuses
+        # opencode's completions.
+        programs.fish.completions."oc" = ''
+          complete -c oc --wraps opencode
+        '';
+      };
+  };
+}

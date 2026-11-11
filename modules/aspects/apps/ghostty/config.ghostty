@@ -1,0 +1,12 @@
+# https://ghostty.org/docs/config/reference
+
+auto-update = off
+
+macos-titlebar-style = hidden
+window-padding-x = 12
+window-padding-y = 12
+window-padding-balance = true
+
+font-family = Cultivar
+# Fallback for missing glyphs
+font-family = Symbols Nerd Font

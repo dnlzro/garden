@@ -1,0 +1,54 @@
+{
+  // Appearance
+
+  //// Layout
+
+  "project_panel": {
+    "dock": "right",
+  },
+
+  //// Typography
+
+  "ui_font_family": "Unifora",
+  "ui_font_features": {
+    "cv06": true,
+  },
+  "ui_font_size": 14,
+
+  "buffer_font_family": "Cultivar",
+  "buffer_font_size": 14,
+
+  "soft_wrap": "bounded",
+
+  "relative_line_numbers": "enabled",
+  "gutter": {
+    "min_line_number_digits": 0,
+  },
+
+  // Behaviour
+
+  "restore_on_startup": "empty_tab",
+  "vim_mode": true,
+
+  // Language-specific configuration
+
+  "languages": {
+    "Nix": {
+      "language_servers": ["nixd"],
+    },
+  },
+
+  // Hides non-essential UI. Toggled with cmd-k f (see keymap.jsonc), which
+  // relies on this being the only profile.
+  "profiles": {
+    "Focus": {
+      "title_bar": { "show": false },
+      "tab_bar": { "show": true },
+      "status_bar": { "show": false },
+      "toolbar": { "breadcrumbs": false, "quick_actions": false },
+      "scrollbar": {
+        "show": "never",
+      },
+    },
+  },
+}
