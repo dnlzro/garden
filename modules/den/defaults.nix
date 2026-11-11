@@ -1,6 +1,7 @@
 { lib, den, ... }: {
   den.default.includes = [
     den.batteries.hostname
+    den.batteries.home-symlinks
     den.batteries.inputs'
     den.batteries.self'
   ];
