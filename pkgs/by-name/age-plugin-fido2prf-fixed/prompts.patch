@@ -1,0 +1,127 @@
+diff --git a/fido2prf/cmd/age-plugin-fido2prf/main.go b/fido2prf/cmd/age-plugin-fido2prf/main.go
+index 52b29c0..d088b1a 100644
+--- a/fido2prf/cmd/age-plugin-fido2prf/main.go
++++ b/fido2prf/cmd/age-plugin-fido2prf/main.go
+@@ -46,15 +46,21 @@ func main() {
+ 		return
+ 	}
+ 
+-	p.HandleIdentity(func(data []byte) (age.Identity, error) {
+-		return fido2prf.NewIdentityFromData(data, func() (string, error) {
++	newIdentity := func(data []byte) (*fido2prf.Identity, error) {
++		i, err := fido2prf.NewIdentityFromData(data, func() (string, error) {
+ 			return p.RequestValue("Enter the security key PIN:", true)
+ 		})
++		if err != nil {
++			return nil, err
++		}
++		i.SetNotify(func(msg string) { p.DisplayMessage(msg) })
++		return i, nil
++	}
++	p.HandleIdentity(func(data []byte) (age.Identity, error) {
++		return newIdentity(data)
+ 	})
+ 	p.HandleIdentityAsRecipient(func(data []byte) (age.Recipient, error) {
+-		return fido2prf.NewIdentityFromData(data, func() (string, error) {
+-			return p.RequestValue("Enter the security key PIN:", true)
+-		})
++		return newIdentity(data)
+ 	})
+ 	os.Exit(p.Main())
+ }
+diff --git a/fido2prf/fido2prf.go b/fido2prf/fido2prf.go
+index 53bd73f..a3e62a7 100644
+--- a/fido2prf/fido2prf.go
++++ b/fido2prf/fido2prf.go
+@@ -6,6 +6,7 @@ import (
+ 	"crypto/sha256"
+ 	"encoding/base64"
+ 	"errors"
++	"time"
+ 
+ 	"filippo.io/age"
+ 	"filippo.io/age/plugin"
+@@ -64,12 +65,61 @@ type Identity struct {
+ 	transports   []string
+ 
+ 	getPIN func() (string, error)
++	notify func(string)
++}
++
++// SetNotify sets a function that shows a message to the user, for example to
++// ask them to insert their security key.
++func (i *Identity) SetNotify(f func(string)) {
++	i.notify = f
++}
++
++func (i *Identity) say(msg string) {
++	if i.notify != nil {
++		i.notify(msg)
++	}
++}
++
++// hasBuiltInUV reports whether the device verifies the user on its own (for
++// example, with a fingerprint), as opposed to with a client PIN.
++func hasBuiltInUV(device *libfido2.Device) bool {
++	info, err := device.Info()
++	if err != nil {
++		return false
++	}
++	for _, opt := range info.Options {
++		if opt.Name == "uv" && opt.Value == libfido2.True {
++			return true
++		}
++	}
++	return false
++}
++
++// How long to wait for a security key to be inserted, if none is connected.
++const insertTimeout = 2 * time.Minute
++
++// waitForDevices returns the connected FIDO2 devices. If there are none, it
++// asks the user to insert one and waits for up to insertTimeout.
++func (i *Identity) waitForDevices() ([]*libfido2.DeviceLocation, error) {
++	locs, err := libfido2.DeviceLocations()
++	if err != nil || len(locs) > 0 {
++		return locs, err
++	}
++	i.say("Please insert your security key...")
++	for deadline := time.Now().Add(insertTimeout); time.Now().Before(deadline); {
++		time.Sleep(500 * time.Millisecond)
++		locs, err = libfido2.DeviceLocations()
++		if err != nil || len(locs) > 0 {
++			return locs, err
++		}
++	}
++	return nil, nil
+ }
+ 
+ const label = "age-encryption.org/fido2prf"
+ 
+ func (i *Identity) assert(nonce []byte) ([]byte, error) {
+-	locs, err := libfido2.DeviceLocations()
++	locs, err := i.waitForDevices()
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -100,6 +150,12 @@ func (i *Identity) assert(nonce []byte) ([]byte, error) {
+ 
+ 		// Try built-in user verification first (for devices that handle it
+ 		// on-device). libfido2 returns ErrPinRequired if a client PIN is needed.
++		//
++		// Only devices with built-in UV wait for a touch here. Others fail
++		// straight away, and wait for a touch after the PIN instead.
++		if hasBuiltInUV(device) {
++			i.say("Please touch your security key...")
++		}
+ 		assertion, err := device.Assertion(
+ 			i.relyingParty,
+ 			make([]byte, 32),
+@@ -116,6 +172,7 @@ func (i *Identity) assert(nonce []byte) ([]byte, error) {
+ 			if pinErr != nil {
+ 				return nil, pinErr
+ 			}
++			i.say("Please touch your security key...")
+ 			assertion, err = device.Assertion(
+ 				i.relyingParty,
+ 				make([]byte, 32),
