@@ -22,7 +22,7 @@ let
     Docked apps are set through Home Manager, so each user pins their own apps.
   '';
 
-  batteries = import ./_lib.nix { inherit lib; };
+  batteries = import ../_lib.nix { inherit lib; };
 in
 {
   den.quirks.dock-apps.description = ''
