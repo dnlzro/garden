@@ -44,9 +44,11 @@
     };
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
-      inputs.flake-parts.follows = "flake-parts";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.treefmt-nix.follows = "treefmt-nix";
+      inputs = {
+        flake-parts.follows = "flake-parts";
+        nixpkgs.follows = "nixpkgs";
+        treefmt-nix.follows = "treefmt-nix";
+      };
     };
     mattpocock-skills = {
       url = "github:mattpocock/skills";
@@ -66,6 +68,10 @@
     };
     nixpkgs = {
       url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
+    };
+    pared = {
+      url = "github:4evy/pared";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     pkgs-by-name-for-flake-parts = {
       url = "github:drupol/pkgs-by-name-for-flake-parts";
