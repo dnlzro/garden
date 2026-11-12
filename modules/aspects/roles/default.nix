@@ -4,6 +4,7 @@
       core.nix
       core.nixpkgs
 
+      macos.gitignore
       macos.hushlogin
       macos.link-apps
       macos.pared
