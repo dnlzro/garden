@@ -367,6 +367,26 @@
         "url": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst"
       }
     },
+    "pared": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1791666975,
+        "narHash": "sha256-0wBzJXs0gNb1NKujAWFZMwdsHu/fr6bv6ZG6YoLqv8Q=",
+        "owner": "4evy",
+        "repo": "pared",
+        "rev": "d135233e5855fe850546e038cb67ad6439458a61",
+        "type": "github"
+      },
+      "original": {
+        "owner": "4evy",
+        "repo": "pared",
+        "type": "github"
+      }
+    },
     "pkgs-by-name-for-flake-parts": {
       "locked": {
         "lastModified": 1789628227,
@@ -421,6 +441,7 @@
         "nix-direnv": "nix-direnv",
         "nix-hug": "nix-hug",
         "nixpkgs": "nixpkgs",
+        "pared": "pared",
         "pkgs-by-name-for-flake-parts": "pkgs-by-name-for-flake-parts",
         "treefmt-nix": "treefmt-nix"
       }
