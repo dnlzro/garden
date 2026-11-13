@@ -27,6 +27,7 @@
       apps.vicinae
       apps.git
       apps.jj
+      apps.yt-dlp
       fonts.cultivar
       fonts.nerd-symbols
       macos.bennie
