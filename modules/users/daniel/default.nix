@@ -2,8 +2,14 @@
   den.aspects.daniel = {
     includes = [
       den.batteries.host-aspects
-      (den.batteries.file-handlers [ den.aspects.apps.gram ])
-      (den.batteries.dock-apps [ den.aspects.apps.gram ])
+      (den.batteries.file-handlers [
+        den.aspects.apps.gram
+        den.aspects.apps.browsers.helium
+      ])
+      (den.batteries.dock-apps [
+        den.aspects.apps.browsers.helium
+        den.aspects.apps.gram
+      ])
       (den.batteries.user-shell "fish")
     ]
     ++ (with den.aspects; [
@@ -11,6 +17,7 @@
       apps.ai.skills
       apps.ai.t3code
       apps.ai.parakeet-mlx
+      apps.browsers.helium
       apps.ghostty
       apps.gram
       apps.obsidian
