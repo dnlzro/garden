@@ -1,33 +1,27 @@
-{ aspectPath, lib, ... }: {
+{
+  aspectPath,
+  lib,
+  inputs,
+  ...
+}:
+{
+  flake-file.inputs.vicinae.url = "github:dnlzro/vicinae/fix/preserve-symlinked-config";
+
   den.aspects = lib.setAttrByPath aspectPath {
     homeManager =
       {
         config,
-        inputs',
-        pkgs,
         ...
       }:
       let
         inherit (config.lib.file) mkRelativeSymlink;
-        package = pkgs.local.vicinae-bin;
       in
       {
-        home.packages = [ package ];
+        imports = [ inputs.vicinae.homeManagerModules.default ];
 
-        launchd.agents.vicinae = {
+        programs.vicinae = {
           enable = true;
-          config = {
-            ProgramArguments = [
-              "${package}/Applications/Vicinae.app/Contents/MacOS/vicinae-cli"
-              "server"
-            ];
-            RunAtLoad = true;
-            KeepAlive = {
-              Crashed = true;
-              SuccessfulExit = false;
-            };
-            ProcessType = "Interactive";
-          };
+          launchd.enable = true;
         };
 
         xdg.configFile."vicinae/settings.json" = mkRelativeSymlink ./settings.jsonc;
