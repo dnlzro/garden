@@ -1,4 +1,104 @@
 {
+  "favorites": [
+    {
+      "provider": "opencode",
+      "model": "claude-agent/opus"
+    },
+    {
+      "provider": "opencode",
+      "model": "claude-agent/haiku"
+    },
+    {
+      "provider": "opencode",
+      "model": "claude-agent/sonnet"
+    },
+    {
+      "provider": "opencode",
+      "model": "opencode/deepseek-v4.1-flash-free"
+    }
+  ],
+  "providerModelPreferences": {
+    "opencode": {
+      "hiddenModels": [],
+      "modelOrder": [
+        "claude-agent/haiku",
+        "claude-agent/sonnet",
+        "claude-agent/opus",
+        "opencode/deepseek-v4.1-flash-free",
+        "opencode/beam-free",
+        "opencode/big-pickle",
+        "opencode/claude-fable-5-1",
+        "opencode/claude-fable-5-2",
+        "opencode/claude-haiku-5-5",
+        "opencode/claude-opus-5-5",
+        "opencode/claude-sonnet-5-5",
+        "opencode/deepseek-v4-pro",
+        "opencode/deepseek-v4.1-flash",
+        "claude-agent/claude-fable-5",
+        "claude-agent/claude-fable-5-1",
+        "claude-agent/fable",
+        "opencode/flint-40b-free",
+        "opencode/gemini-3.1-pro",
+        "opencode/gemini-3.5-flash-lite",
+        "opencode/gemini-3.8-flash",
+        "opencode/gemini-4-argon",
+        "opencode/gemini-4-carbon",
+        "opencode/gemini-4-hydrogen",
+        "opencode/glm-5.3",
+        "opencode/glm-5.3-flash",
+        "opencode/glm-5.3-flash-free",
+        "opencode/gpt-5.3-codex",
+        "opencode/gpt-5.3-codex-spark",
+        "opencode/gpt-5.4-mini",
+        "opencode/gpt-5.4-nano",
+        "opencode/gpt-5.5",
+        "opencode/gpt-5.5-pro",
+        "opencode/gpt-5.6-terra",
+        "opencode/gpt-6-astra",
+        "opencode/gpt-6-luna",
+        "opencode/gpt-6.1-sol",
+        "opencode/grok-4.7",
+        "opencode/grok-build-0.1",
+        "claude-agent/claude-haiku-4-5-20251001",
+        "opencode/iceman-free",
+        "opencode/inkling-2-small-free",
+        "opencode/kimi-k2.7-code",
+        "opencode/kimi-k3",
+        "opencode/longcat-2.5-free",
+        "opencode/mimo-v2.6-flash-free",
+        "opencode/minimax-m3.1-flash-free",
+        "opencode/minimax-m3",
+        "opencode/mistral-large-4",
+        "opencode/muse-ember-1.0",
+        "opencode/muse-spark-1.3",
+        "opencode/muse-wonder-1.0",
+        "opencode/nemotron-3.5-lightning-free",
+        "opencode/nemotron-3.5-super-vl-free",
+        "claude-agent/claude-opus-4-6",
+        "claude-agent/claude-opus-4-7",
+        "claude-agent/claude-opus-4-8",
+        "claude-agent/claude-opus-5",
+        "opencode/qwen3.6-plus",
+        "opencode/qwen3.8-flash",
+        "claude-agent/claude-sonnet-4-6",
+        "claude-agent/claude-sonnet-5"
+      ]
+    }
+  },
   "projectSettingsFolded": true,
-  "idleCompaction": "onReturn"
+  "idleCompaction": "onReturn",
+  "providerInstances": {
+    "claudeAgent": {
+      "driver": "claudeAgent",
+      "enabled": false
+    },
+    "codex": {
+      "driver": "codex",
+      "enabled": false
+    },
+    "opencode": {
+      "driver": "opencode",
+      "enabled": true
+    }
+  }
 }
