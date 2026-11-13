@@ -17,9 +17,7 @@
         home.file = lib.listToAttrs (
           map (
             vault:
-            lib.nameValuePair "${vault}/.obsidian/hotkeys.json" (
-              config.lib.file.mkRelativeSymlink ./hotkeys.json
-            )
+            lib.nameValuePair "${vault}/.obsidian/hotkeys.json" (config.lib.file.mkSymlink ./hotkeys.json)
           ) vaults
         );
       };

@@ -3,12 +3,11 @@
     homeManager =
       {
         config,
-        inputs',
         pkgs,
         ...
       }:
       let
-        inherit (config.lib.file) mkRelativeSymlink;
+        inherit (config.lib.file) mkSymlink mkPrivateSymlink;
         package = pkgs.local.vicinae-bin;
       in
       {
@@ -30,8 +29,10 @@
           };
         };
 
-        xdg.configFile."vicinae/settings.json" = mkRelativeSymlink ./settings.jsonc;
-        xdg.dataFile."vicinae/scripts" = mkRelativeSymlink ./scripts;
+        xdg.configFile."vicinae/settings.json" = mkSymlink ./settings.jsonc;
+        xdg.dataFile."vicinae/scripts" = mkSymlink ./scripts;
+
+        xdg.dataFile."vicinae/snippets/snippets.json" = mkPrivateSymlink ./snippets.json;
       };
   };
 }

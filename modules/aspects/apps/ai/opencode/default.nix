@@ -44,9 +44,9 @@
 
         home.shellAliases.oc = "opencode";
 
-        xdg.configFile."opencode/cli.json" = config.lib.file.mkRelativeSymlink ./cli.json;
+        xdg.configFile."opencode/cli.json" = config.lib.file.mkSymlink ./cli.json;
 
-        xdg.configFile."opencode/AGENTS.md" = config.lib.file.mkRelativeSymlink ../AGENTS.md;
+        xdg.configFile."opencode/AGENTS.md" = config.lib.file.mkSymlink ../AGENTS.md;
 
         # Add Fish shell completions
         #

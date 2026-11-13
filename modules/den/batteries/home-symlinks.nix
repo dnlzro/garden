@@ -21,24 +21,72 @@ let
 
     ## Usage
 
+    Tell the battery where your flake is checked out (unless you've already set
+    `programs.nh.flake`, see below):
+
+       homeManager = { config, ... }: {
+         home.flakeDirectory = "''${config.home.homeDirectory}/nix-config";
+       };
+
+    Then include it:
+
        # for one user
        den.aspects.my-user.includes = [ den.batteries.home-symlinks ];
 
-    or globally:
-
+       # or globally
        den.default.includes = [ den.batteries.home-symlinks ];
 
     Then, in the `homeManager` block of your aspect:
 
-       xdg.configFile."my-app/settings.json" =
-         config.lib.file.mkRelativeSymlink ./settings.json;
+       xdg.configFile."my-app/settings.json" = config.lib.file.mkSymlink ./settings.json;
 
-    The battery also adds two things:
+    ## Private files
 
-    1. The `home.flakeDirectory` option sets the local checkout path
-       (default: `~/garden`).
-    2. `checkSymlinkTargets` activation stops the switch when a link
-       target does not exist.
+    For anything that shouldn't be public, such as personal info or proprietary
+    fonts, use `mkPrivateSymlink` instead. Note: "Private" (unpublished) is
+    distinct from "secret" (encrypted).
+
+       xdg.configFile."my-app/contacts.json" =
+         config.lib.file.mkPrivateSymlink ./contacts.json;
+
+    This needs `home.privateDirectory` to be set to a directory that will
+    mirror this flake's layout. Usually, you'd want to put this inside the
+    checkout of a separate, unpublished repo:
+
+       home.privateDirectory = "''${config.home.homeDirectory}/nix-private/mirror";
+
+    The real file lives in `home.privateDirectory`, at the same relative path
+    it would have in this flake. So in the example above, the symlink target is
+    `nix-private/mirror/modules/aspects/my-app/contacts.json`.
+
+    On switch:
+
+    1. If the private file doesn't exist, it's created (empty, or with
+       starting content; see below) and a note is printed.
+    2. A symlink to it is created at `./contacts.json` in _this_ flake's
+       checkout, so it is easier to edit alongside public configuration. The
+       link is also listed in a managed block in `.git/info/exclude`, so it
+       won't be tracked.
+    3. Links that are no longer used are removed, and private files that no
+       link uses anymore (e.g., after renaming an aspect) are reported.
+
+    To give a newly created private file some starting content:
+
+       config.lib.file.mkPrivateSymlink {
+         path = ./contacts.json;
+         initial = "{}";
+       };
+
+    ## Options and checks
+
+    1. `home.flakeDirectory` sets this flake's local checkout path. Required,
+       unless `programs.nh.flake` is set to an absolute path, in which case
+       that is used.
+    2. `home.privateDirectory` sets where `mkPrivateSymlink` keeps private
+       files, mirroring this flake's layout (default: unset, which disables
+       `mkPrivateSymlink`).
+    3. `checkSymlinkTargets` activation stops the switch when a link target
+       does not exist.
   '';
 
   symlinks = _: {
@@ -50,32 +98,249 @@ let
         lib,
         ...
       }:
+      let
+        cfg = config.home;
+
+        # `self` is copied to the store as-is, so its outPath will be the prefix
+        # of any path literal inside this flake. Path literals don't need to
+        # exist, so this works for ignored files too.
+        relativeToFlake =
+          fn: path:
+          let
+            root = "${inputs.self.outPath}/";
+            p = toString path;
+          in
+          if lib.hasPrefix root p then
+            lib.removePrefix root p
+          else
+            throw "${fn}: ${p} is not inside this flake (${inputs.self.outPath})";
+
+        # mkPrivateSymlink tags its source with this attribute, so private
+        # files can be collected from `home.file` without declaring them twice
+        tag = "__homeSymlinksPrivateFile";
+
+        privateFiles = lib.pipe cfg.file [
+          lib.attrValues
+          (lib.filter (file: file.enable && file.source ? ${tag}))
+          (map (file: file.source.${tag}))
+          lib.unique
+        ];
+
+        q = lib.escapeShellArg;
+        # Bash associative array literal, `[key]=value ...`
+        bashAssoc = f: lib.concatMapStringsSep " " (l: "[${q l.link}]=${q (f l)}") links;
+
+        # Every private link in the flake checkout, with absolute paths
+        links = map (f: {
+          link = "${cfg.flakeDirectory}/${f.rel}";
+          target = "${cfg.privateDirectory}/${f.rel}";
+          inherit (f) initial;
+        }) privateFiles;
+
+        # Each generation records its private links (`link<TAB>target` per
+        # line), so the next switch can tell which links it owns, and remove
+        # them even after the private directory or flake checkout moves, or private files
+        # are turned off. This also makes rollbacks clean up correctly.
+        manifestName = "home-symlinks-private-links";
+        manifest = pkgs.writeText manifestName (lib.concatMapStrings (l: "${l.link}\t${l.target}\n") links);
+
+        # Shared prelude for the activation steps below
+        prelude = ''
+          flakeDir=${q cfg.flakeDirectory}
+          declare -A wantedLinks=(${bashAssoc (l: l.target)})
+
+          # ownedLinks[link]=target for each private link in the previous
+          # generation
+          declare -A ownedLinks=()
+          oldManifest="''${oldGenPath:-}/${manifestName}"
+          if [[ -n "''${oldGenPath:-}" && -f "$oldManifest" ]]; then
+            while IFS=$'\t' read -r link target; do
+              ownedLinks["$link"]="$target"
+            done < "$oldManifest"
+          fi
+
+          # A link is ours if it still points where the previous generation
+          # left it
+          isOwnedLink() {
+            [[ -L "$1" && "$(readlink "$1")" == "''${ownedLinks[$1]:-}" ]]
+          }
+        '';
+
+        # Escape gitignore glob characters, anchor at the repo root
+        excludeLines = map (f: "/${lib.escape [ "\\" "*" "?" "[" ] f.rel}") privateFiles;
+        excludeBlock = pkgs.writeText "home-symlinks-exclude" (
+          lib.optionalString (privateFiles != [ ]) ''
+            # BEGIN home-symlinks (managed by Nix, do not edit)
+            ${lib.concatStringsSep "\n" excludeLines}
+            # END home-symlinks
+          ''
+        );
+
+        # nh users may have already said where their flake lives
+        nhFlake = config.programs.nh.flake or null;
+        nhFlakeDirectory =
+          # Only use it if it's an absolute, out-of-store path
+          if
+            lib.isString nhFlake && lib.hasPrefix "/" nhFlake && !lib.hasPrefix "${builtins.storeDir}/" nhFlake
+          then
+            nhFlake
+          else
+            null;
+      in
       {
         options.home.flakeDirectory = lib.mkOption {
           type = lib.types.str;
-          default = "${config.home.homeDirectory}/garden";
-          defaultText = "\${config.home.homeDirectory}/garden";
+          default =
+            if nhFlakeDirectory != null then
+              nhFlakeDirectory
+            else
+              throw ''
+                home-symlinks: `home.flakeDirectory` is not set. Set it to the
+                absolute path of this flake's local checkout, for example:
+
+                  home.flakeDirectory = "''${config.home.homeDirectory}/nix-config";
+              '';
+          defaultText = lib.literalMD "`programs.nh.flake`, if it's an absolute path; required otherwise";
           description = "Absolute path to this flake's checkout.";
         };
 
+        options.home.privateDirectory = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          example = lib.literalExpression ''"''${config.home.homeDirectory}/nix-private/mirror"'';
+          description = ''
+            Absolute path where `mkPrivateSymlink` keeps private files,
+            mirroring this flake's layout. Usually a directory inside the
+            checkout of a separate, unpublished repo. Leave unset if you don't
+            use `mkPrivateSymlink`.
+          '';
+        };
+
         config = {
-          # Make out-of-store symlinks by translating an in-store, relative
-          # path. The result is an absolute path to some location in this flake
-          # directory.
-          lib.file.mkRelativeSymlink =
-            path:
+          # Make an out-of-store symlink from a path literal inside this flake
+          # (which evaluates to a store path), by pointing it at the same path
+          # in the local checkout instead
+          lib.file.mkSymlink = path: {
+            source = config.lib.file.mkOutOfStoreSymlink "${cfg.flakeDirectory}/${relativeToFlake "mkSymlink" path}";
+          };
+
+          # Like mkSymlink, but the real file lives in the private directory;
+          # accepts a path, or `{ path; initial ? ""; }`
+          lib.file.mkPrivateSymlink =
+            arg:
             let
-              # `self` is copied to the store as-is, so its outPath will be the
-              # prefix of any path literal inside this flake
-              root = "${inputs.self.outPath}/";
-              p = toString path;
+              args = if lib.isAttrs arg then arg else { path = arg; };
+              rel = relativeToFlake "mkPrivateSymlink" args.path;
             in
-            if lib.hasPrefix root p then
-              {
-                source = config.lib.file.mkOutOfStoreSymlink "${config.home.flakeDirectory}/${lib.removePrefix root p}";
-              }
+            if cfg.privateDirectory == null then
+              throw "mkPrivateSymlink: ${rel} needs `home.privateDirectory` to be set"
             else
-              throw "mkRelativeSymlink: ${p} is not inside this flake (${inputs.self.outPath})";
+              {
+                source = config.lib.file.mkOutOfStoreSymlink "${cfg.privateDirectory}/${rel}" // {
+                  ${tag} = {
+                    inherit rel;
+                    # Starting content for a newly created private file
+                    initial = pkgs.writeText (lib.hm.strings.storeFileName (baseNameOf rel)) (args.initial or "");
+                  };
+                };
+              };
+
+          # Runs before the checks, since the private files must exist already
+          # for checkSymlinkTargets to pass. Also fails early if a link would
+          # replace something in the flake checkout. Only needed when there are
+          # private files (which implies `privateDirectory` is set).
+          home.activation.preparePrivateFiles = lib.mkIf (links != [ ]) (
+            lib.hm.dag.entryBefore [ "checkSymlinkTargets" ] ''
+              ${prelude}
+              declare -A privateInitials=(${bashAssoc (l: "${l.initial}")})
+              privateErrors=0
+
+              for link in "''${!wantedLinks[@]}"; do
+                target="''${wantedLinks[$link]}"
+
+                if [[ -e "$link" || -L "$link" ]] && ! isOwnedLink "$link"; then
+                  errorEcho "preparePrivateFiles: $link already exists and isn't a private link, refusing to replace it"
+                  privateErrors=1
+                  continue
+                fi
+
+                if [[ ! -e "$target" ]]; then
+                  noteEcho "Creating private file $target"
+                  run mkdir -p "$(dirname "$target")"
+                  run install -m 644 "''${privateInitials[$link]}" "$target"
+                fi
+              done
+
+              if [[ $privateErrors -ne 0 ]]; then
+                exit 1
+              fi
+              unset privateErrors
+            ''
+          );
+
+          home.extraBuilderCommands = ''
+            ln -s ${manifest} $out/${manifestName}
+          '';
+
+          # Always runs, even with private files turned off, so links from the
+          # previous generation get cleaned up
+          home.activation.linkPrivateFiles = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+            ${prelude}
+
+            # Remove links from the previous generation that are no longer
+            # wanted (or are wanted with a different target, e.g., after the
+            # private directory moved). Only touch symlinks that still point
+            # exactly where we left them, so anything changed by hand is left
+            # alone.
+            for link in "''${!ownedLinks[@]}"; do
+              [[ "''${wantedLinks[$link]:-}" == "''${ownedLinks[$link]}" ]] && continue
+              if isOwnedLink "$link"; then
+                verboseEcho "Removing old private link $link"
+                run rm "$link"
+              fi
+            done
+
+            # Ignore the links before creating them, so version control never
+            # snapshots them
+            if exclude="$(${lib.getExe pkgs.git} -C "$flakeDir" rev-parse --path-format=absolute --git-path info/exclude 2>/dev/null)"; then
+              excludeTmp="$(mktemp)"
+              if [[ -f "$exclude" ]]; then
+                sed '/^# BEGIN home-symlinks/,/^# END home-symlinks/d' "$exclude" > "$excludeTmp"
+              fi
+              cat ${excludeBlock} >> "$excludeTmp"
+              if ! cmp -s "$excludeTmp" "$exclude"; then
+                run mkdir -p "$(dirname "$exclude")"
+                run cp "$excludeTmp" "$exclude"
+              fi
+              rm "$excludeTmp"
+            elif [[ ''${#wantedLinks[@]} -gt 0 ]]; then
+              warnEcho "linkPrivateFiles: $flakeDir is not a Git repo, so private links won't be ignored"
+            fi
+
+            for link in "''${!wantedLinks[@]}"; do
+              target="''${wantedLinks[$link]}"
+              if [[ "$(readlink "$link" 2>/dev/null)" != "$target" ]]; then
+                run mkdir -p "$(dirname "$link")"
+                run ln -sfn "$target" "$link"
+              fi
+            done
+
+            ${lib.optionalString (cfg.privateDirectory != null) ''
+              # Private files no link uses anymore (e.g., after renaming an
+              # aspect)
+              privateDir=${q cfg.privateDirectory}
+              if [[ -d "$privateDir" ]]; then
+                while IFS= read -r -d "" file; do
+                  rel="''${file#"$privateDir"/}"
+                  if [[ -z "''${wantedLinks["$flakeDir/$rel"]:-}" ]]; then
+                    warnEcho "Private file $file isn't used by any link. Was it moved or renamed?"
+                  fi
+                done < <(find "$privateDir" -type f -print0)
+              fi
+            ''}
+
+            unset wantedLinks ownedLinks
+          '';
 
           # mkOutOfStoreSymlink can't validate anything, since at eval time the
           # target is just a string. This check walks the new generation's
@@ -92,7 +357,7 @@ let
                 while IFS= read -r -d "" link; do
                   target="$(readlink "$link")"
 
-                  # mkOutOfStoreSymlink builds a store path that is *itself* a
+                  # mkOutOfStoreSymlink builds a store path that is _itself_ a
                   # symlink to the real target, so we must resolve one extra
                   # level
                   if [[ "$target" == ${storeDir}/* && -L "$target" ]]; then
@@ -116,7 +381,7 @@ let
                 exit $exitCode
               '';
             in
-            # NOTE: newGenPath points at the generation *about* to be linked
+            # NOTE: newGenPath points at the generation _about_ to be linked
             ''
               bash ${check} "$(readlink -e "$newGenPath/home-files")" || exit 1
             ''
