@@ -8,25 +8,7 @@ Paths are relative to the repo root. The bracketed tag says which audit category
 
 `rose` → `roles.default` selects only `core.nix`, `core.nixpkgs` and five `macos.*` aspects (`modules/aspects/roles/default.nix`). Every `apps.*` and `fonts.*` aspect, plus `macos.bennie`, is defined but never selected.
 
-- [ ] **Decide what each host and user should get, then include it.**
-  - Machine-level things go in a role.
-  - Personal tools go in `den.aspects.daniel.includes` (`modules/users/daniel/default.nix`), since they are user-scoped HM config.
 - [ ] **Consider splitting roles,** e.g. `roles.default` (baseline), `roles.workstation` (GUI apps), `roles.dev` (git, jj, direnv, editor, shell). Include-only roles keep presence decisions in one place (`notes/roles.md`).
-- [ ] **Include `macos.bennie` or delete it** (`modules/aspects/macos/bennie.nix`). It was added with the other `macos.*` aspects but left out of the role.
-- [ ] **Wire `home-symlinks`.** Nothing includes `den.batteries.home-symlinks`, yet eight aspects call `config.lib.file.mkRelativeSymlink`:
-  - `modules/aspects/apps/ghostty/default.nix`
-  - `modules/aspects/apps/gram/default.nix`
-  - `modules/aspects/apps/obsidian/default.nix`
-  - `modules/aspects/apps/ai/opencode/default.nix`
-  - `modules/aspects/apps/shell/starship/default.nix`
-  - `modules/aspects/apps/ai/t3code/default.nix`
-  - `modules/aspects/apps/vicinae/default.nix`
-
-  Choose one fix:
-  - [ ] (preferred) Each of those aspects adds `includes = [ den.batteries.home-symlinks ]`, so it owns its prerequisite and stays portable. [I]
-  - [ ] Or add it to `den.aspects.daniel.includes`, or to `den.default.includes` as the battery's own doc suggests (`modules/den/batteries/home-symlinks.nix`).
-- [ ] **Make the `identity` quirk live.** Once git and jj are selected, the quirk + `single-identity` pipe gets a real consumer (`modules/den/quirks/identity.nix`, `modules/aspects/apps/git.nix`, `modules/aspects/apps/jj.nix`). _(verify)_ Confirm that the user-scoped quirk value reaches git's HM module whether git is included from the user aspect or from a host role through `host-aspects`.
-- [ ] **Use the selector batteries.** `dock-apps` and `file-handlers` are defined but never instantiated. Add for example `(den.batteries.file-handlers [ den.aspects.apps.gram ])` and a `dock-apps` call to `daniel`'s includes.
 
 ## 2. Isolation and ownership
 
@@ -44,7 +26,6 @@ Paths are relative to the repo root. The bracketed tag says which audit category
   - Or move the overlay into `den.default`. [R/I]
 - [ ] **Move the OpenCode/Zed integration out of gram.** Gram sets OpenCode environment variables (`modules/aspects/apps/gram/default.nix`). Put them in the opencode aspect, conditional on gram being present, or in a small `apps.ai.opencode.gram` sub-aspect. [I]
 - [ ] **Decouple opencode from fish.** Opencode writes fish completions unconditionally (`modules/aspects/apps/ai/opencode/default.nix`). Guard them with `lib.mkIf config.programs.fish.enable`, matching the pattern used elsewhere (`modules/aspects/apps/ghostty/default.nix`). [I]
-- [ ] **Isolate the `pared` workaround.** `targets.darwin.defaults."com.apple.MobileSMS" = mkForce { }` touches an unrelated domain (`modules/aspects/macos/pared.nix`). Retest and remove it if possible (see the TODO comment beside it), or move it to a clearly named `macos.workarounds` aspect. [I]
 - [ ] **Reconsider global `allowUnfree`.** `core.nixpkgs` turns it on for everything (`modules/aspects/core/nixpkgs.nix`). Den has an `unfree` battery for allowing specific packages per aspect. [I]
 - [ ] **Decide what `macos.gitignore` owns.** It sets git ignores (`modules/aspects/macos/gitignore.nix`) without enabling git. That's fine as HM list merging, but decide whether it belongs under `apps.git` as a darwin-only sub-aspect.
 
