@@ -31,6 +31,9 @@
               markdown = {
                 textWrap = "never";
               };
+              json = {
+                trailingCommas = "maintain";
+              };
             };
           };
           nixfmt = {
