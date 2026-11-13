@@ -88,9 +88,5 @@
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    vicinae = {
-      url = "github:dnlzro/vicinae/fix/preserve-symlinked-config";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 }
