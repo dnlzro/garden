@@ -14,7 +14,7 @@
         ...
       }:
       let
-        inherit (config.lib.file) mkRelativeSymlink;
+        inherit (config.lib.file) mkSymlink mkPrivateSymlink;
       in
       {
         imports = [ inputs.vicinae.homeManagerModules.default ];
@@ -24,8 +24,11 @@
           launchd.enable = true;
         };
 
-        xdg.configFile."vicinae/settings.json" = mkRelativeSymlink ./settings.jsonc;
-        xdg.dataFile."vicinae/scripts" = mkRelativeSymlink ./scripts;
+        xdg.configFile."vicinae/settings.json" = mkSymlink ./settings.jsonc;
+        xdg.dataFile."vicinae/scripts" = mkSymlink ./scripts;
+
+        # Snippets include personal info, so they're private
+        xdg.dataFile."vicinae/snippets/snippets.json" = mkPrivateSymlink ./snippets.json;
       };
   };
 }

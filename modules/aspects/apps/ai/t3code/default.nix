@@ -5,7 +5,7 @@
 
       # TODO: Use https://github.com/pingdotgg/t3code/blob/main/docs/user/managed-policy.md
       # to configure settings
-      home.file.".t3/userdata/settings.json" = config.lib.file.mkRelativeSymlink ./settings.json;
+      home.file.".t3/userdata/settings.json" = config.lib.file.mkSymlink ./settings.json;
 
       # A GUI app launched via Finder/Spotlight/Dock does not inherit shell env,
       # so we must export into the login session (yuck)

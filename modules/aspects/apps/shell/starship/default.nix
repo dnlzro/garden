@@ -9,7 +9,7 @@
           enableFishIntegration = config.programs.fish.enable;
         };
 
-        xdg.configFile."starship.toml" = config.lib.file.mkRelativeSymlink ./starship.toml;
+        xdg.configFile."starship.toml" = config.lib.file.mkSymlink ./starship.toml;
       };
   };
 }

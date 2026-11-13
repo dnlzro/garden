@@ -36,8 +36,8 @@
         };
       };
 
-      xdg.configFile."gram/settings.jsonc" = config.lib.file.mkRelativeSymlink ./settings.jsonc;
-      xdg.configFile."gram/keymap.jsonc" = config.lib.file.mkRelativeSymlink ./keymap.jsonc;
+      xdg.configFile."gram/settings.jsonc" = config.lib.file.mkSymlink ./settings.jsonc;
+      xdg.configFile."gram/keymap.jsonc" = config.lib.file.mkSymlink ./keymap.jsonc;
     };
 
     file-types = { pkgs, ... }: {

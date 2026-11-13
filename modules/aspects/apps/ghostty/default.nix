@@ -7,7 +7,7 @@
         enableFishIntegration = config.programs.fish.enable;
       };
 
-      xdg.configFile."ghostty/config.ghostty" = config.lib.file.mkRelativeSymlink ./config.ghostty;
+      xdg.configFile."ghostty/config.ghostty" = config.lib.file.mkSymlink ./config.ghostty;
     };
   };
 }

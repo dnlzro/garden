@@ -17,5 +17,12 @@
 
   den.default.darwin.system.stateVersion = lib.mkDefault 6;
 
-  den.default.homeManager.home.stateVersion = lib.mkDefault "26.11";
+  den.default.homeManager =
+    { config, ... }:
+    {
+      home.stateVersion = lib.mkDefault "26.11";
+
+      home.flakeDirectory = lib.mkDefault "${config.home.homeDirectory}/garden";
+      home.privateDirectory = lib.mkDefault "${config.home.homeDirectory}/pleasance/cloister";
+    };
 }

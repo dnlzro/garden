@@ -38,7 +38,7 @@ Paths are relative to the repo root. The bracketed tag says which audit category
   - [ ] the parakeet model choice (`modules/aspects/apps/ai/parakeet-mlx.nix`).
   - [ ] gram/Zed as the `EDITOR` choice (`modules/aspects/apps/gram/default.nix`). Should whichever editor aspect is selected own `EDITOR`?
 - [ ] **Fix the `reshape` comment typo** in `_settings-type.nix`: "or will `imports` be misread" should read "or `imports` will be misread" (`modules/den/settings/_settings-type.nix`).
-- [ ] **Consider deriving `home.flakeDirectory`** from a user schema field, so a second user or checkout location doesn't need to override the `~/garden` default (`modules/den/batteries/home-symlinks.nix`).
+- [ ] **Consider deriving `home.flakeDirectory`** from a user schema field, so a second user or checkout location doesn't need to override the `~/garden` default (`modules/den/defaults.nix`).
 - [ ] **Fix the "TOOD" typo** (`modules/aspects/macos/bennie.nix`).
 
 ## 4. Data flow (den quirks, pipes, policies)
@@ -112,8 +112,8 @@ Paths are relative to the repo root. The bracketed tag says which audit category
   - [ ] Eval: `darwinConfigurations.rose.config.system.build.toplevel.drvPath` evaluates.
   - [ ] Negative test: two `identity` values on one user throw (`modules/den/quirks/identity.nix`).
   - [ ] `file-handlers` keeps the first app for a duplicate type, and throws on a missing `app` or an unknown key.
-  - [ ] `mkRelativeSymlink` throws for paths outside the flake (`modules/den/batteries/home-symlinks.nix`).
-  - [ ] Every `mkRelativeSymlink` target exists in the source tree. This would have caught the gram and opencode bugs. It is cheap at eval time: `builtins.pathExists` on the path literal.
+  - [ ] `mkSymlink` throws for paths outside the flake (`modules/den/batteries/home-symlinks.nix`).
+  - [ ] Every `mkSymlink` target exists in the source tree. This would have caught the gram and opencode bugs. It is cheap at eval time: `builtins.pathExists` on the path literal.
   - [ ] Strict schema: an undeclared host or user attribute fails.
   - [ ] Optionally, nix-unit for the battery helpers (`toPrettyName`, `toHandlers`).
 - [ ] **Add CI** (GitHub Actions on a macOS runner, or a pre-push hook), running `nix flake check` plus `treefmt --fail-on-change`. Formatter-only CI earns nothing on its own; the checks above are what matter.
