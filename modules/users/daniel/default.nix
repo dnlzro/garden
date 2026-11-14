@@ -25,6 +25,7 @@
       apps.shell.direnv
       apps.shell.fish
       apps.vicinae
+      apps.gh
       apps.git
       apps.jj
       apps.yt-dlp
