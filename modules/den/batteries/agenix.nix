@@ -217,7 +217,6 @@ let
             owner = user.userName;
             # macOS has no group named after each user
             group = if host.class == "darwin" then "staff" else user.userName;
-            mode = "600";
           }
         ) host.users;
       };
