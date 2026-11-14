@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, rootPath, ... }:
 let
   description = ''
     Makes the given aspects the macOS default handlers for the file types they
@@ -42,7 +42,7 @@ let
     Associations are set using dutix (https://github.com/jackchuka/dutix).
   '';
 
-  batteries = import ../../_lib.nix { inherit lib; };
+  batteries = import ../../_lib.nix { inherit lib rootPath; };
 
   # Split a file-types entry into one { app, flag, value } record per
   # extension, UTI, or scheme, e.g.

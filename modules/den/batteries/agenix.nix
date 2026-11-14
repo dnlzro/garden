@@ -93,8 +93,9 @@ let
   fido2Identity = pub + "/fido2prf.pub";
   backupPubkey = pub + "/backup.pub";
 
-  hostDir = host: rootPath + "/modules/hosts/${host.name}";
-  userDir = user: rootPath + "/modules/users/${user.name}";
+  batteries = import ./_lib.nix { inherit lib rootPath; };
+  hostKeys = host: batteries.hostKeys host.name;
+  userKeys = user: batteries.userKeys user.name;
 
   # Configures settings shared by hosts and users. `dir` names their folder of
   # rekeyed secrets.
@@ -190,7 +191,7 @@ let
         rekey = rekeyFor {
           inherit self';
           dir = "${host.name}";
-          pubkey = hostDir host + "/age-identity.pub";
+          pubkey = (hostKeys host).age.pub;
         };
 
         inherit generators;
@@ -201,7 +202,7 @@ let
           # NOTE: Only the master keys can decrypt this, never the host itself
           # (since that would be circular)
           host-identity = {
-            rekeyFile = hostDir host + "/age-identity.age";
+            rekeyFile = (hostKeys host).age.secret;
             # Must be installed by hand; see description at the top of the file
             intermediary = true;
             generator.script = "age-identity";
@@ -211,7 +212,7 @@ let
         // lib.mapAttrs' (
           _: user:
           lib.nameValuePair "user-identity-${user.userName}" {
-            rekeyFile = userDir user + "/age-identity.age";
+            rekeyFile = (userKeys user).age.secret;
             generator.script = "age-identity";
             # Identity is readable only by the relevant user
             owner = user.userName;
@@ -240,7 +241,7 @@ let
         rekey = rekeyFor {
           inherit self';
           dir = "${host.name}/${user.userName}";
-          pubkey = userDir user + "/age-identity.pub";
+          pubkey = (userKeys user).age.pub;
         };
       };
     };
