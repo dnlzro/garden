@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, rootPath, ... }:
 let
   description = ''
     Pins the given aspects' apps to the macOS dock.
@@ -22,7 +22,7 @@ let
     Docked apps are set through Home Manager, so each user pins their own apps.
   '';
 
-  batteries = import ../_lib.nix { inherit lib; };
+  batteries = import ../_lib.nix { inherit lib rootPath; };
 in
 {
   den.quirks.dock-apps.description = ''
