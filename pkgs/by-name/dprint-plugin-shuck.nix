@@ -16,11 +16,11 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "dprint-plugin-shuck";
-  version = "0.2.5";
+  version = "0.2.6";
 
   src = fetchurl {
     url = "https://plugins.dprint.dev/shuck-${finalAttrs.version}.wasm";
-    hash = "sha256-jBuknTuIyKUCB0IRsM60VuRabvu2JBdGWsH7q2rHgWA=";
+    hash = "sha256-nNILEieH/XdW8tbPJhGvGnrrI9belmpYxESISBSm8KA=";
   };
 
   dontUnpack = true;

@@ -8,11 +8,11 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "vicinae-bin";
-  version = "0.30.0";
+  version = "0.30.1";
 
   src = fetchurl {
     url = "https://github.com/vicinaehq/vicinae/releases/download/v${finalAttrs.version}/Vicinae.dmg";
-    hash = "sha256-3lxNUFmHdk9lEV019lv1C0pUJb0SGPmrgqM9PklgVUg=";
+    hash = "sha256-tpuErhox1r97U2SgjNCevURofZfeRTkcf50w0Js+BSg=";
   };
 
   nativeBuildInputs = [ _7zz ];
