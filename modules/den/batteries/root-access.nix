@@ -3,7 +3,7 @@ let
   description = ''
     Lets the given users log in to a host as root over SSH.
 
-    Each user's public key lives at `modules/users/<user>/ssh.pub`. Each host
+    Uses each user's public SSH key (see the ssh-keys-user battery). Each host
     lists the users it trusts:
 
       den.aspects.my-host.includes = [
@@ -13,15 +13,17 @@ let
     Evaluation fails if a named user has no key.
   '';
 
+  batteries = import ./_lib.nix { inherit lib rootPath; };
+
   keyFor =
     user:
     let
-      path = rootPath + "/modules/users/${user}/ssh.pub";
+      path = (batteries.userKeys user).ssh.pub;
     in
     if builtins.pathExists path then
       path
     else
-      throw "root-access: user ${user} has no SSH key at modules/users/${user}/ssh.pub";
+      throw "root-access: user ${user} has no SSH key at ${lib.removePrefix "${toString rootPath}/" (toString path)} (run `agenix generate`)";
 in
 {
   den.batteries.root-access = {
