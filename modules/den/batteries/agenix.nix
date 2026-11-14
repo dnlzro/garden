@@ -145,6 +145,28 @@ let
         ${stagePubkey pub}
         cat "$tmp/key"
       '';
+
+    # An ed25519 SSH key, with its public key written next to the secret
+    ssh-key =
+      {
+        pkgs,
+        file,
+        secret,
+        ...
+      }:
+      let
+        pub = lib.removeSuffix ".age" file + ".pub";
+      in
+      ''
+        tmp=$(mktemp -d)
+        trap 'rm -rf "$tmp"' EXIT
+        ${pkgs.openssh}/bin/ssh-keygen -q -t ed25519 -N "" \
+          -C ${lib.escapeShellArg (secret.settings.comment or "")} \
+          -f "$tmp/key"
+        cp "$tmp/key.pub" ${lib.escapeShellArg pub}
+        ${stagePubkey pub}
+        cat "$tmp/key"
+      '';
   };
 
   # Per-host agenix setup

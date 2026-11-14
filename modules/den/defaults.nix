@@ -9,6 +9,7 @@
 
   den.schema.host.includes = [
     den.batteries.agenix-host
+    den.batteries.ssh-host-keys
   ];
 
   den.schema.user.includes = [
