@@ -109,13 +109,17 @@ let
       self',
     }:
     {
+      # NOTE: The key paths below are interpolated (`"${…}"`) to copy them into
+      # the store. Since Nix 2.35, the flake source isn't copied up front, and
+      # agenix-rekey would otherwise hand `age` a store path that doesn't exist.
+      #
       # NOTE: fido2prf identities have no public key. agenix-rekey passes them
       # to age with `-i`, which encrypts to them symmetrically.
-      masterIdentities = lib.optional (builtins.pathExists fido2Identity) fido2Identity;
+      masterIdentities = lib.optional (builtins.pathExists fido2Identity) "${fido2Identity}";
       # The backup key's private half lives elsewhere (in a password manager),
       # so it can't be an identity. But since it is a public recipient, it
       # allows decryption even if the FIDO2 key (used above) is lost.
-      extraEncryptionPubkeys = lib.optional (builtins.pathExists backupPubkey) backupPubkey;
+      extraEncryptionPubkeys = lib.optional (builtins.pathExists backupPubkey) "${backupPubkey}";
       agePlugins = [ self'.packages.age-plugin-fido2prf-fixed ];
       storageMode = "local";
       localStorageDir = rootPath + "/.secrets/rekeyed/${dir}";
