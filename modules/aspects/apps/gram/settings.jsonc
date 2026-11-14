@@ -27,7 +27,6 @@
 
   // Behaviour
 
-  "restore_on_startup": "empty_tab",
   "vim_mode": true,
 
   // Language-specific configuration
