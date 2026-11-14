@@ -19,6 +19,8 @@
 
   den.default.darwin.system.stateVersion = lib.mkDefault 6;
 
+  den.default.nixos.system.stateVersion = lib.mkDefault "26.11";
+
   den.default.homeManager =
     { config, ... }:
     {
