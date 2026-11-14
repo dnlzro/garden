@@ -1,0 +1,56 @@
+# https://docs.nixbuild.net/getting-started/
+{ aspectPath, lib, ... }:
+let
+  hostName = "eu.nixbuild.net";
+in
+{
+  den.aspects = lib.setAttrByPath aspectPath {
+    os =
+      { config, ... }:
+      {
+        age.secrets.nixbuild-ssh-key = {
+          # The nix-daemon (root) logs in with `ssh-key.age`, so `ssh-key.pub`
+          # must be added to the nixbuild.net account
+          rekeyFile = ./ssh-key.age;
+          generator.script = "ssh-key";
+          settings.comment = "garden-nix-daemon";
+        };
+
+        programs.ssh.knownHosts.nixbuild = {
+          hostNames = [ hostName ];
+          publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPIQCZc54poJ8vqawd8TraNryQeJnvH1eLpIDgbiqymM";
+        };
+
+        programs.ssh.extraConfig = ''
+          Host ${hostName}
+            ServerAliveInterval 60
+            IdentityFile ${config.age.secrets.nixbuild-ssh-key.path}
+        '';
+
+        nix = {
+          distributedBuilds = true;
+          buildMachines = [
+            {
+              inherit hostName;
+              protocol = "ssh-ng";
+              systems = [
+                "aarch64-linux"
+                "x86_64-linux"
+              ];
+              maxJobs = 100;
+              supportedFeatures = [
+                "benchmark"
+                "big-parallel"
+                "ca-derivations"
+                "kvm"
+                "nixos-test"
+              ];
+            }
+          ];
+          # Let nixbuild.net fetch dependencies from cache.nixos.org itself,
+          # rather than uploading them from here
+          settings.builders-use-substitutes = true;
+        };
+      };
+  };
+}
