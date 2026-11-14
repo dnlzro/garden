@@ -1,0 +1,33 @@
+/* Hide top button bar */
+
+#zen-sidebar-top-buttons {
+  display: none !important;
+}
+
+/* Improve padding around sidebar */
+
+#nav-bar {
+  margin-top: calc(var(--zen-toolbox-padding) / 2) !important;
+}
+
+#navigator-toolbox[zen-sidebar-expanded="true"] {
+  padding-top: var(--zen-toolbox-padding) !important;
+}
+
+/* Improve padding of expanded sidebar URL bar */
+
+#urlbar:not([zen-floating-urlbar]):has(#urlbar-input[aria-expanded="true"]) {
+  margin: var(--zen-toolbox-padding) !important;
+  top: 0 !important;
+}
+
+/* Hide "shortcuts" / "top sites" in URL bar suggestions */
+
+.urlbarView-row[type="top_site"] {
+  display: none !important;
+}
+
+/* Only show urlbarView (suggestions container) when there are non-shortcuts listed */
+.urlbarView:not(:has(.urlbarView-row:not([type="top_site"]))) {
+  display: none !important;
+}
