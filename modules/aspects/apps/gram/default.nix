@@ -10,8 +10,11 @@
 
       # OpenCode only can read editor state (open file, selection) from Zed when
       # ZED_TERM=true. Gram is a Zed fork with the same schema, so it can
-      # support the same editor integration if we set the the right environment
-      # variables.
+      # support the same editor integration (so long as we set the the right
+      # environment variables).
+      #
+      # NOTE: Gram only saves selections when `restore_on_startup` isn't set to
+      # "empty_tab"
       programs.fish.interactiveShellInit = ''
         if test "$TERM_PROGRAM" = gram
           set -gx ZED_TERM true
