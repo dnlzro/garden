@@ -227,25 +227,85 @@ let
   # Per-user agenix setup
   userAspect = { host, user, ... }: {
     name = "agenix/${user.userName}@${host.name}";
-    homeManager = { osConfig, self', ... }: {
-      # Load the agenix modules
-      imports = [
-        inputs.agenix.homeManagerModules.default
-        inputs.agenix-rekey.homeManagerModules.default
-      ];
+    homeManager =
+      {
+        config,
+        lib,
+        osConfig,
+        self',
+        ...
+      }:
+      {
+        # Load the agenix modules
+        imports = [
+          inputs.agenix.homeManagerModules.default
+          inputs.agenix-rekey.homeManagerModules.default
+        ];
 
-      # Configure agenix settings
-      age = {
-        identityPaths = [ osConfig.age.secrets."user-identity-${user.userName}".path ];
+        # Configure agenix settings
+        age = {
+          identityPaths = [ osConfig.age.secrets."user-identity-${user.userName}".path ];
 
-        rekey = rekeyFor {
-          inherit self';
-          dir = "${host.name}/${user.userName}";
-          pubkey = (userKeys user).age.pub;
+          rekey = rekeyFor {
+            inherit self';
+            dir = "${host.name}/${user.userName}";
+            pubkey = (userKeys user).age.pub;
+          };
+
+          inherit generators;
         };
+
+        home.activation.checkAgenixTargets = lib.hm.dag.entryBefore [ "writeBoundary" ] (
+          checkTargets config.age
+        );
       };
-    };
   };
+
+  # Like Home Manager's `checkLinkTargets`, fails activation (before anything
+  # is written) if a secret's `path` is taken by a file agenix doesn't own.
+  # Otherwise, agenix would silently replace it.
+  #
+  # NOTE: Only symlinked secrets are checked. A copied secret
+  # (`symlink = false`) can't be told apart from a file that was there before.
+  checkTargets =
+    cfg:
+    let
+      # NOTE: secretsDir is a shell expression, so it's left unquoted (in Nix)
+      # to expand at activation time, just like in agenix's own script
+      linkedSecrets = lib.filter (s: s.enable && s.symlink && s.path != "${cfg.secretsDir}/${s.name}") (
+        lib.attrValues cfg.secrets
+      );
+    in
+    ''
+      checkAgenixTargets() {
+        # The agenix service gets this from systemd, but the NixOS
+        # home-manager service may not have it (only matters on Linux)
+        local XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$UID}"
+        local target expected collisions=()
+
+        ${lib.concatMapStrings (s: ''
+          target="${s.path}"
+          expected="${cfg.secretsDir}/${s.name}"
+          if [[ -L "$target" ]]; then
+            if [[ "$(readlink -- "$target")" != "$expected" ]]; then
+              collisions+=("Existing link '$target' would be clobbered by agenix secret '${s.name}'")
+            fi
+          elif [[ -e "$target" ]]; then
+            collisions+=("Existing file '$target' would be clobbered by agenix secret '${s.name}'")
+          fi
+        '') linkedSecrets}
+
+        if [[ ''${#collisions[@]} -gt 0 ]]; then
+          errorEcho "Please move or delete the files below, then try again."
+          for collision in "''${collisions[@]}"; do
+            errorEcho "$collision"
+          done
+          exit 1
+        fi
+      }
+
+      checkAgenixTargets
+    '';
 in
 {
   flake-file.inputs = {
