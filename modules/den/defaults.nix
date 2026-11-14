@@ -9,11 +9,12 @@
 
   den.schema.host.includes = [
     den.batteries.agenix-host
-    den.batteries.ssh-host-keys
+    den.batteries.ssh-keys-host
   ];
 
   den.schema.user.includes = [
     den.batteries.agenix-user
+    den.batteries.ssh-keys-user
   ];
 
   den.default.darwin.system.stateVersion = lib.mkDefault 6;
