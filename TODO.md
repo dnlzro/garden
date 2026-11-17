@@ -18,7 +18,7 @@ Paths are relative to the repo root. The bracketed tag says which audit category
   - `modules/aspects/apps/ai/parakeet-mlx.nix`
   - `modules/aspects/fonts/cultivar.nix`
   - `modules/aspects/macos/bennie.nix`
-  - `modules/den/batteries/darwin/file-handlers/default.nix`
+  - `modules/aspects/macos/file-handlers/default.nix`
 
   Options:
   - Use `self'.packages.<name>`, as `agenix.nix` already does, so the aspect has no overlay prerequisite.
@@ -43,10 +43,10 @@ Paths are relative to the repo root. The bracketed tag says which audit category
 
 ## 4. Data flow (den quirks, pipes, policies)
 
-- [ ] **Register `file-types` and `dock-apps` as quirks.** Today the batteries read raw, unregistered aspect keys through `_lib.collectQuirk` (`modules/den/batteries/_lib.nix`). Declare `den.quirks.file-types` and `den.quirks.dock-apps` with descriptions.
+- [ ] **Register `file-types` and `dock-apps` as quirks.** Today `macos.dock-apps` and `macos.file-handlers` read raw aspect keys through `quirks.collect` (`modules/_lib/quirks.nix`). Declare `den.quirks.file-types` and `den.quirks.dock-apps` with descriptions.
   - _(verify)_ Check that den doesn't already treat the unregistered `file-types` key as a nested aspect, which would make `a.${quirk}` return a wrapped aspect rather than your function.
   - Registering them also keeps the settings walker's `skipKey` correct (`modules/den/settings/_settings-type.nix`).
-- [ ] **Validate quirk record shapes.** Quirk records are untyped (an `app` plus three lists). Validate the shape in one place, the battery's ingestion boundary, and throw with the aspect name.
+- [ ] **Validate quirk record shapes.** Quirk records are untyped (an `app` plus three lists). Validate the shape in one place, where the aspect reads it, and throw with the aspect name.
 - [ ] **Add a `models` quirk for parakeet.** Let aspects request HF models, and have one collector build a shared `HF_HUB_CACHE` (existing TODO: `modules/aspects/apps/ai/parakeet-mlx.nix`).
 - [ ] **Add an `agent-skills` quirk.** Aspects emit skill directories, and each agent aspect (opencode, Claude Code, …) consumes them (existing TODO: `modules/aspects/apps/ai/skills/mattpocock.nix`). Also, `programs.opencode.skills` is set to a single path, so a second skills aspect would collide rather than merge. _(verify)_ the option type.
 - [ ] **Add an `agent-instructions` quirk.** `AGENTS.md` is linked only into opencode (`modules/aspects/apps/ai/opencode/default.nix`). The same idea would serve other agents.
@@ -64,29 +64,29 @@ Paths are relative to the repo root. The bracketed tag says which audit category
   - `parakeet-mlx` is Apple-Silicon-only.
 
   Either put the darwin-only parts in `macos.*` sub-aspects, or split by class key / platform. [P]
-- [ ] **Guard the darwin selector batteries.** `dock-apps` and `file-handlers` write `targets.darwin.*` and run dutix. Make them no-ops, or throw clearly, on non-darwin hosts (`modules/den/batteries/darwin/dock-apps.nix`, `modules/den/batteries/darwin/file-handlers/default.nix`).
+- [ ] **Guard `macos.dock-apps` and `macos.file-handlers`.** They write `targets.darwin.*` and run dutix. Make them no-ops, or throw clearly, on non-darwin hosts (`modules/aspects/macos/dock-apps.nix`, `modules/aspects/macos/file-handlers/default.nix`).
 - [ ] **Decide whether `aarch64-linux` and `x86_64-linux` belong in `systems`** (`modules/meta/systems.nix`) while no Linux host exists. Keep them only if you want the packages and devshell on Linux.
 - [ ] **Double-check `hostname`'s NixOS arm before adding a NixOS host:**
-  - `machine-info` gets a leading tab inside the `''` string (`modules/den/batteries/hostname.nix`).
+  - `machine-info` gets a leading tab inside the `''` string (`modules/aspects/core/hostname.nix`).
   - `hostId` is derived from the hostname. That's fine, but it changes if the host is renamed, which matters for ZFS imports.
 - [ ] **Check that bennie's HM module can receive `host`.** _(verify)_ Den may not pass `host` as an HM module argument (`modules/aspects/macos/bennie.nix`). It isn't used anyway, so drop it.
 
 ## 6. Reuse and library extraction
 
 - [ ] **Package the strongest units for others:**
-  - `home-symlinks`: grade A.
-  - darwin define-user parity: grade A, needs the `uid` schema option from `modules/den/schema/user.nix`.
-  - `hostname` pretty name: grade A.
-  - `file-handlers`: grade B.
-  - `dock-apps`: grade B.
-  - the PQ `agenix` battery: grade B.
+  - `core.home-symlinks`: grade A.
+  - darwin define-user parity (`core.define-user`): grade A, needs the `uid` schema option from `modules/den/schema/user.nix`.
+  - `core.hostname` pretty name: grade A.
+  - `macos.file-handlers`: grade B.
+  - `macos.dock-apps`: grade B.
+  - `secrets.agenix` (post-quantum): grade B.
 
-  Options: a den namespace exported from this flake, or upstream PRs to den batteries. The darwin parity and the hostname pretty name look like good den upstream candidates.
-- [ ] **Make `file-handlers` self-contained.** Take dutix as a battery argument, or use `self'.packages.dutix`, instead of `pkgs.local.dutix` (`modules/den/batteries/darwin/file-handlers/default.nix`).
-- [ ] **Inline `_lib.nix` into each battery.** Only two batteries use it, and inlining makes each one a single-file drop-in (`modules/den/batteries/_lib.nix`). Alternatively, keep it and document it as a shared dependency.
-- [ ] **Track the forks.** `agenix-rekey` points at `github:dnlzro/agenix-rekey` for a macOS `generate` fix (`modules/den/batteries/agenix.nix`). Link the upstream PR or issue, and plan to return to `oddlama/agenix-rekey`.
+  When you want to share them, move them into an exported den namespace (`inputs.den.namespace "garden" true`). They're too specific to this setup to send upstream to den.
+- [ ] **Make `file-handlers` self-contained.** Take dutix as an argument, or use `self'.packages.dutix`, instead of `pkgs.local.dutix` (`modules/aspects/macos/file-handlers/default.nix`).
+- [ ] **Inline `modules/_lib/quirks.nix`** into `macos.dock-apps` and `macos.file-handlers`. Only those two use it, and inlining makes each one a single-file drop-in. Alternatively, keep it and document it as a shared dependency.
+- [ ] **Track the forks.** `agenix-rekey` points at `github:dnlzro/agenix-rekey` for a macOS `generate` fix (`modules/aspects/secrets/agenix.nix`). Link the upstream PR or issue, and plan to return to `oddlama/agenix-rekey`.
 - [ ] **Track the `age-plugin-fido2prf-fixed` patches** (existing TODO: `pkgs/by-name/age-plugin-fido2prf-fixed/package.nix`).
-- [ ] **Add an in-tree consumer for each battery,** e.g. a `templates/` or `examples/` flake that uses `home-symlinks` + `file-handlers` on a dummy user.
+- [ ] **Add an in-tree consumer for each shareable aspect,** e.g. a `templates/` or `examples/` flake that uses `home-symlinks` + `file-handlers` on a dummy user.
 
 ## 7. Documentation
 
@@ -98,12 +98,12 @@ Paths are relative to the repo root. The bracketed tag says which audit category
   - [ ] how to add a user (age identity generation, `identity` quirk);
   - [ ] how to add a feature aspect, and where to include it (role vs user);
   - [ ] how to add an input (`flake-file` + `inputs ? x` guards, `nix run .#write-flake`);
-  - [ ] how to add a secret (point at the agenix battery description);
+  - [ ] how to add a secret (point at the `secrets.agenix` description);
   - [ ] how to build and switch (e.g. `nh darwin switch .`);
   - [ ] what `pleasance` is and what happens when it's missing.
 - [ ] **Add a `notes/` index,** or link each note from the README.
 - [ ] **Add a one-line header to each aspect file** naming its concern (only a few have one, e.g. `modules/aspects/macos/link-apps.nix`).
-- [ ] **Document each local battery in one place.** They already carry `description`s; consider a `notes/batteries.md` that lists them.
+- [ ] **List the plumbing aspects in one place.** `core.define-user`, `core.hostname`, `core.home-symlinks`, `core.root-access`, `secrets.*`, `macos.dock-apps` and `macos.file-handlers` already carry `description`s; list them in the README.
 - [ ] **Fix the `apsectsDir` typo** (`outputs.nix`).
 
 ## 8. Verification and CI
@@ -112,10 +112,10 @@ Paths are relative to the repo root. The bracketed tag says which audit category
   - [ ] Eval: `darwinConfigurations.rose.config.system.build.toplevel.drvPath` evaluates.
   - [ ] Negative test: two `identity` values on one user throw (`modules/den/quirks/identity.nix`).
   - [ ] `file-handlers` keeps the first app for a duplicate type, and throws on a missing `app` or an unknown key.
-  - [ ] `mkSymlink` throws for paths outside the flake (`modules/den/batteries/home-symlinks.nix`).
+  - [ ] `mkSymlink` throws for paths outside the flake (`modules/aspects/core/home-symlinks.nix`).
   - [ ] Every `mkSymlink` target exists in the source tree. This would have caught the gram and opencode bugs. It is cheap at eval time: `builtins.pathExists` on the path literal.
   - [ ] Strict schema: an undeclared host or user attribute fails.
-  - [ ] Optionally, nix-unit for the battery helpers (`toPrettyName`, `toHandlers`).
+  - [ ] Optionally, nix-unit for the helpers (`toPrettyName`, `toHandlers`).
 - [ ] **Add CI** (GitHub Actions on a macOS runner, or a pre-push hook), running `nix flake check` plus `treefmt --fail-on-change`. Formatter-only CI earns nothing on its own; the checks above are what matter.
 - [ ] **Flake-file drift check.** Fail if `flake.nix` differs from what `write-flake` would produce. Today `pleasance` is declared (`modules/meta/pleasance.nix`) but not in `flake.nix`. That may be intended, but make it explicit.
 - [ ] **Add pedantix to treefmt** (existing TODO: `modules/meta/treefmt.nix`).
@@ -123,8 +123,8 @@ Paths are relative to the repo root. The bracketed tag says which audit category
 
 ## 9. Operations
 
-- [ ] **Automate installing the host key** (existing TODO: `modules/den/batteries/agenix.nix`). For example:
-  - a devshell command `install-host-key <host>` that wraps the "Installing a host's key" steps documented in `modules/den/batteries/agenix.nix`;
+- [ ] **Automate installing the host key** (existing TODO: `modules/aspects/secrets/agenix.nix`). For example:
+  - a devshell command `install-host-key <host>` that wraps the "Installing a host's key" steps documented in `modules/aspects/secrets/agenix.nix`;
   - or a darwin activation script that checks for `/etc/agenix/identity` and prints the command when it's missing.
 - [ ] **Add a bootstrap/switch command to the devshell** (`nh` is already there: `modules/meta/devshell.nix`). For example, `switch` → `nh darwin switch .`, with a first-run path that installs nix-darwin.
 - [ ] **Generate deploy targets from `den.hosts`** once there's a second machine, rather than keeping a list by hand (deploy-rs or colmena nodes, or `nh` remote targets).
@@ -153,7 +153,7 @@ Once wired, these would count toward breadth. None of the 19 audited families is
 - [ ] Skills quirk for multiple agents (`modules/aspects/apps/ai/skills/mattpocock.nix`).
 - [ ] Per-user bennie config (`modules/aspects/macos/bennie.nix`).
 - [ ] Retest the pared MobileSMS override (`modules/aspects/macos/pared.nix`).
-- [ ] Automate host key installation (`modules/den/batteries/agenix.nix`).
+- [ ] Automate host key installation (`modules/aspects/secrets/agenix.nix`).
 - [ ] Host `pleasance` remotely (`modules/meta/pleasance.nix`).
 - [ ] Add pedantix (`modules/meta/treefmt.nix`).
 - [ ] Drop the fido2prf patches once upstream fixes them (`pkgs/by-name/age-plugin-fido2prf-fixed/package.nix`).

@@ -1,4 +1,5 @@
 {
+  aspectPath,
   inputs,
   lib,
   rootPath,
@@ -39,8 +40,8 @@ let
 
     ## Usage
 
-      den.schema.host.includes = [ den.batteries.agenix-host ];
-      den.schema.user.includes = [ den.batteries.agenix-user ];
+      den.schema.host.includes = [ den.aspects.secrets.agenix.hosts ];
+      den.schema.user.includes = [ den.aspects.secrets.agenix.users ];
 
     Then declare secrets next to the aspect that uses them:
 
@@ -93,9 +94,9 @@ let
   fido2Identity = pub + "/fido2prf.pub";
   backupPubkey = pub + "/backup.pub";
 
-  batteries = import ./_lib.nix { inherit lib rootPath; };
-  hostKeys = host: batteries.hostKeys host.name;
-  userKeys = user: batteries.userKeys user.name;
+  keys = import ../../_lib/keys.nix { inherit rootPath; };
+  hostKeys = host: keys.hostKeys host.name;
+  userKeys = user: keys.userKeys user.name;
 
   # Configures settings shared by hosts and users. `dir` names their folder of
   # rekeyed secrets.
@@ -316,14 +317,18 @@ in
 
   imports = lib.optional (inputs ? agenix-rekey) inputs.agenix-rekey.flakeModule;
 
-  den.batteries.agenix-host = {
+  den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
-    includes = [ hostAspect ];
-  };
 
-  den.batteries.agenix-user = {
-    inherit description;
-    includes = [ userAspect ];
+    hosts = {
+      inherit description;
+      includes = [ hostAspect ];
+    };
+
+    users = {
+      inherit description;
+      includes = [ userAspect ];
+    };
   };
 
   perSystem =

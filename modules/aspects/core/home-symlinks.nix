@@ -1,4 +1,9 @@
-{ inputs, ... }:
+{
+  aspectPath,
+  inputs,
+  lib,
+  ...
+}:
 let
   description = ''
     Create symlinks to the local flake checkout, enabling GNU Stow-like
@@ -15,13 +20,13 @@ let
     is read-only, so this leaves you with a file that can only be changed by a
     rebuild.
 
-    This battery instead links to the file in your local flake checkout, so the
+    This aspect instead links to the file in your local flake checkout, so the
     symlink target stays editable without a rebuild, yet can still be version-
     controlled.
 
     ## Usage
 
-    Tell the battery where your flake is checked out (unless you've already set
+    Tell it where your flake is checked out (unless you've already set
     `programs.nh.flake`, see below):
 
        homeManager = { config, ... }: {
@@ -31,10 +36,10 @@ let
     Then include it:
 
        # for one user
-       den.aspects.my-user.includes = [ den.batteries.home-symlinks ];
+       den.aspects.my-user.includes = [ den.aspects.core.home-symlinks ];
 
        # or globally
-       den.default.includes = [ den.batteries.home-symlinks ];
+       den.default.includes = [ den.aspects.core.home-symlinks ];
 
     Then, in the `homeManager` block of your aspect:
 
@@ -391,9 +396,8 @@ let
   };
 in
 {
-  den.batteries.home-symlinks = {
+  den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
-    name = "home-symlinks";
     includes = [ symlinks ];
   };
 }

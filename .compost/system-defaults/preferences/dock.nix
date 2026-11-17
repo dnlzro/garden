@@ -1,5 +1,5 @@
 {
-  # NOTE: Pinned apps (`persistent-apps`) are set by `den.batteries.dock-apps`
+  # NOTE: Pinned apps (`persistent-apps`) are set by `macos.dock-apps`
   den.aspects.darwin.system-defaults.preferences.dock = {
     homeManager = {
       targets.darwin.defaults."com.apple.dock" = {

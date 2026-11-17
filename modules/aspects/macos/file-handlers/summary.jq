@@ -1,4 +1,4 @@
-# Summarizes the dutix JSON reports (one per app) for the file-handlers battery.
+# Summarizes the dutix JSON reports (one per app) for macos.file-handlers.
 # Prints one summary line for all apps, then one warning per problem.
 
 def shown: if (.extension // "") != "" then "." + .extension else .target end;

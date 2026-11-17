@@ -1,4 +1,4 @@
-{ lib, rootPath, ... }:
+{ aspectPath, lib, ... }:
 let
   description = ''
     Pins the given aspects' apps to the macOS dock.
@@ -11,34 +11,34 @@ let
         ];
       };
 
-    Then point the battery at the aspects whose apps you want pinned:
+    Then point this aspect at the aspects whose apps you want pinned:
 
       den.aspects.my-user.includes = [
-        (den.batteries.dock-apps [ den.aspects.apps.foo ])
+        (den.aspects.macos.dock-apps [ den.aspects.apps.foo ])
       ];
 
-    The battery only selects; it does not include the app aspects themselves. i.e., include them normally so they stay installed even when unpinned.
+    This aspect only selects; it does not include the app aspects themselves. i.e., include them normally so they stay installed even when unpinned.
 
     Docked apps are set through Home Manager, so each user pins their own apps.
   '';
 
-  batteries = import ../_lib.nix { inherit lib rootPath; };
+  quirks = import ../../_lib/quirks.nix { inherit lib; };
 in
 {
   den.quirks.dock-apps.description = ''
     Paths to the `.app` bundles an aspect adds to the macOS dock. Emit a list
-    of paths, or a function that returns one. Read by the `dock-apps` battery.
+    of paths, or a function that returns one. Read by macos.dock-apps.
   '';
 
-  den.batteries.dock-apps = {
+  den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
 
     __functor = _self: apps: _: {
-      name = batteries.name "dock-apps" apps;
+      name = quirks.name "dock-apps" apps;
 
       homeManager = args: {
         targets.darwin.defaults."com.apple.dock".persistent-apps = lib.unique (
-          lib.flatten (batteries.collectQuirk "dock-apps" "dock-apps" args apps)
+          lib.flatten (quirks.collect "dock-apps" "dock-apps" args apps)
         );
       };
     };

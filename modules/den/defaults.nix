@@ -1,20 +1,20 @@
 { lib, den, ... }: {
   den.default.includes = [
-    den.batteries.hostname
-    den.batteries.define-user
-    den.batteries.home-symlinks
+    den.aspects.core.hostname
+    den.aspects.core.define-user
+    den.aspects.core.home-symlinks
     den.batteries.inputs'
     den.batteries.self'
   ];
 
   den.schema.host.includes = [
-    den.batteries.agenix-host
-    den.batteries.ssh-keys-host
+    den.aspects.secrets.agenix.hosts
+    den.aspects.secrets.ssh-keys.hosts
   ];
 
   den.schema.user.includes = [
-    den.batteries.agenix-user
-    den.batteries.ssh-keys-user
+    den.aspects.secrets.agenix.users
+    den.aspects.secrets.ssh-keys.users
   ];
 
   den.default.darwin.system.stateVersion = lib.mkDefault 6;

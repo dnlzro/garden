@@ -1,4 +1,5 @@
 {
+  aspectPath,
   config,
   lib,
   rootPath,
@@ -6,8 +7,8 @@
 }:
 let
   description = ''
-    SSH keys for hosts and users, generated and deployed with agenix. See also:
-    the agenix batteries, which these build on.
+    SSH keys for hosts and users, generated and deployed with agenix. Builds
+    on secrets.agenix.
 
     Each host and user gets an ed25519 key, stored alongside its age identity:
 
@@ -40,18 +41,18 @@ let
 
     ## Usage
 
-      den.schema.host.includes = [ den.batteries.ssh-keys-host ];
-      den.schema.user.includes = [ den.batteries.ssh-keys-user ];
+      den.schema.host.includes = [ den.aspects.secrets.ssh-keys.hosts ];
+      den.schema.user.includes = [ den.aspects.secrets.ssh-keys.users ];
 
     Then, from the devshell, run `agenix generate` followed by `agenix rekey`.
   '';
 
-  batteries = import ./_lib.nix { inherit lib rootPath; };
+  keys = import ../../_lib/keys.nix { inherit rootPath; };
 
   hostKeyPath = "/etc/ssh/ssh_host_ed25519_key";
 
   # Every host with a generated key
-  hostsWithKeys = lib.filter (host: builtins.pathExists (batteries.hostKeys host.name).ssh.pub) (
+  hostsWithKeys = lib.filter (host: builtins.pathExists (keys.hostKeys host.name).ssh.pub) (
     lib.concatMap lib.attrValues (lib.attrValues config.den.hosts)
   );
 
@@ -63,7 +64,7 @@ let
           host.hostName
           "${host.hostName}.local"
         ];
-        publicKeyFile = (batteries.hostKeys host.name).ssh.pub;
+        publicKeyFile = (keys.hostKeys host.name).ssh.pub;
       }
     ) hostsWithKeys
   );
@@ -73,8 +74,8 @@ let
     ${host.class}.config = lib.mkMerge [
       {
         age.secrets.ssh-host-key = {
-          rekeyFile = (batteries.hostKeys host.name).ssh.secret;
-          # Defined by the agenix-host battery
+          rekeyFile = (keys.hostKeys host.name).ssh.secret;
+          # Defined by secrets.agenix
           generator.script = "ssh-key";
           settings.comment = "root@${host.hostName}";
           path = hostKeyPath;
@@ -101,7 +102,7 @@ let
     name = "ssh-keys/${user.userName}@${host.name}";
     homeManager = { config, ... }: {
       age.secrets.ssh-key = {
-        rekeyFile = (batteries.userKeys user.name).ssh.secret;
+        rekeyFile = (keys.userKeys user.name).ssh.secret;
         generator.script = "ssh-key";
         # NOTE: The same key is used on every host, so the comment doesn't
         # include a hostname
@@ -112,13 +113,17 @@ let
   };
 in
 {
-  den.batteries.ssh-keys-host = {
+  den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
-    includes = [ hostAspect ];
-  };
 
-  den.batteries.ssh-keys-user = {
-    inherit description;
-    includes = [ userAspect ];
+    hosts = {
+      inherit description;
+      includes = [ hostAspect ];
+    };
+
+    users = {
+      inherit description;
+      includes = [ userAspect ];
+    };
   };
 }
