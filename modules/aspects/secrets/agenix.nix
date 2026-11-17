@@ -1,4 +1,5 @@
 {
+  aspectPath,
   inputs,
   lib,
   rootPath,
@@ -39,8 +40,8 @@ let
 
     ## Usage
 
-      den.schema.host.includes = [ den.batteries.agenix-host ];
-      den.schema.user.includes = [ den.batteries.agenix-user ];
+      den.schema.host.includes = [ den.aspects.secrets.agenix.hosts ];
+      den.schema.user.includes = [ den.aspects.secrets.agenix.users ];
 
     Then declare secrets next to the aspect that uses them:
 
@@ -55,7 +56,7 @@ let
 
     ## Generating the master keys
 
-    Run these once, from the devshell, in the repo root:
+    After activating the devshell, run these once in the repo root:
 
       # For the backup key, save the printed private key in your password
       # manager, then delete the local copy
@@ -93,16 +94,16 @@ let
   fido2Identity = pub + "/fido2prf.pub";
   backupPubkey = pub + "/backup.pub";
 
-  batteries = import ./_lib.nix { inherit lib rootPath; };
-  hostKeys = host: batteries.hostKeys host.name;
-  userKeys = user: batteries.userKeys user.name;
+  keys = import ../../_lib/keys.nix { inherit rootPath; };
+  hostKeys = host: keys.hostKeys host.name;
+  userKeys = user: keys.userKeys user.name;
 
-  # Configures settings shared by hosts and users. `dir` names their folder of
-  # rekeyed secrets.
+  # Configures settings shared by both hosts and users. `dir` names their folder
+  # of rekeyed secrets.
   #
-  # NOTE: Keys that don't exist yet are left out, so the flake still evaluates
-  # before they're created. agenix-rekey skips hosts and users without a public
-  # key.
+  # NOTE: Keys that don't exist yet are left out, allowing the flake to still
+  # evaluate before they're created. agenix-rekey skips hosts and users without
+  # a public key.
   rekeyFor =
     {
       dir,
@@ -117,9 +118,9 @@ let
       # NOTE: fido2prf identities have no public key. agenix-rekey passes them
       # to age with `-i`, which encrypts to them symmetrically.
       masterIdentities = lib.optional (builtins.pathExists fido2Identity) "${fido2Identity}";
-      # The backup key's private half lives elsewhere (in a password manager),
-      # so it can't be an identity. But since it is a public recipient, it
-      # allows decryption even if the FIDO2 key (used above) is lost.
+      # The backup key's private half lives elsewhere (e.g., in a password
+      # manager), so it can't be an identity. But since it is a public
+      # recipient, it allows decryption even if the FIDO2 key (above) is lost.
       extraEncryptionPubkeys = lib.optional (builtins.pathExists backupPubkey) "${backupPubkey}";
       agePlugins = [ self'.packages.age-plugin-fido2prf-fixed ];
       storageMode = "local";
@@ -128,7 +129,7 @@ let
     // lib.optionalAttrs (builtins.pathExists pubkey) { hostPubkey = pubkey; };
 
   # Stages a generated public key, like `agenix generate` does for the secret
-  # itself, so the flake can see it
+  # itself
   stagePubkey = pub: ''
     if [[ "''${ADD_TO_GIT:-false}" == true ]]; then
       git add ${lib.escapeShellArg pub}
@@ -261,12 +262,13 @@ let
       };
   };
 
-  # Like Home Manager's `checkLinkTargets`, fails activation (before anything
-  # is written) if a secret's `path` is taken by a file agenix doesn't own.
-  # Otherwise, agenix would silently replace it.
+  # Activation should fail (before anything is written) if a secret's `path` is
+  # taken by a file agenix doesn't own. Otherwise, agenix would silently replace
+  # it. i.e., this functions like Home Manager's `checkLinkTargets`.
   #
-  # NOTE: Only symlinked secrets are checked. A copied secret
-  # (`symlink = false`) can't be told apart from a file that was there before.
+  # NOTE: Only symlinked secrets are checked. A copied secret (`symlink =
+  # false`) can't be told apart from a file that was there before, so it will be
+  # overwritten silently.
   checkTargets =
     cfg:
     let
@@ -310,27 +312,31 @@ in
 {
   flake-file.inputs = {
     agenix.url = "github:ryantm/agenix";
-    # Fork with a fix for `agenix generate` on macOS
+    # Personal fork with a fix for `agenix generate` on macOS
     agenix-rekey.url = "github:dnlzro/agenix-rekey";
   };
 
   imports = lib.optional (inputs ? agenix-rekey) inputs.agenix-rekey.flakeModule;
 
-  den.batteries.agenix-host = {
+  den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
-    includes = [ hostAspect ];
-  };
 
-  den.batteries.agenix-user = {
-    inherit description;
-    includes = [ userAspect ];
+    hosts = {
+      inherit description;
+      includes = [ hostAspect ];
+    };
+
+    users = {
+      inherit description;
+      includes = [ userAspect ];
+    };
   };
 
   perSystem =
     { config, pkgs, ... }:
     lib.optionalAttrs (inputs ? agenix-rekey) {
-      # rage can't yet decrypt with post-quantum keys; see
-      # https://github.com/str4d/rage/issues/621
+      # Rekey with age instead of rage (agenix-rekey's default), since that's
+      # what agenix decrypts with on hosts
       agenix-rekey.agePackage = pkgs.age;
 
       devshells.default = {
@@ -346,7 +352,7 @@ in
             help = "Edit, generate, and rekey secrets";
           }
         ];
-        # Stage new and rekeyed secrets, so the flake can see them
+        # Stage new and rekeyed secrets so the flake can see them
         env = [
           {
             name = "AGENIX_REKEY_ADD_TO_GIT";

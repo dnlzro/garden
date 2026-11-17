@@ -1,24 +1,29 @@
-{ lib, rootPath, ... }:
+{
+  aspectPath,
+  lib,
+  rootPath,
+  ...
+}:
 let
   description = ''
     Lets the given users log in to a host as root over SSH.
 
-    Uses each user's public SSH key (see the ssh-keys-user battery). Each host
+    Uses each user's public SSH key (see secrets.ssh-keys). Each host
     lists the users it trusts:
 
       den.aspects.my-host.includes = [
-        (den.batteries.root-access [ "alice" ])
+        (den.aspects.core.root-access [ "alice" ])
       ];
 
     Evaluation fails if a named user has no key.
   '';
 
-  batteries = import ./_lib.nix { inherit lib rootPath; };
+  keys = import ../../_lib/keys.nix { inherit rootPath; };
 
   keyFor =
     user:
     let
-      path = (batteries.userKeys user).ssh.pub;
+      path = (keys.userKeys user).ssh.pub;
     in
     if builtins.pathExists path then
       path
@@ -26,7 +31,7 @@ let
       throw "root-access: user ${user} has no SSH key at ${lib.removePrefix "${toString rootPath}/" (toString path)} (run `agenix generate`)";
 in
 {
-  den.batteries.root-access = {
+  den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
 
     __functor = _self: users: _: {

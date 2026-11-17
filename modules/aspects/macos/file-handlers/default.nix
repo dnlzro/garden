@@ -1,4 +1,4 @@
-{ lib, rootPath, ... }:
+{ aspectPath, lib, ... }:
 let
   description = ''
     Makes the given aspects the macOS default handlers for the file types they
@@ -16,12 +16,13 @@ let
       };
 
     `app` is an .app path, or a bundle ID (for apps installed outside Nix).
-    `utis` are uniform type identifiers (see https://developer.apple.com/documentation/uniformtypeidentifiers/system-declared-uniform-type-identifiers).
+    `utis` are uniform type identifiers (see
+    https://developer.apple.com/documentation/uniformtypeidentifiers/system-declared-uniform-type-identifiers).
 
-    Then, point the battery at the aspects that should become handlers:
+    Then, point this aspect at the aspects that should become handlers:
 
       den.aspects.my-user.includes = [
-        (den.batteries.file-handlers [
+        (den.aspects.macos.file-handlers [
           den.aspects.apps.foo
           den.aspects.apps.bar
         ])
@@ -29,20 +30,20 @@ let
 
     When two aspects declare the same file types, the earlier aspect wins.
 
-    macOS asks for confirmation once per changed type or scheme. Extensions
-    that no app declares a type for are set by extension, without a dialog.
-    Any unchanged associations are skipped.
+    macOS asks for confirmation once per changed type or scheme. Extensions that
+    no app declares a type for are set by extension, without a dialog. Any
+    unchanged associations are skipped.
 
     Other registered copies of each app (same bundle ID) are unregistered, so
     defaults open the copy specified.
 
-    Note: This battery only selects; it does not include the app aspects
+    NOTE: This aspect only selects; it does not include the app aspects
     themselves.
 
     Associations are set using dutix (https://github.com/jackchuka/dutix).
   '';
 
-  batteries = import ../../_lib.nix { inherit lib rootPath; };
+  quirks = import ../../../_lib/quirks.nix { inherit lib; };
 
   # Split a file-types entry into one { app, flag, value } record per
   # extension, UTI, or scheme, e.g.
@@ -79,22 +80,22 @@ in
         schemes = [ "http" ];             # optional
       }
 
-    Read by the `file-handlers` battery.
+    Read by macos.file-handlers.
   '';
 
-  den.batteries.file-handlers = {
+  den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
 
     __functor = _self: apps: {
-      name = batteries.name "file-handlers" apps;
+      name = quirks.name "file-handlers" apps;
 
       homeManager =
         args@{ lib, pkgs, ... }:
         let
-          entries = lib.flatten (batteries.collectQuirk "file-handlers" "file-types" args apps);
+          entries = lib.flatten (quirks.collect "file-handlers" "file-types" args apps);
 
-          # listToAttrs keeps the first occurrence of a name, so earlier
-          # aspects win
+          # NOTE: listToAttrs keeps only the first occurrence of a name, so
+          # earlier aspects win
           handlers = builtins.attrValues (
             builtins.listToAttrs (
               map (h: lib.nameValuePair "${h.flag}/${h.value}" h) (lib.concatMap toHandlers entries)

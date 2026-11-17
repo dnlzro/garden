@@ -1,4 +1,9 @@
-{ inputs, ... }:
+{
+  aspectPath,
+  inputs,
+  lib,
+  ...
+}:
 let
   description = ''
     Create symlinks to the local flake checkout, enabling GNU Stow-like
@@ -6,48 +11,51 @@ let
 
     ## Motivation
 
-    Home Manager's `lib.file.mkOutOfStoreSymlink` creates symlinks to files that are potentially outside of the Nix store. But when used with a relative path, for example
+    Home Manager's `lib.file.mkOutOfStoreSymlink` creates symlinks to files
+    that are potentially outside of the Nix store. But when used with a
+    relative path, for example...
 
-    xdg.configFile."my-app/settings.json" =
-      config.lib.file.mkOutOfStoreSymlink ./settings.json;
+      xdg.configFile."my-app/settings.json" =
+        config.lib.file.mkOutOfStoreSymlink ./settings.json;
 
-    the resulting symlink will point to a path in the Nix store. The Nix store
-    is read-only, so this leaves you with a file that can only be changed by a
-    rebuild.
+    ...the resulting symlink will point to a path in the Nix store. The Nix
+    store is read-only, so this leaves you with a file that can only be changed
+    by a rebuild.
 
-    This battery instead links to the file in your local flake checkout, so the
+    This aspect instead links to the file in your local flake checkout, so the
     symlink target stays editable without a rebuild, yet can still be version-
     controlled.
 
     ## Usage
 
-    Tell the battery where your flake is checked out (unless you've already set
+    Tell it where your flake is checked out (unless you've already set
     `programs.nh.flake`, see below):
 
-       homeManager = { config, ... }: {
-         home.flakeDirectory = "''${config.home.homeDirectory}/nix-config";
-       };
+      homeManager = { config, ... }: {
+        home.flakeDirectory = "''${config.home.homeDirectory}/nix-config";
+      };
 
     Then include it:
 
-       # for one user
-       den.aspects.my-user.includes = [ den.batteries.home-symlinks ];
+      # for one user
+      den.aspects.my-user.includes = [ den.aspects.core.home-symlinks ];
 
-       # or globally
-       den.default.includes = [ den.batteries.home-symlinks ];
+      # or globally
+      den.default.includes = [ den.aspects.core.home-symlinks ];
 
     Then, in the `homeManager` block of your aspect:
 
-       xdg.configFile."my-app/settings.json" = config.lib.file.mkSymlink ./settings.json;
+      xdg.configFile."my-app/settings.json" =
+        config.lib.file.mkSymlink ./settings.json;
 
     ## Private files
 
-    For anything that shouldn't be public, such as personal info or proprietary
-    fonts, use `mkPrivateSymlink` instead. Note: "Private" (unpublished) is
+    For anything that shouldn't be public, like personal info or proprietary
+    font files, use `mkPrivateSymlink` instead. Note: "Private" (unpublished) is
     distinct from "secret" (encrypted).
 
-       xdg.configFile."my-app/contacts.json" =
-         config.lib.file.mkPrivateSymlink ./contacts.json;
+      xdg.configFile."my-app/contacts.json" =
+        config.lib.file.mkPrivateSymlink ./contacts.json;
 
     This needs `home.privateDirectory` to be set to a directory that will
     mirror this flake's layout. Usually, you'd want to put this inside the
@@ -72,14 +80,14 @@ let
 
     To give a newly created private file some starting content:
 
-       config.lib.file.mkPrivateSymlink {
-         path = ./contacts.json;
-         initial = "{}";
-       };
+      config.lib.file.mkPrivateSymlink {
+        path = ./contacts.json;
+        initial = "{}";
+      };
 
-    ## Options and checks
+    ## Options
 
-    1. `home.flakeDirectory` sets this flake's local checkout path. Required,
+    1. `home.flakeDirectory` sets this flake's local checkout path. Required
        unless `programs.nh.flake` is set to an absolute path, in which case
        that is used.
     2. `home.privateDirectory` sets where `mkPrivateSymlink` keeps private
@@ -101,9 +109,8 @@ let
       let
         cfg = config.home;
 
-        # `self` is copied to the store as-is, so its outPath will be the prefix
-        # of any path literal inside this flake. Path literals don't need to
-        # exist, so this works for ignored files too.
+        # `self` is copied to the store as-is, which means its outPath will be
+        # the prefix of any path literal inside this flake
         relativeToFlake =
           fn: path:
           let
@@ -115,8 +122,8 @@ let
           else
             throw "${fn}: ${p} is not inside this flake (${inputs.self.outPath})";
 
-        # mkPrivateSymlink tags its source with this attribute, so private
-        # files can be collected from `home.file` without declaring them twice
+        # mkPrivateSymlink tags its source with this attribute, so private files
+        # can be collected from `home.file` without declaring them twice
         tag = "__homeSymlinksPrivateFile";
 
         privateFiles = lib.pipe cfg.file [
@@ -130,7 +137,7 @@ let
         # Bash associative array literal, `[key]=value ...`
         bashAssoc = f: lib.concatMapStringsSep " " (l: "[${q l.link}]=${q (f l)}") links;
 
-        # Every private link in the flake checkout, with absolute paths
+        # Every private link in the flake checkout
         links = map (f: {
           link = "${cfg.flakeDirectory}/${f.rel}";
           target = "${cfg.privateDirectory}/${f.rel}";
@@ -149,8 +156,6 @@ let
           flakeDir=${q cfg.flakeDirectory}
           declare -A wantedLinks=(${bashAssoc (l: l.target)})
 
-          # ownedLinks[link]=target for each private link in the previous
-          # generation
           declare -A ownedLinks=()
           oldManifest="''${oldGenPath:-}/${manifestName}"
           if [[ -n "''${oldGenPath:-}" && -f "$oldManifest" ]]; then
@@ -166,7 +171,6 @@ let
           }
         '';
 
-        # Escape gitignore glob characters, anchor at the repo root
         excludeLines = map (f: "/${lib.escape [ "\\" "*" "?" "[" ] f.rel}") privateFiles;
         excludeBlock = pkgs.writeText "home-symlinks-exclude" (
           lib.optionalString (privateFiles != [ ]) ''
@@ -217,9 +221,9 @@ let
         };
 
         config = {
-          # Make an out-of-store symlink from a path literal inside this flake
-          # (which evaluates to a store path), by pointing it at the same path
-          # in the local checkout instead
+          # Make an out-of-store symlink from a path literal (inside this flake,
+          # which evaluates to a store path), by pointing it at the same path in
+          # the _local checkout_ instead.
           lib.file.mkSymlink = path: {
             source = config.lib.file.mkOutOfStoreSymlink "${cfg.flakeDirectory}/${relativeToFlake "mkSymlink" path}";
           };
@@ -245,7 +249,7 @@ let
                 };
               };
 
-          # Runs before the checks, since the private files must exist already
+          # Runs _before_ the checks, since the private files must exist already
           # for checkSymlinkTargets to pass. Also fails early if a link would
           # replace something in the flake checkout. Only needed when there are
           # private files (which implies `privateDirectory` is set).
@@ -282,13 +286,13 @@ let
             ln -s ${manifest} $out/${manifestName}
           '';
 
-          # Always runs, even with private files turned off, so links from the
+          # Always runs (even with private files turned off) so links from the
           # previous generation get cleaned up
           home.activation.linkPrivateFiles = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
             ${prelude}
 
             # Remove links from the previous generation that are no longer
-            # wanted (or are wanted with a different target, e.g., after the
+            # wanted (or are wanted with a different target; e.g., after the
             # private directory moved). Only touch symlinks that still point
             # exactly where we left them, so anything changed by hand is left
             # alone.
@@ -381,7 +385,7 @@ let
                 exit $exitCode
               '';
             in
-            # NOTE: newGenPath points at the generation _about_ to be linked
+            # NOTE: newGenPath points at the generation that _will_ be linked
             ''
               bash ${check} "$(readlink -e "$newGenPath/home-files")" || exit 1
             ''
@@ -391,9 +395,8 @@ let
   };
 in
 {
-  den.batteries.home-symlinks = {
+  den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
-    name = "home-symlinks";
     includes = [ symlinks ];
   };
 }

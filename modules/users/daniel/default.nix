@@ -2,11 +2,11 @@
   den.aspects.daniel = {
     includes = [
       den.batteries.host-aspects
-      (den.batteries.file-handlers [
+      (den.aspects.macos.file-handlers [
         den.aspects.apps.gram
         den.aspects.apps.browsers.helium
       ])
-      (den.batteries.dock-apps [
+      (den.aspects.macos.dock-apps [
         den.aspects.apps.browsers.helium
         den.aspects.apps.gram
       ])

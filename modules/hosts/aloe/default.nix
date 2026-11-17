@@ -14,7 +14,7 @@
       roles.default
       core.sshd
       core.mdns
-      (den.batteries.root-access [ "daniel" ])
+      (core.root-access [ "daniel" ])
     ];
 
     nixos = {

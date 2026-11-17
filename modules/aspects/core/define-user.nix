@@ -1,8 +1,14 @@
-{ lib, ... }:
+# Den's define-user battery, plus nix-darwin parity
+{
+  aspectPath,
+  den,
+  lib,
+  ...
+}:
 let
   # Bring nix-darwin up to parity with NixOS for Den-defined users.
   #
-  # On NixOS, `isNormalUser = true` (set by the built-in define-user battery)
+  # On NixOS, `isNormalUser = true` (set by den's define-user battery)
   # implies `createHome = true`, which creates a full user account as expected.
   # nix-darwin has no `isNormalUser` equivalent, and instead defaults to:
   #
@@ -17,11 +23,11 @@ let
   # still be set *explicitly* per host, via
   # `den.hosts.<system>.<host>.users.<user>.uid`. Evaluation fails if it isn't.
   darwinParity = { host, user, ... }: {
-    name = "define-user/darwin-parity/${user.userName}@${host.name}";
+    name = "core/define-user/darwin-parity/${user.userName}@${host.name}";
     darwin =
       { config, ... }:
       {
-        # Check the final value so a UID set on `users.users.<name>.uid`
+        # Check the _final_ value, so a UID set on `users.users.<name>.uid`
         # (instead of `den.hosts.<system>.<host>.users.<user>.uid`) also
         # satisfies it
         assertions = [
@@ -55,5 +61,10 @@ let
   };
 in
 {
-  den.batteries.define-user.includes = [ darwinParity ];
+  den.aspects = lib.setAttrByPath aspectPath {
+    includes = [
+      den.batteries.define-user
+      darwinParity
+    ];
+  };
 }

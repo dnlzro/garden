@@ -1,6 +1,6 @@
 # Enable key-only root SSH access
 #
-# NOTE: Who may log in is up to the host; see the root-access battery
+# NOTE: Who may log in is up to the host; see core.root-access
 { aspectPath, lib, ... }:
 {
   den.aspects = lib.setAttrByPath aspectPath {

@@ -1,4 +1,10 @@
-{ lib, ... }:
+# Den's hostname battery, plus a pretty name and a NixOS hostId
+{
+  aspectPath,
+  den,
+  lib,
+  ...
+}:
 let
   # Set "pretty name" from hostname; see:
   # - https://support.apple.com/en-ca/guide/mac-help/mchlp2322/mac
@@ -39,8 +45,11 @@ let
   };
 in
 {
-  den.batteries.hostname.includes = [
-    setPrettyName
-    setHostId
-  ];
+  den.aspects = lib.setAttrByPath aspectPath {
+    includes = [
+      den.batteries.hostname
+      setPrettyName
+      setHostId
+    ];
+  };
 }

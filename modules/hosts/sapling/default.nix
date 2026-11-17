@@ -12,15 +12,15 @@
   ...
 }:
 let
-  batteries = import ../../den/batteries/_lib.nix { inherit lib rootPath; };
+  keys = import ../../_lib/keys.nix { inherit rootPath; };
 
   # Every user's public SSH key
   #
   # TODO: Should every host be able to login? Perhaps roles are needed...
-  sshKeys = lib.pipe (builtins.readDir batteries.usersDir) [
+  sshKeys = lib.pipe (builtins.readDir keys.usersDir) [
     (lib.filterAttrs (name: type: type == "directory"))
     lib.attrNames
-    (map (name: (batteries.userKeys name).ssh.pub))
+    (map (name: (keys.userKeys name).ssh.pub))
     (lib.filter builtins.pathExists)
   ];
 in

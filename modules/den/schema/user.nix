@@ -7,7 +7,7 @@
         default = null;
         description = ''
           UID of this user account on this host. Required on nix-darwin, which
-          has no UID auto-allocation (see the define-user battery).
+          has no UID auto-allocation (see core.define-user).
         '';
       };
     }
