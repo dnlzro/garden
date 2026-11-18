@@ -32,6 +32,7 @@
           settings = {
             model = "claude-agent/haiku";
             shell = lib.getExe pkgs.bash;
+            update = "disable";
             permissions = [
               {
                 action = "external_directory";
