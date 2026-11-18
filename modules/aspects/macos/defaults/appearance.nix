@@ -1,7 +1,17 @@
 {
-  den.aspects.darwin.system-defaults.preferences.appearance = {
+  aspectPath,
+  den,
+  lib,
+  ...
+}:
+{
+  den.aspects = lib.setAttrByPath aspectPath {
+    includes = [ den.aspects.macos.defaults.apply ];
+
     homeManager = {
-      targets.darwin.defaults."NSGlobalDomain" = {
+      targets.darwin.defaults.NSGlobalDomain = {
+        # Switch between light and dark mode automatically
+        AppleInterfaceStyleSwitchesAutomatically = true;
         # Grey theme colour
         AppleAccentColor = -1;
         AppleAquaColorVariant = 6;

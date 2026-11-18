@@ -1,10 +1,20 @@
 {
-  den.aspects.darwin.system-defaults.preferences.locale = {
+  aspectPath,
+  den,
+  lib,
+  ...
+}:
+{
+  den.aspects = lib.setAttrByPath aspectPath {
+    includes = [ den.aspects.macos.defaults.apply ];
+
     homeManager = {
       targets.darwin.defaults = {
-        "NSGlobalDomain" = {
+        NSGlobalDomain = {
           # Make Monday the first day of the week
           AppleFirstWeekday.gregorian = 2;
+          # 24-hour time
+          AppleICUForce24HourTime = true;
           AppleICUDateFormatStrings = {
             "1" = "y-MM-dd"; # ISO date format
           };
