@@ -1,5 +1,12 @@
-{ aspectPath, lib, ... }:
+{
+  aspectPath,
+  garden,
+  lib,
+  ...
+}:
 let
+  inherit (garden.lib) nameOfAspect;
+
   description = ''
     Pins the given aspects' apps to the macOS dock.
 
@@ -36,11 +43,11 @@ in
     inherit description;
 
     __functor = _self: apps: {
-      name = "dock-apps";
+      name = "dock-apps(${lib.concatMapStringsSep "," nameOfAspect apps})";
 
       # Den calls any `{ pkgs, ... }:` functions with the args they ask for
       pinned-apps = map (
-        app: app.dock-apps or (throw "dock-apps: an aspect does not declare dock-apps")
+        app: app.dock-apps or (throw "dock-apps: ${nameOfAspect app} does not declare `dock-apps`")
       ) apps;
 
       homeManager =

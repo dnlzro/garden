@@ -1,5 +1,12 @@
-{ aspectPath, lib, ... }:
+{
+  aspectPath,
+  garden,
+  lib,
+  ...
+}:
 let
+  inherit (garden.lib) nameOfAspect;
+
   description = ''
     Makes the given aspects the macOS default handlers for the file types they
     support.
@@ -78,10 +85,10 @@ in
     inherit description;
 
     __functor = _self: apps: {
-      name = "file-handlers";
+      name = "file-handlers(${lib.concatMapStringsSep "," nameOfAspect apps})";
 
       handled-file-types = map (
-        app: app.file-types or (throw "file-handlers: an aspect does not declare file-types")
+        app: app.file-types or (throw "file-handlers: ${nameOfAspect app} does not declare `file-types`")
       ) apps;
 
       homeManager =

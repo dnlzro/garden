@@ -1,6 +1,6 @@
 {
   aspectPath,
-  config,
+  garden,
   lib,
   ...
 }:
@@ -49,9 +49,7 @@ let
   hostKeyPath = "/etc/ssh/ssh_host_ed25519_key";
 
   # Every host with a generated key
-  hostsWithKeys = lib.filter (host: builtins.pathExists host.keys.ssh.pub) (
-    lib.concatMap lib.attrValues (lib.attrValues config.den.hosts)
-  );
+  hostsWithKeys = lib.filter (host: builtins.pathExists host.keys.ssh.pub) garden.hosts;
 
   knownHosts = lib.listToAttrs (
     map (

@@ -6,16 +6,13 @@
 # NOTE: This is configured outside of Den on purpose, since it's a throwaway
 # boot medium, not a true host.
 {
-  config,
+  garden,
   inputs,
   lib,
   ...
 }:
 let
-  sshKeys = lib.pipe config.den.hosts [
-    lib.attrValues
-    (lib.concatMap lib.attrValues)
-    (lib.concatMap (host: lib.attrValues host.users))
+  sshKeys = lib.pipe garden.users [
     (map (user: user.keys.ssh.pub))
     lib.unique
     (lib.filter builtins.pathExists)

@@ -2,16 +2,13 @@
 # secrets.ssh-keys)
 {
   aspectPath,
-  config,
+  garden,
   lib,
   ...
 }:
 let
-  # Every user's public SSH key, collected from every host
-  userKeys = lib.pipe config.den.hosts [
-    lib.attrValues
-    (lib.concatMap lib.attrValues)
-    (lib.concatMap (host: lib.attrValues host.users))
+  # Every user's public SSH key
+  userKeys = lib.pipe garden.users [
     (map (user: user.keys.ssh.pub))
     lib.unique
     (lib.filter builtins.pathExists)

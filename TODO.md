@@ -91,6 +91,7 @@ Paths are relative to the repo root. The bracketed tag says which audit category
   - [ ] what the repo is (link `notes/gardening.md`);
   - [ ] the entry path: `flake.nix` → `outputs.nix` → `modules/` (meta / den / aspects / hosts / users);
   - [ ] how aspect names come from paths (`outputs.nix`), and why strict aspects are off (`modules/den/schema/strict.nix`);
+  - [ ] what the `garden` module argument holds, and what doesn't belong in it (`modules/meta/garden/default.nix`);
   - [ ] how to add a host (including the darwin UID requirement and installing the agenix host key);
   - [ ] how to add a user (age identity generation, `identity` quirk);
   - [ ] how to add a feature aspect, and where to include it (role vs user);
