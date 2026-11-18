@@ -6,21 +6,22 @@
 # NOTE: This is configured outside of Den on purpose, since it's a throwaway
 # boot medium, not a true host.
 {
+  config,
   inputs,
   lib,
-  rootPath,
   ...
 }:
 let
-  keys = import ../../_lib/keys.nix { inherit rootPath; };
-
-  # Every user's public SSH key
+  # Every user's public SSH key. Users are declared per host, so collect them
+  # from every host.
   #
   # TODO: Should every host be able to login? Perhaps roles are needed...
-  sshKeys = lib.pipe (builtins.readDir keys.usersDir) [
-    (lib.filterAttrs (name: type: type == "directory"))
-    lib.attrNames
-    (map (name: (keys.userKeys name).ssh.pub))
+  sshKeys = lib.pipe config.den.hosts [
+    lib.attrValues
+    (lib.concatMap lib.attrValues)
+    (lib.concatMap (host: lib.attrValues host.users))
+    (map (user: user.keys.ssh.pub))
+    lib.unique
     (lib.filter builtins.pathExists)
   ];
 in

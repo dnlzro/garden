@@ -1,7 +1,7 @@
 {
   aspectPath,
+  config,
   lib,
-  rootPath,
   ...
 }:
 let
@@ -18,17 +18,23 @@ let
     Evaluation fails if a named user has no key.
   '';
 
-  keys = import ../../_lib/keys.nix { inherit rootPath; };
+  # Users are declared per host, so look on every host for one by name
+  allUsers = lib.concatMap (host: lib.attrValues host.users) (
+    lib.concatMap lib.attrValues (lib.attrValues config.den.hosts)
+  );
 
   keyFor =
-    user:
+    name:
     let
-      path = (keys.userKeys user).ssh.pub;
+      user = lib.findFirst (
+        u: u.name == name
+      ) (throw "root-access: no host has a user named ${name}") allUsers;
+      path = user.keys.ssh.pub;
     in
     if builtins.pathExists path then
       path
     else
-      throw "root-access: user ${user} has no SSH key at ${lib.removePrefix "${toString rootPath}/" (toString path)} (run `agenix generate`)";
+      throw "root-access: user ${name} has no SSH key at ${toString path} (run `agenix generate`)";
 in
 {
   den.aspects = lib.setAttrByPath aspectPath {
