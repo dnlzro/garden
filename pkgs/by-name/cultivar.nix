@@ -1,32 +1,23 @@
 {
-  fetchFromGitHub,
+  fetchzip,
   lib,
   nix-update-script,
-  python3Packages,
   stdenvNoCC,
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "cultivar";
   version = "2.000";
 
-  src = fetchFromGitHub {
-    owner = "dnlzro";
-    repo = "cultivar";
-    rev = "v${finalAttrs.version}";
-    hash = "sha256-VAflzwj5z5kZ3XXO+9Cyel2inM8uxiiLbwnUHQaBKhw=";
+  # Use the prebuilt release zip rather than building with gftools, so a
+  # nixpkgs bump doesn't force the fonts to be rebuilt.
+  src = fetchzip {
+    url = "https://github.com/dnlzro/cultivar/releases/download/v${finalAttrs.version}/Cultivar-${finalAttrs.version}.zip";
+    hash = "sha256-6kfVaHNcxbOz8wPxrMHIFQTNj6V/kNrKy0BQ0+gjLFc=";
+    stripRoot = false;
   };
 
-  nativeBuildInputs = [ python3Packages.gftools ];
-
   dontConfigure = true;
-
-  buildPhase = ''
-    runHook preBuild
-    rm -rf fonts
-    printf '\nbuildWebfont: false\nbuildOTF: false\n' >> sources/config.yaml
-    gftools builder sources/config.yaml
-    runHook postBuild
-  '';
+  dontBuild = true;
 
   installPhase = ''
     runHook preInstall
