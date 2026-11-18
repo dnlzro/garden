@@ -2,7 +2,6 @@
   aspectPath,
   config,
   lib,
-  rootPath,
   ...
 }:
 let
@@ -47,12 +46,10 @@ let
     Then, from the devshell, run `agenix generate` followed by `agenix rekey`.
   '';
 
-  keys = import ../../_lib/keys.nix { inherit rootPath; };
-
   hostKeyPath = "/etc/ssh/ssh_host_ed25519_key";
 
   # Every host with a generated key
-  hostsWithKeys = lib.filter (host: builtins.pathExists (keys.hostKeys host.name).ssh.pub) (
+  hostsWithKeys = lib.filter (host: builtins.pathExists host.keys.ssh.pub) (
     lib.concatMap lib.attrValues (lib.attrValues config.den.hosts)
   );
 
@@ -64,7 +61,7 @@ let
           host.hostName
           "${host.hostName}.local"
         ];
-        publicKeyFile = (keys.hostKeys host.name).ssh.pub;
+        publicKeyFile = host.keys.ssh.pub;
       }
     ) hostsWithKeys
   );
@@ -74,7 +71,7 @@ let
     ${host.class}.config = lib.mkMerge [
       {
         age.secrets.ssh-host-key = {
-          rekeyFile = (keys.hostKeys host.name).ssh.secret;
+          rekeyFile = host.keys.ssh.secret;
           # Defined by secrets.agenix
           generator.script = "ssh-key";
           settings.comment = "root@${host.hostName}";
@@ -102,7 +99,7 @@ let
     name = "ssh-keys/${user.userName}@${host.name}";
     homeManager = { config, ... }: {
       age.secrets.ssh-key = {
-        rekeyFile = (keys.userKeys user.name).ssh.secret;
+        rekeyFile = user.keys.ssh.secret;
         generator.script = "ssh-key";
         # NOTE: The same key is used on every host, so the comment doesn't
         # include a hostname
