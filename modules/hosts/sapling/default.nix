@@ -12,10 +12,6 @@
   ...
 }:
 let
-  # Every user's public SSH key. Users are declared per host, so collect them
-  # from every host.
-  #
-  # TODO: Should every host be able to login? Perhaps roles are needed...
   sshKeys = lib.pipe config.den.hosts [
     lib.attrValues
     (lib.concatMap lib.attrValues)
