@@ -121,7 +121,7 @@ Paths are relative to the repo root. The bracketed tag says which audit category
 
 ## 9. Operations
 
-- [ ] **Automate installing the host key** (existing TODO: `modules/aspects/secrets/agenix.nix`). For example:
+- [x] **Automate installing the host key** (existing TODO: `modules/aspects/secrets/agenix.nix`). For example:
   - a devshell command `install-host-key <host>` that wraps the "Installing a host's key" steps documented in `modules/aspects/secrets/agenix.nix`;
   - or a darwin activation script that checks for `/etc/agenix/identity` and prints the command when it's missing.
 - [ ] **Add a bootstrap/switch command to the devshell** (`nh` is already there: `modules/meta/devshell.nix`). For example, `switch` → `nh darwin switch .`, with a first-run path that installs nix-darwin.
@@ -151,7 +151,7 @@ Once wired, these would count toward breadth. None of the 19 audited families is
 - [ ] Skills quirk for multiple agents (`modules/aspects/apps/ai/skills/mattpocock.nix`).
 - [ ] Per-user bennie config (`modules/aspects/macos/bennie.nix`).
 - [ ] Retest the pared MobileSMS override (`modules/aspects/macos/pared.nix`).
-- [ ] Automate host key installation (`modules/aspects/secrets/agenix.nix`).
+- [x] Automate host key installation (`modules/aspects/secrets/agenix.nix`).
 - [ ] Host `pleasance` remotely (`modules/meta/pleasance.nix`).
 - [ ] Add pedantix (`modules/meta/treefmt.nix`).
 - [ ] Drop the fido2prf patches once upstream fixes them (`pkgs/by-name/age-plugin-fido2prf-fixed/package.nix`).
