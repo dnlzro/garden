@@ -1,5 +1,13 @@
 {
-  den.aspects.darwin.system-defaults.preferences.menubar = {
+  aspectPath,
+  den,
+  lib,
+  ...
+}:
+{
+  den.aspects = lib.setAttrByPath aspectPath {
+    includes = [ den.aspects.macos.defaults.apply ];
+
     homeManager = {
       targets.darwin.defaults = {
         NSGlobalDomain = {

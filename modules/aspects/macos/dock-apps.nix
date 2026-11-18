@@ -1,5 +1,6 @@
 {
   aspectPath,
+  den,
   garden,
   lib,
   ...
@@ -46,6 +47,9 @@ in
 
     __functor = _self: apps: {
       name = "dock-apps(${lib.concatMapStringsSep "," nameOfAspect apps})";
+
+      # Restarts the Dock when the pinned apps change
+      includes = [ den.aspects.macos.defaults.apply ];
 
       pinned-apps = map (
         app: app.dock-apps or (throw "dock-apps: ${nameOfAspect app} does not declare `dock-apps`")

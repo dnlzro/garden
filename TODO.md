@@ -139,7 +139,10 @@ Once wired, these would count toward breadth. None of the 19 audited families is
 - [ ] **Select gram** (the editor).
 - [ ] **Add a multiplexer** (zellij or tmux) if you use one, or decide that Ghostty splits are enough.
 - [ ] **Consider adding as aspects:** fzf, zoxide, bat, eza, ripgrep, atuin, gh, ssh client config, 1Password/Bitwarden CLI, aerospace (window management), karabiner, raycast/vicinae hotkeys.
-- [ ] **Add darwin system defaults aspects** (dock, finder, keyboard repeat, trackpad) under `macos/`.
+- [ ] **Add darwin system defaults aspects** under `macos/`.
+  - [x] appearance, dock, keyboard, locale and menu bar (`macos.defaults.*`).
+  - [x] trackpad tap-to-click (`macos.defaults.trackpad`).
+  - [x] Finder (`macos.defaults.finder`).
 - [ ] **Add fonts as a proper unit.** Fonts are packages only (`modules/aspects/fonts/*.nix`). Consider a `fonts` aspect that also sets fontconfig/defaults, and consumers that reference the font (gram already uses `Cultivar` at `modules/aspects/apps/gram/settings.jsonc`, so include `fonts.cultivar` from gram). Unifora presumably comes from `pleasance`; guard it.
 
 ## 11. Existing TODOs in code (for completeness)

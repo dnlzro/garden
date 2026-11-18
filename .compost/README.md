@@ -2,20 +2,6 @@ This is where old config goes when it isn't in use now, but might still be usefu
 
 The compost heap should not grow forever. Revist it regularly. If something has found a use, move it back into `modules/` and adapt it. If it's been sitting here a while with no plans for it, delete it.
 
-### `system-defaults/`
-
-macOS settings, applied per user through Home Manager. The current flake has no system settings at all, apart from the Dock's pinned apps (`macos.dock-apps`).
-
-- `preferences/appearance.nix`: grey accent, tinted icons, small sidebar icons, no wallpaper tinting, scrollbars only while scrolling.
-- `preferences/dock.nix`: auto-hide with no delay, icon size 40, scale effect, no recents or stacks, locked size.
-- `preferences/inputs.nix`: fast key repeat, no accent pop-up on key hold, Tab moves through all controls, no autocorrect or smart punctuation, no text replacements, dictation off.
-- `preferences/locale.nix`: Canadian English, Monday first, `y-MM-dd` dates, metric.
-- `preferences/menubar.nix`: auto-hide the menu bar, hide the Spotlight and input menu icons.
-- `preferences/TODO.md`: a note about a tool for finding preference keys.
-- `scripts.nix`: restarts the Dock and Finder only when their settings actually changed, then runs `activateSettings -u` so changes apply without logging out.
-
-These use Home Manager's built-in `targets.darwin.defaults`, so they work with the current flake as-is, apart from the aspect names. Pinned Dock apps are left to `macos.dock-apps`.
-
 ### `homebrew/`
 
 Homebrew managed through [nix-homebrew](https://github.com/zhaofengli/nix-homebrew), for apps that aren't in nixpkgs or work better as casks. The current flake has no Homebrew.

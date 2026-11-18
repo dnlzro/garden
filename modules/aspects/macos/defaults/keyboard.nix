@@ -1,5 +1,13 @@
 {
-  den.aspects.darwin.system-defaults.preferences.inputs = {
+  aspectPath,
+  den,
+  lib,
+  ...
+}:
+{
+  den.aspects = lib.setAttrByPath aspectPath {
+    includes = [ den.aspects.macos.defaults.apply ];
+
     homeManager = {
       targets.darwin.defaults = {
         NSGlobalDomain = {
@@ -23,6 +31,8 @@
           NSAutomaticDashSubstitutionEnabled = false;
           NSAutomaticQuoteSubstitutionEnabled = false;
         };
+        # Globe (fn) key does nothing on its own
+        "com.apple.HIToolbox".AppleFnUsageType = 0;
         "com.apple.assistant.support" = {
           # Disable built-in dictation
           "Dictation Enabled" = false;

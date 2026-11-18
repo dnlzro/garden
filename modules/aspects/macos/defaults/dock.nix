@@ -1,6 +1,14 @@
+# NOTE: Pinned apps (`persistent-apps`) are set by `macos.dock-apps`
 {
-  # NOTE: Pinned apps (`persistent-apps`) are set by `macos.dock-apps`
-  den.aspects.darwin.system-defaults.preferences.dock = {
+  aspectPath,
+  den,
+  lib,
+  ...
+}:
+{
+  den.aspects = lib.setAttrByPath aspectPath {
+    includes = [ den.aspects.macos.defaults.apply ];
+
     homeManager = {
       targets.darwin.defaults."com.apple.dock" = {
         # Don't show files/folders/stacks
@@ -10,9 +18,11 @@
         # Disable resizing
         size-immutable = true;
         # Icon size
-        tilesize = 40;
+        tilesize = 44;
         # Minimize windows to dock using scale animation
         mineffect = "scale";
+        # Don't rearrange Spaces based on most recent use
+        mru-spaces = false;
 
         # Autohide, with no delay and quicker show/hide animation
         autohide = true;
