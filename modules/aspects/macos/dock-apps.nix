@@ -3,7 +3,7 @@ let
   description = ''
     Pins the given aspects' apps to the macOS dock.
 
-    Each aspect declares its `.app` path under the `dock-apps` quirk:
+    Each aspect declares its `.app` path under `dock-apps`:
 
       den.aspects.apps.foo = {
         dock-apps = { pkgs, ... }: [
@@ -21,26 +21,33 @@ let
 
     Docked apps are set through Home Manager, so each user pins their own apps.
   '';
-
-  quirks = import ../../_lib/quirks.nix { inherit lib; };
 in
 {
-  den.quirks.dock-apps.description = ''
-    Paths to the `.app` bundles an aspect adds to the macOS dock. Emit a list
-    of paths, or a function that returns one. Read by macos.dock-apps.
+  # App aspects carry `dock-apps` as plain metadata. Den doesn't process it;
+  # the selector below reads it from the aspects it's given.
+  den.reservedKeys = [ "dock-apps" ];
+
+  den.quirks.pinned-apps.description = ''
+    The `dock-apps` of the aspects selected by macos.dock-apps, in order.
+    Emitted by macos.dock-apps itself; app aspects declare `dock-apps`.
   '';
 
   den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
 
-    __functor = _self: apps: _: {
-      name = quirks.name "dock-apps" apps;
+    __functor = _self: apps: {
+      name = "dock-apps";
 
-      homeManager = args: {
-        targets.darwin.defaults."com.apple.dock".persistent-apps = lib.unique (
-          lib.flatten (quirks.collect "dock-apps" "dock-apps" args apps)
-        );
-      };
+      # Den calls any `{ pkgs, ... }:` functions with the args they ask for
+      pinned-apps = map (
+        app: app.dock-apps or (throw "dock-apps: an aspect does not declare dock-apps")
+      ) apps;
+
+      homeManager =
+        { pinned-apps, lib, ... }:
+        {
+          targets.darwin.defaults."com.apple.dock".persistent-apps = lib.unique (lib.flatten pinned-apps);
+        };
     };
   };
 }

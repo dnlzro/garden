@@ -43,10 +43,8 @@ Paths are relative to the repo root. The bracketed tag says which audit category
 
 ## 4. Data flow (den quirks, pipes, policies)
 
-- [ ] **Register `file-types` and `dock-apps` as quirks.** Today `macos.dock-apps` and `macos.file-handlers` read raw aspect keys through `quirks.collect` (`modules/_lib/quirks.nix`). Declare `den.quirks.file-types` and `den.quirks.dock-apps` with descriptions.
-  - _(verify)_ Check that den doesn't already treat the unregistered `file-types` key as a nested aspect, which would make `a.${quirk}` return a wrapped aspect rather than your function.
-  - Registering them also keeps the settings walker's `skipKey` correct (`modules/den/settings/_settings-type.nix`).
-- [ ] **Validate quirk record shapes.** Quirk records are untyped (an `app` plus three lists). Validate the shape in one place, where the aspect reads it, and throw with the aspect name.
+- [x] **Stop reading `file-types` and `dock-apps` by hand.** They're now reserved keys (plain metadata den doesn't process). `macos.dock-apps` and `macos.file-handlers` re-emit the selected apps' values as the `pinned-apps` and `handled-file-types` quirks, so den resolves `{ pkgs, ... }:` producers. The settings walker skips reserved keys.
+- [ ] **Validate `file-types` record shapes.** Records are untyped (an `app` plus three lists). Validate the shape in one place, where the aspect reads it, and throw with the aspect name.
 - [ ] **Add a `models` quirk for parakeet.** Let aspects request HF models, and have one collector build a shared `HF_HUB_CACHE` (existing TODO: `modules/aspects/apps/ai/parakeet-mlx.nix`).
 - [ ] **Add an `agent-skills` quirk.** Aspects emit skill directories, and each agent aspect (opencode, Claude Code, …) consumes them (existing TODO: `modules/aspects/apps/ai/skills/mattpocock.nix`). Also, `programs.opencode.skills` is set to a single path, so a second skills aspect would collide rather than merge. _(verify)_ the option type.
 - [ ] **Add an `agent-instructions` quirk.** `AGENTS.md` is linked only into opencode (`modules/aspects/apps/ai/opencode/default.nix`). The same idea would serve other agents.
@@ -83,7 +81,6 @@ Paths are relative to the repo root. The bracketed tag says which audit category
 
   When you want to share them, move them into an exported den namespace (`inputs.den.namespace "garden" true`). They're too specific to this setup to send upstream to den.
 - [ ] **Make `file-handlers` self-contained.** Take dutix as an argument, or use `self'.packages.dutix`, instead of `pkgs.local.dutix` (`modules/aspects/macos/file-handlers/default.nix`).
-- [ ] **Inline `modules/_lib/quirks.nix`** into `macos.dock-apps` and `macos.file-handlers`. Only those two use it, and inlining makes each one a single-file drop-in. Alternatively, keep it and document it as a shared dependency.
 - [ ] **Track the forks.** `agenix-rekey` points at `github:dnlzro/agenix-rekey` for a macOS `generate` fix (`modules/aspects/secrets/agenix.nix`). Link the upstream PR or issue, and plan to return to `oddlama/agenix-rekey`.
 - [ ] **Track the `age-plugin-fido2prf-fixed` patches** (existing TODO: `pkgs/by-name/age-plugin-fido2prf-fixed/package.nix`).
 - [ ] **Add an in-tree consumer for each shareable aspect,** e.g. a `templates/` or `examples/` flake that uses `home-symlinks` + `file-handlers` on a dummy user.

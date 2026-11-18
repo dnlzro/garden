@@ -4,7 +4,7 @@ let
     Makes the given aspects the macOS default handlers for the file types they
     support.
 
-    Each app aspect declares what it can open under the `file-types` quirk:
+    Each app aspect declares what it can open under `file-types`:
 
       den.aspects.apps.foo = {
         file-types = { pkgs, ... }: {
@@ -42,8 +42,6 @@ let
     Associations are set using dutix (https://github.com/jackchuka/dutix).
   '';
 
-  quirks = import ../../../_lib/quirks.nix { inherit lib; };
-
   # Split a file-types entry into one { app, flag, value } record per
   # extension, UTI, or scheme, e.g.
   #
@@ -68,30 +66,33 @@ let
     ];
 in
 {
-  den.quirks.file-types.description = ''
-    File types an app can open, and the app that opens them. Emit an attrset
-    like the one below, or a function that returns one:
+  # App aspects carry `file-types` as plain metadata. Den doesn't process it;
+  # instead, the selector below reads it from the aspects it's given.
+  den.reservedKeys = [ "file-types" ];
 
-      {
-        app = "/path/to/App.app";         # required: an .app path or bundle ID
-        extensions = [ "md" ];            # optional
-        utis = [ "public.plain-text" ];   # optional
-        schemes = [ "http" ];             # optional
-      }
-
-    Read by macos.file-handlers.
+  den.quirks.handled-file-types.description = ''
+    The `file-types` of the aspects selected by macos.file-handlers, in order.
   '';
 
   den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
 
     __functor = _self: apps: {
-      name = quirks.name "file-handlers" apps;
+      name = "file-handlers";
+
+      handled-file-types = map (
+        app: app.file-types or (throw "file-handlers: an aspect does not declare file-types")
+      ) apps;
 
       homeManager =
-        args@{ lib, pkgs, ... }:
+        {
+          handled-file-types,
+          lib,
+          pkgs,
+          ...
+        }:
         let
-          entries = lib.flatten (quirks.collect "file-handlers" "file-types" args apps);
+          entries = lib.flatten handled-file-types;
 
           # listToAttrs keeps the first occurrence of a name, so earlier
           # aspects win
