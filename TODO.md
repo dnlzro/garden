@@ -103,7 +103,7 @@ Paths are relative to the repo root. The bracketed tag says which audit category
   - [ ] what `pleasance` is and what happens when it's missing.
 - [ ] **Add a `notes/` index,** or link each note from the README.
 - [ ] **Add a one-line header to each aspect file** naming its concern (only a few have one, e.g. `modules/aspects/macos/link-apps.nix`).
-- [ ] **List the plumbing aspects in one place.** `core.define-user`, `core.hostname`, `core.home-symlinks`, `core.root-access`, `secrets.*`, `macos.dock-apps` and `macos.file-handlers` already carry `description`s; list them in the README.
+- [ ] **List the plumbing aspects in one place.** `core.define-user`, `core.hostname`, `core.home-symlinks`, `secrets.*`, `macos.dock-apps` and `macos.file-handlers` already carry `description`s; list them in the README.
 - [ ] **Fix the `apsectsDir` typo** (`outputs.nix`).
 
 ## 8. Verification and CI

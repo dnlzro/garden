@@ -14,7 +14,6 @@
       roles.default
       core.sshd
       core.mdns
-      (core.root-access [ "daniel" ])
     ];
 
     nixos = {
