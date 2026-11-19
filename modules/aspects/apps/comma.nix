@@ -5,7 +5,7 @@
   ...
 }:
 {
-  # Provides a prebuilt nix-index database, so `comma` doesn't need to index
+  # Provide a prebuilt nix-index database, so `comma` doesn't need to index
   # nixpkgs locally before it can find programs
   flake-file.inputs.nix-index-database.url = "github:nix-community/nix-index-database";
 

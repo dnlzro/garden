@@ -73,8 +73,10 @@ let
     ];
 in
 {
-  # App aspects carry `file-types` as plain metadata. Den doesn't process it;
-  # instead, the selector below reads it from the aspects it's given.
+  # App aspects carry `file-types` as plain metadata
+  #
+  # NOTE: Den doesn't process it automatically. Instead, the selector below
+  # reads it from the aspects it's given.
   den.reservedKeys = [ "file-types" ];
 
   den.quirks.handled-file-types.description = ''
@@ -101,8 +103,8 @@ in
         let
           entries = lib.flatten handled-file-types;
 
-          # listToAttrs keeps the first occurrence of a name, so earlier
-          # aspects win
+          # NOTE: listToAttrs keeps only the first occurrence of a name, so
+          # earlier aspects win
           handlers = builtins.attrValues (
             builtins.listToAttrs (
               map (h: lib.nameValuePair "${h.flag}/${h.value}" h) (lib.concatMap toHandlers entries)

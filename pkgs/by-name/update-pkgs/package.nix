@@ -1,5 +1,5 @@
-# Reusable updater for the repo's custom packages (pkgs/by-name). Wraps
-# nix-update, which fetches each package's source and rewrites version + source
+# Reusable updater for the repo's local packages. Wraps nix-update, which
+# automatically fetches each package's source and rewrites version + source
 # hash.
 #
 #   update-pkgs                  # update every flake package (best effort)

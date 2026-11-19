@@ -1,4 +1,4 @@
-# Enable key-only root SSH access, for every user's SSH key (see
+# Enable key-only root SSH access for every user's SSH key (see
 # secrets.ssh-keys)
 {
   aspectPath,

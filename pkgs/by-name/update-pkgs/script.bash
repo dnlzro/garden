@@ -1,5 +1,5 @@
 # nix-update leaves ./result symlinks in the working directory; at exit, clean
-# up anything we create
+# up anything created
 trap 'rm -f result result-*' EXIT
 
 targets=()
@@ -34,8 +34,8 @@ if [[ ${#targets[@]} -eq 0 ]]; then
 )
 fi
 
-# nix-update builds the updateScript via `import <nixpkgs>`; without a NIX_PATH
-# entry, point it at this flake's locked nixpkgs
+# nix-update builds the updateScript via `import <nixpkgs>`. When there is no
+# NIX_PATH entry, point it at this flake's locked nixpkgs.
 if ! nix-instantiate --find-file nixpkgs &>/dev/null; then
 	NIX_PATH="nixpkgs=$(nix flake archive --json | jq -r .inputs.nixpkgs.path)"
 	export NIX_PATH

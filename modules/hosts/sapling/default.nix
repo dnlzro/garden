@@ -1,5 +1,5 @@
 # Headless NixOS installer ISO with SSH access (key-only) and mDNS, so it can
-# be reached as root@sapling.local. To build, run:
+# be reached upon boot via `shh root@sapling.local`. To build the ISO, run:
 #
 #   nix build .#nixosConfigurations.sapling.config.system.build.isoImage
 #

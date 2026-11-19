@@ -1,8 +1,7 @@
-# An aspect's path, for error messages (e.g. "apps.gram").
+# Derive an aspect's path (e.g., `apps.gram`) for use in error messages
 #
-# Same logic as den's hasAspect refKey (nix/lib/aspects/has-aspect.nix): named
-# aspects use meta.aspect-chain + name; nested ones (den.aspects.apps.gram)
-# only carry den's internal __aspectChain, so fall back if that disappears.
+# NOTE: Uses the same logic as den's hasAspect refKey; see
+# https://github.com/denful/den/blob/2527e4d234cc4b0a85cdf8de1d60a28a00c44d5e/nix/lib/aspects/has-aspect.nix
 { lib, ... }:
 {
   garden.lib.nameOfAspect =

@@ -1,5 +1,5 @@
-# Where each host's and user's generated keys live, as read-only entity
-# options. Aspects read them as `host.keys` and `user.keys`.
+# Define where each host's and user's generated keys live. Aspects read them as
+# `host.keys` and `user.keys`.
 #
 # Each key has a `secret` (encrypted with agenix) and a `pub` (plain text,
 # written by the generator).

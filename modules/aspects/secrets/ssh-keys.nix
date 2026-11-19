@@ -74,14 +74,14 @@ let
           generator.script = "ssh-key";
           settings.comment = "root@${host.hostName}";
           path = hostKeyPath;
-          # Copy rather than link into /run/agenix, so sshd still finds a key
-          # if agenix hasn't run yet
+          # Copy (rather than link) into /run/agenix, so sshd still finds a key
+          # even if agenix hasn't run yet
           symlink = false;
         };
 
         programs.ssh = { inherit knownHosts; };
       }
-      # Only serve the managed key (otherwise, NixOS also generates an RSA one)
+      # Only serve the managed key; otherwise, NixOS also generates an RSA key
       (lib.optionalAttrs (host.class == "nixos") {
         services.openssh.hostKeys = [
           {
@@ -99,7 +99,7 @@ let
       age.secrets.ssh-key = {
         rekeyFile = user.keys.ssh.secret;
         generator.script = "ssh-key";
-        # NOTE: The same key is used on every host, so the comment doesn't
+        # NOTE: The same user key is used on every host, so the comment doesn't
         # include a hostname
         settings.comment = user.userName;
         path = "${config.home.homeDirectory}/.ssh/id_ed25519";

@@ -47,8 +47,8 @@ let
 
     ## Private files
 
-    For anything that shouldn't be public, such as personal info or proprietary
-    fonts, use `mkPrivateSymlink` instead. Note: "Private" (unpublished) is
+    For anything that shouldn't be public, like personal info or proprietary
+    font files, use `mkPrivateSymlink` instead. Note: "Private" (unpublished) is
     distinct from "secret" (encrypted).
 
        xdg.configFile."my-app/contacts.json" =
@@ -106,9 +106,8 @@ let
       let
         cfg = config.home;
 
-        # `self` is copied to the store as-is, so its outPath will be the prefix
-        # of any path literal inside this flake. Path literals don't need to
-        # exist, so this works for ignored files too.
+        # `self` is copied to the store as-is, which means its outPath will be
+        # the prefix of any path literal inside this flake
         relativeToFlake =
           fn: path:
           let
@@ -120,8 +119,8 @@ let
           else
             throw "${fn}: ${p} is not inside this flake (${inputs.self.outPath})";
 
-        # mkPrivateSymlink tags its source with this attribute, so private
-        # files can be collected from `home.file` without declaring them twice
+        # mkPrivateSymlink tags its source with this attribute, so private files
+        # can be collected from `home.file` without declaring them twice
         tag = "__homeSymlinksPrivateFile";
 
         privateFiles = lib.pipe cfg.file [
@@ -143,9 +142,10 @@ let
         }) privateFiles;
 
         # Each generation records its private links (`link<TAB>target` per
-        # line), so the next switch can tell which links it owns, and remove
-        # them even after the private mirror or flake checkout moves, or private files
-        # are turned off. This also makes rollbacks clean up correctly.
+        # line), so the next switch can tell which links it owns. This allows
+        # them to be removed even after the private mirror or flake checkout
+        # moves, or if private files are disabled. This also makes rollbacks
+        # clean up correctly.
         manifestName = "home-symlinks-private-links";
         manifest = pkgs.writeText manifestName (lib.concatMapStrings (l: "${l.link}\t${l.target}\n") links);
 
@@ -222,15 +222,15 @@ let
         };
 
         config = {
-          # Make an out-of-store symlink from a path literal inside this flake
-          # (which evaluates to a store path), by pointing it at the same path
-          # in the local checkout instead
+          # Make an out-of-store symlink from a path literal (inside this flake,
+          # which evaluates to a store path), by pointing it at the same path in
+          # the _local checkout_ instead
           lib.file.mkSymlink = path: {
             source = config.lib.file.mkOutOfStoreSymlink "${cfg.flakeDirectory}/${relativeToFlake "mkSymlink" path}";
           };
 
-          # Like mkSymlink, but the real file lives in the private mirror;
-          # accepts a path, or `{ path; initial ? ""; }`
+          # Like mkSymlink, but the real file lives in the private mirror
+          # instead; accepts a path or `{ path; initial ? ""; }`
           lib.file.mkPrivateSymlink =
             arg:
             let
@@ -250,7 +250,7 @@ let
                 };
               };
 
-          # Runs before the checks, since the private files must exist already
+          # Runs _before_ the checks, since the private files must exist already
           # for checkSymlinkTargets to pass. Also fails early if a link would
           # replace something in the flake checkout. Only needed when there are
           # private files (which implies `privateMirror` is set).
@@ -293,7 +293,7 @@ let
             ${prelude}
 
             # Remove links from the previous generation that are no longer
-            # wanted (or are wanted with a different target, e.g., after the
+            # wanted (or are wanted with a different target; e.g., after the
             # private mirror moved). Only touch symlinks that still point
             # exactly where we left them, so anything changed by hand is left
             # alone.

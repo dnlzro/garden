@@ -27,7 +27,7 @@ let
     darwin =
       { config, ... }:
       {
-        # Check the final value so a UID set on `users.users.<name>.uid`
+        # Check the _final_ value, so a UID set on `users.users.<name>.uid`
         # (instead of `den.hosts.<system>.<host>.users.<user>.uid`) also
         # satisfies it
         assertions = [

@@ -1,4 +1,4 @@
-# Values and helpers specific to this flake, passed to every module via the
+# Provide values and helpers (specific to this flake) to every module via the
 # argument `garden`
 { config, lib, ... }:
 let

@@ -30,8 +30,10 @@ let
   '';
 in
 {
-  # App aspects carry `dock-apps` as plain metadata. Den doesn't process it;
-  # the selector below reads it from the aspects it's given.
+  # App aspects carry `dock-apps` as plain metadata
+  #
+  # NOTE: Den doesn't process it automatically. Instead, the selector below
+  # reads it from the aspects it's given.
   den.reservedKeys = [ "dock-apps" ];
 
   den.quirks.pinned-apps.description = ''
@@ -45,7 +47,6 @@ in
     __functor = _self: apps: {
       name = "dock-apps(${lib.concatMapStringsSep "," nameOfAspect apps})";
 
-      # Den calls any `{ pkgs, ... }:` functions with the args they ask for
       pinned-apps = map (
         app: app.dock-apps or (throw "dock-apps: ${nameOfAspect app} does not declare `dock-apps`")
       ) apps;

@@ -15,7 +15,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
   sourceRoot = ".";
 
-  # The resource bundle must sit next to the executable for Bundle.module to find it.
+  # The resource bundle must sit next to the executable for Bundle.module to
+  # find it
   installPhase = ''
     runHook preInstall
     mkdir -p $out/bin

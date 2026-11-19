@@ -32,7 +32,7 @@
         xdg.configFile."vicinae/settings.json" = mkSymlink ./settings.jsonc;
         xdg.dataFile."vicinae/scripts" = mkSymlink ./scripts;
 
-        # Snippets include personal info, so they're private
+        # Snippets include some personal info, so they're private
         xdg.dataFile."vicinae/snippets/snippets.json" = mkPrivateSymlink ./snippets.json;
       };
   };

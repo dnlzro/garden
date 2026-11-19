@@ -14,7 +14,8 @@
         imports = [ inputs.pared.homeManagerModules.default ];
         programs.pared = {
           enable = true;
-          # Disable all AI features by default
+          # Disable all AI features by default (can still be overridden by
+          # specific options)
           defaultState = false;
           package = pkgs.local.pared-bin;
         };

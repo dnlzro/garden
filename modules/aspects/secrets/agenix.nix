@@ -56,7 +56,7 @@ let
 
     ## Generating the master keys
 
-    Run these once, from the devshell, in the repo root:
+    After activating the devshell, run these once in the repo root:
 
       # For the backup key, save the printed private key in your password
       # manager, then delete the local copy
@@ -106,12 +106,12 @@ let
   fido2Identity = pub + "/fido2prf.pub";
   backupPubkey = pub + "/backup.pub";
 
-  # Configures settings shared by hosts and users. `dir` names their folder of
-  # rekeyed secrets.
+  # Configures settings shared by both hosts and users. `dir` names their folder
+  # of rekeyed secrets.
   #
-  # NOTE: Keys that don't exist yet are left out, so the flake still evaluates
-  # before they're created. agenix-rekey skips hosts and users without a public
-  # key.
+  # NOTE: Keys that don't exist yet are left out, allowing the flake to still
+  # evaluate before they're created. agenix-rekey skips hosts and users without
+  # a public key.
   rekeyFor =
     {
       dir,
@@ -126,9 +126,9 @@ let
       # NOTE: fido2prf identities have no public key. agenix-rekey passes them
       # to age with `-i`, which encrypts to them symmetrically.
       masterIdentities = lib.optional (builtins.pathExists fido2Identity) "${fido2Identity}";
-      # The backup key's private half lives elsewhere (in a password manager),
-      # so it can't be an identity. But since it is a public recipient, it
-      # allows decryption even if the FIDO2 key (used above) is lost.
+      # The backup key's private half lives elsewhere (e.g., in a password
+      # manager), so it can't be an identity. But since it is a public
+      # recipient, it allows decryption even if the FIDO2 key (above) is lost.
       extraEncryptionPubkeys = lib.optional (builtins.pathExists backupPubkey) "${backupPubkey}";
       agePlugins = [ self'.packages.age-plugin-fido2prf-fixed ];
       storageMode = "local";
@@ -137,7 +137,7 @@ let
     // lib.optionalAttrs (builtins.pathExists pubkey) { hostPubkey = pubkey; };
 
   # Stages a generated public key, like `agenix generate` does for the secret
-  # itself, so the flake can see it
+  # itself
   stagePubkey = pub: ''
     if [[ "''${ADD_TO_GIT:-false}" == true ]]; then
       git add ${lib.escapeShellArg pub}
@@ -229,8 +229,8 @@ let
           # (since that would be circular)
           host-identity = {
             rekeyFile = host.keys.age.secret;
-            # Installed with `agenix-install-identity`; see the description at
-            # the top of the file
+            # Installed with `agenix-install-identity`; see description at the
+            # top of this file
             intermediary = true;
             generator.script = "age-identity";
           };
@@ -288,12 +288,13 @@ let
       };
   };
 
-  # Like Home Manager's `checkLinkTargets`, fails activation (before anything
-  # is written) if a secret's `path` is taken by a file agenix doesn't own.
-  # Otherwise, agenix would silently replace it.
+  # Activation should fail (before anything is written) if a secret's `path` is
+  # taken by a file agenix doesn't own. Otherwise, agenix would silently replace
+  # it. i.e., this functions like Home Manager's `checkLinkTargets`.
   #
-  # NOTE: Only symlinked secrets are checked. A copied secret
-  # (`symlink = false`) can't be told apart from a file that was there before.
+  # NOTE: Only symlinked secrets are checked. A copied secret (`symlink =
+  # false`) can't be told apart from a file that was there before, so it will be
+  # overwritten silently.
   checkTargets =
     cfg:
     let
@@ -337,8 +338,6 @@ let
   # Fails activation if the host's identity is missing, or isn't the one its
   # public key belongs to (e.g. it was regenerated). Otherwise, agenix would
   # skip every secret, and only say so in its own logs.
-  #
-  # NOTE: `hint` is printed after the error, for platform-specific advice
   checkIdentity =
     {
       host,
@@ -376,9 +375,10 @@ let
     '';
 
   # Decrypts a host's identity with a master key, and installs it (locally or
-  # over SSH). See "Installing a host's key" in the description.
+  # over SSH). See "Installing a host's key" in the description at the top of
+  # this file.
   #
-  # NOTE: Paths are relative to the repo root, and resolved at runtime, so a
+  # NOTE: Paths are relative to the repo root and resolved at runtime, so a
   # freshly generated identity works without reloading the devshell
   installIdentity =
     { pkgs, fido2Plugin }:
@@ -507,8 +507,8 @@ let
         fi
 
         # On macOS, agenix runs as a launchd daemon, which a switch only
-        # restarts if its config changed. Restart it, so this host's secrets
-        # are decrypted right away.
+        # restarts if its config changed. Restart it manually so this host's
+        # secrets are decrypted right away.
         if $is_local && [[ -z "$root" && "$(uname)" == Darwin ]] &&
           sudo launchctl print system/org.nixos.activate-agenix &>/dev/null; then
           echo "Restarting agenix..." >&2
@@ -520,7 +520,7 @@ in
 {
   flake-file.inputs = {
     agenix.url = "github:ryantm/agenix";
-    # Fork with a fix for `agenix generate` on macOS
+    # Personal fork with a fix for `agenix generate` on macOS
     #
     # TODO: Re-submit https://github.com/oddlama/agenix-rekey/pull/145, which
     # was closed without merging
