@@ -471,11 +471,11 @@
         "rev": "9b629d99fef9d6f5d8d73b376e92a0541a327cba",
         "revCount": 2,
         "type": "git",
-        "url": "file:///Users/daniel/pleasance"
+        "url": "file:///Users/daniel/garden/pleasance"
       },
       "original": {
         "type": "git",
-        "url": "file:///Users/daniel/pleasance"
+        "url": "file:///Users/daniel/garden/pleasance"
       }
     },
     "pre-commit-hooks": {
