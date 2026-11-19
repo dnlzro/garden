@@ -18,6 +18,7 @@
       apps.ai.t3code
       apps.ai.parakeet-mlx
       apps.browsers.helium
+      apps.comma
       apps.ghostty
       apps.gram
       apps.obsidian
