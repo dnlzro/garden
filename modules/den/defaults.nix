@@ -3,6 +3,7 @@
     den.aspects.core.hostname
     den.aspects.core.define-user
     den.aspects.core.home-symlinks
+    den.aspects.core.xdg
     den.batteries.inputs'
     den.batteries.self'
   ];
