@@ -12,7 +12,7 @@
       {
         home.packages = [ package ];
 
-        # TOOD: Make this configurable per-user
+        # TOOD: Make this more configurable
         xdg.configFile."bennie/config.json".text = builtins.toJSON {
           light = "#F9F9F9";
           dark = "#191919";
