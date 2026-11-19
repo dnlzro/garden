@@ -89,7 +89,7 @@
       url = "github:drupol/pkgs-by-name-for-flake-parts";
     };
     pleasance = {
-      url = "git+file:///Users/daniel/pleasance";
+      url = "git+file:///Users/daniel/garden/pleasance";
       flake = false;
     };
     treefmt-nix = {

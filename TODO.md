@@ -38,7 +38,7 @@ Paths are relative to the repo root. The bracketed tag says which audit category
   - [ ] the parakeet model choice (`modules/aspects/apps/ai/parakeet-mlx.nix`).
   - [ ] gram/Zed as the `EDITOR` choice (`modules/aspects/apps/gram/default.nix`). Should whichever editor aspect is selected own `EDITOR`?
 - [ ] **Fix the `reshape` comment typo** in `_settings-type.nix`: "or will `imports` be misread" should read "or `imports` will be misread" (`modules/den/settings/_settings-type.nix`).
-- [ ] **Consider deriving `home.flakeDirectory`** from a user schema field, so a second user or checkout location doesn't need to override the `~/garden` default (`modules/den/defaults.nix`).
+- [ ] **Consider deriving `home.flakeDirectory`** from a user schema field. `home.privateMirror` now defaults from it, so a different checkout location is a single override, but it's still per-user HM config rather than schema data (`modules/den/defaults.nix`).
 - [ ] **Fix the "TOOD" typo** (`modules/aspects/macos/bennie.nix`).
 
 ## 4. Data flow (den quirks, pipes, policies)

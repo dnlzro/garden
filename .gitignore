@@ -2,3 +2,6 @@
 
 result
 result-*
+
+# Private companion repo, checked out inside this one (see notes/pleasance.md)
+/pleasance/
