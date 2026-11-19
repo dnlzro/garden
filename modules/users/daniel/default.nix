@@ -29,6 +29,7 @@
       apps.gh
       apps.git
       apps.jj
+      apps.mole
       apps.yt-dlp
       fonts.cultivar
       fonts.nerd-symbols
