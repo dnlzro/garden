@@ -33,7 +33,7 @@ Paths are relative to the repo root. The bracketed tag says which audit category
 
 - [ ] **Use the settings mirror or remove it.** It is wired for hosts and users (`modules/den/settings/settings.nix`), but no aspect declares `settings`. Good first users:
   - [ ] `macos.bennie` colours (`modules/aspects/macos/bennie.nix`, existing TODO).
-  - [ ] `apps.obsidian` vault list (`modules/aspects/apps/obsidian/default.nix`). This is also the only personal path inlined in a shared aspect. [S]
+  - [x] `apps.obsidian` vault list (`modules/aspects/apps/obsidian/default.nix`). Vaults are now discovered under `~/notes`. [S]
   - [ ] opencode `model` (`modules/aspects/apps/ai/opencode/default.nix`).
   - [ ] the parakeet model choice (`modules/aspects/apps/ai/parakeet-mlx.nix`).
   - [ ] gram/Zed as the `EDITOR` choice (`modules/aspects/apps/gram/default.nix`). Should whichever editor aspect is selected own `EDITOR`?
@@ -145,7 +145,7 @@ Once wired, these would count toward breadth. None of the 19 audited families is
 ## 11. Existing TODOs in code (for completeness)
 
 - [ ] Simplify the `aspectPath` wrapper (`outputs.nix`). Watch denful/den discussion #685 for a built-in.
-- [ ] Discover Obsidian vaults at runtime (`modules/aspects/apps/obsidian/default.nix`).
+- [x] Discover Obsidian vaults at runtime (`modules/aspects/apps/obsidian/default.nix`).
 - [ ] Use t3code's managed-policy for settings (`modules/aspects/apps/ai/t3code/default.nix`).
 - [ ] Parakeet model quirk and model updates (`modules/aspects/apps/ai/parakeet-mlx.nix`).
 - [ ] Skills quirk for multiple agents (`modules/aspects/apps/ai/skills/mattpocock.nix`).

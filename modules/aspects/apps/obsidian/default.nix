@@ -6,9 +6,8 @@
         inherit (config.lib.file) mkSymlink;
 
         # Every vault directly under this directory gets the shared settings.
-        # Vaults are found at activation time, so their names (some of which
-        # are private) never have to appear in this repo.
-        vaultsDir = "${config.home.homeDirectory}/Documents/Obsidian";
+        # Vaults are discovered at activation time.
+        vaultsDir = "${config.home.homeDirectory}/notes";
 
         # Shared settings live in one Home Manager-managed place, and each
         # vault's `.obsidian/` links to it
