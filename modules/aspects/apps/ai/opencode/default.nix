@@ -43,6 +43,19 @@
           };
         };
 
+        # Don't run a background server.
+        #
+        # By default, the first app that starts OpenCode (e.g., a terminal in
+        # Ghostty or Gram) spawns a server that outlives it, so macOS treats
+        # that app as running in the background after it quits.
+        #
+        # With the service disabled, each client runs a private server that
+        # quits along with it.
+        xdg.configFile."opencode/service.json" = {
+          text = builtins.toJSON { disabled = true; };
+          force = true;
+        };
+
         home.shellAliases.oc = "opencode";
 
         xdg.configFile."opencode/cli.json" = config.lib.file.mkSymlink ./cli.json;
