@@ -33,14 +33,30 @@ let
   inherit (lib) mkOption types;
   inherit (den.lib.aspects.fx.keyClassification) isStructuralKey;
 
-  # Keys that are never child aspects, so the walker skips them:
+  # Keys that the walker skips because they're never child aspects:
   #
   # - Den's structural keys, which include reserved keys such as `settings`
-  # - Registered class names (`nixos`, `homeManager`, ...)
-  # - Registered quirk names
+  # - Below the root only: registered class names (`nixos`, `homeManager`, ...)
+  #   and quirk names, since inside an aspect those keys hold that class's or
+  #   quirk's data
   #
-  # Whatever remains under a node may be a child aspect.
-  skipKey = k: isStructuralKey k || (den.classes or { }) ? ${k} || (den.quirks or { }) ? ${k};
+  # The root is exempt from the class/quirk rule, since the keys of
+  # `den.aspects` are always aspect names. That way `den.quirks.my` can sit
+  # beside `den.aspects.my.*`.
+  reserved = k: (den.classes or { }) ? ${k} || (den.quirks or { }) ? ${k};
+  skipKey = isRoot: k: isStructuralKey k || (!isRoot && reserved k);
+
+  # A below-root aspect named like a class or quirk that declares real options
+  # in `settings`. Den reads it as that class's or quirk's data, so its
+  # settings would vanish, leaving only a "does not exist" error where the
+  # value is set. The walker keeps these so `nodeModule` can throw a clear
+  # error instead.
+  hasOptions =
+    v:
+    builtins.isAttrs v && (v._type or null == "option" || lib.any hasOptions (builtins.attrValues v));
+  collides =
+    isRoot: k: v:
+    !isRoot && reserved k && builtins.isAttrs v && hasOptions (v.settings or { });
 
   # A `settings` value is either:
   #
@@ -50,33 +66,43 @@ let
   # The module form is detected by those top-level keys. Anything else is
   # wrapped as `options`.
   #
-  # NOTE: a bare attrset that declares an option named `options`, `config` or
-  # will `imports` be misread as the module form.
+  # NOTE: a bare attrset that declares an option named `options`, `config`, or
+  # `imports` will be misread as the module form.
   reshape = raw: if raw ? options || raw ? config || raw ? imports then raw else { options = raw; };
 
   # hasSettingsDeep is true when this node has a `settings` block, or when some
-  # non-skipped descendant does. The walker uses this to prune the tree, so only
-  # branches that lead to settings get an option, and aspects without settings
-  # add nothing.
+  # non-skipped descendant does (or collides, see above). The walker uses this
+  # to prune the tree, so only branches that lead to settings get an option,
+  # and aspects without settings add nothing.
   hasSettingsDeep =
-    node:
+    isRoot: node:
     builtins.isAttrs node
     && (
       node ? settings
-      || lib.any (k: !(skipKey k) && hasSettingsDeep (node.${k} or null)) (builtins.attrNames node)
+      || lib.any (
+        k:
+        let
+          v = node.${k} or null;
+        in
+        (!(skipKey isRoot k) && hasSettingsDeep false v) || collides isRoot k v
+      ) (builtins.attrNames node)
     );
 
-  # Builds the submodule for one aspect-tree node. A node can carry its *own*
-  # settings, and also be the *parent* of aspects that do. So, the result
-  # combines:
+  # Builds the submodule for the aspect-tree node at `path`. A node can carry
+  # its _own_ settings, and also be the _parent_ of aspects that do. So, the
+  # result combines:
   #
   # - The node's own `options`, `config` and `imports`
   # - One nested submodule option per child that has settings somewhere below.
   nodeModule =
-    node:
+    path: node:
     let
+      isRoot = path == [ ];
       own = reshape (node.settings or { });
-      children = lib.filterAttrs (k: v: !(skipKey k) && builtins.isAttrs v && hasSettingsDeep v) node;
+      children = lib.filterAttrs (
+        k: v: (!(skipKey isRoot k) && builtins.isAttrs v && hasSettingsDeep false v) || collides isRoot k v
+      ) node;
+      kindOf = name: if (den.quirks or { }) ? ${name} then "quirk" else "class";
     in
     {
       imports = own.imports or [ ];
@@ -85,12 +111,17 @@ let
         (own.options or { })
         // lib.mapAttrs (
           name: child:
-          mkOption {
-            type = types.submodule (nodeModule child);
-            default = { };
-            description = "Settings under ${name}";
-          }
+          if collides isRoot name child then
+            throw "den settings: aspect `${
+              lib.concatStringsSep "." (path ++ [ name ])
+            }` declares settings, but `${name}` is a registered ${kindOf name}, so den reads it as that data and its settings would be dropped. Rename the aspect or the ${kindOf name}."
+          else
+            mkOption {
+              type = types.submodule (nodeModule (path ++ [ name ]) child);
+              default = { };
+              description = "Settings under ${name}";
+            }
         ) children;
     };
 in
-types.submodule (nodeModule (den.aspects or { }))
+types.submodule (nodeModule [ ] (den.aspects or { }))
