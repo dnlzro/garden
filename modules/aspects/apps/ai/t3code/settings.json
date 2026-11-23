@@ -85,6 +85,10 @@
       ]
     }
   },
+  "defaultModelSelection": {
+    "instanceId": "opencode",
+    "model": "claude-agent/haiku"
+  },
   "projectSettingsFolded": true,
   "idleCompaction": "onReturn",
   "providerInstances": {
