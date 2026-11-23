@@ -29,6 +29,7 @@
           package = opencode;
           # Provide Anthropic models via Claude Code
           extraPackages = lib.optional (inputs' ? llm-agents) llm.claude-code;
+          enableMcpIntegration = true;
           settings = {
             model = "claude-agent/haiku";
             shell = lib.getExe pkgs.bash;
