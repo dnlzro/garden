@@ -36,6 +36,13 @@
           "shortcut": "super+control+SPACE"
         }
       }
+    },
+    "scripts": {
+      "entrypoints": {
+        "toggle-appearance.applescript": {
+          "shortcut": "alt+shift+T"
+        }
+      }
     }
   }
 }
