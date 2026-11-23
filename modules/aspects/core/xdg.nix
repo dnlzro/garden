@@ -29,8 +29,11 @@ in
         home.preferXdgDirectories = true;
 
         home.sessionVariables = {
-          # TODO: Set environment variables for programs that by default don't
-          # respect XDG specifications
+          # Go defaults to ~/go for its workspace and module cache
+          GOPATH = "${dataHome}/go";
+
+          # TODO: Set additional environment variables for programs that by
+          # default don't respect XDG specifications
         };
       };
   };
