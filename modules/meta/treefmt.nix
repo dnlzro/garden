@@ -4,7 +4,7 @@
   imports = lib.optional (inputs ? treefmt-nix) inputs.treefmt-nix.flakeModule;
 
   perSystem =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     lib.optionalAttrs (inputs ? treefmt-nix) {
       treefmt = {
         programs = {
@@ -43,7 +43,8 @@
           };
           statix.enable = true;
         };
-        settings.excludes = [ "flake.nix" ];
+        # Generated files belong to their generators; see files.nix
+        settings.excludes = [ "flake.nix" ] ++ config.files.paths or [ ];
       };
     };
 }
