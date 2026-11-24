@@ -15,7 +15,7 @@
     ]
     ++ (with den.aspects; [
       apps.ai.opencode
-      apps.ai.skills
+      apps.ai.skills.mattpocock
       apps.ai.t3code
       apps.ai.parakeet-mlx
       apps.browsers.helium
