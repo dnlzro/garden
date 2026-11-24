@@ -5,6 +5,7 @@
       (den.aspects.macos.file-handlers [
         den.aspects.apps.gram
         den.aspects.apps.browsers.helium
+        den.aspects.apps.iina
       ])
       (den.aspects.macos.dock-apps [
         den.aspects.apps.browsers.helium
@@ -21,6 +22,7 @@
       apps.comma
       apps.ghostty
       apps.gram
+      apps.iina
       apps.obsidian
       apps.shell.starship
       apps.shell.direnv
