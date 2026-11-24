@@ -4,6 +4,7 @@
     den.aspects.core.define-user
     den.aspects.core.home-symlinks
     den.aspects.core.xdg
+    den.aspects.macos.launchd-env
     den.batteries.inputs'
     den.batteries.self'
   ];
