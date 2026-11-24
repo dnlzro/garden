@@ -11,6 +11,7 @@
     includes = with den.aspects; [
       roles.default
       core.nixbuild
+      macos.auto-upgrade
     ];
   };
 }

@@ -1,0 +1,133 @@
+# Generic CI workflow file generator
+#
+# Jobs are declared under `garden.ci.jobs` as little more than "run this shell
+# command on this schedule." The actual work should live in flake packages
+# (i.e., used via `nix run .#…`).
+#
+# Currently, each job is rendered to a GitHub Actions workflow in
+# .github/workflows (written by `nix run .#write-files`, see ../files.nix). To
+# move to another CI service, add a renderer for it next to the GitHub one.
+{
+  config,
+  inputs,
+  lib,
+  self,
+  ...
+}:
+let
+  cfg = config.garden.ci;
+
+  # Pinned by tag; bump these by hand
+  actions = {
+    checkout = "actions/checkout@v7";
+    install-nix = "cachix/install-nix-action@v32";
+  };
+
+  githubWorkflow = name: job: {
+    inherit name;
+    on = {
+      workflow_dispatch = { };
+    }
+    // lib.optionalAttrs (job.schedule != null) { schedule = [ { cron = job.schedule; } ]; };
+    permissions.contents = if job.pushes then "write" else "read";
+    # Never run two at once, and never cancel one that may be pushing
+    concurrency = {
+      group = name;
+      cancel-in-progress = false;
+    };
+    jobs.${name} = {
+      runs-on = "ubuntu-latest";
+      timeout-minutes = job.timeout;
+      steps = [
+        { uses = actions.checkout; }
+        {
+          uses = actions.install-nix;
+          # Avoid GitHub API rate limits when fetching inputs
+          "with".extra_nix_config = "access-tokens = github.com=\${{ secrets.GITHUB_TOKEN }}";
+        }
+        {
+          name = job.description;
+          inherit (job) run;
+          env = lib.optionalAttrs job.pushes {
+            GIT_AUTHOR_NAME = "github-actions[bot]";
+            GIT_AUTHOR_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com";
+            GIT_COMMITTER_NAME = "github-actions[bot]";
+            GIT_COMMITTER_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com";
+          };
+        }
+      ];
+    };
+  };
+in
+{
+  options.garden.ci.jobs = lib.mkOption {
+    description = "CI jobs, independent of the CI service that runs them.";
+    default = { };
+    type = lib.types.attrsOf (
+      lib.types.submodule {
+        options = {
+          description = lib.mkOption { type = lib.types.str; };
+          run = lib.mkOption {
+            type = lib.types.lines;
+            description = "Shell commands to run from the root of a fresh checkout, with Nix available.";
+          };
+          schedule = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            description = "Cron expression (UTC). The job can always be started by hand, too.";
+          };
+          pushes = lib.mkOption {
+            type = lib.types.bool;
+            default = false;
+            description = "Whether the job commits and pushes to the repository.";
+          };
+          timeout = lib.mkOption {
+            type = lib.types.ints.positive;
+            default = 60;
+            description = "Minutes before the job is killed.";
+          };
+        };
+      }
+    );
+  };
+
+  config = {
+    perSystem =
+      { pkgs, ... }:
+      let
+        drvPaths = lib.mapAttrs (
+          _: host: builtins.unsafeDiscardStringContext host.config.system.build.toplevel.drvPath
+        );
+
+        withHeader =
+          name: source:
+          pkgs.runCommand name { } ''
+            {
+              echo "# DO-NOT-EDIT. This file was generated from Nix (see modules/meta/ci)."
+              echo "# Use \`nix run .#write-files\` to regenerate it."
+              cat ${source}
+            } > $out
+          '';
+      in
+      lib.optionalAttrs (inputs ? files) {
+        files.file = lib.mapAttrs' (
+          name: job:
+          lib.nameValuePair ".github/workflows/${name}.yml" {
+            yaml = githubWorkflow name job;
+            format = withHeader;
+          }
+        ) cfg.jobs;
+      }
+      // {
+        # `nix flake check` doesn't evaluate darwinConfigurations by itself, so
+        # this does, for every host on every system. It's evaluation only, so a
+        # Linux runner can check a darwin host.
+        checks.eval-configs = pkgs.writeText "eval-configs.json" (
+          builtins.toJSON {
+            darwin = drvPaths (self.darwinConfigurations or { });
+            nixos = drvPaths (self.nixosConfigurations or { });
+          }
+        );
+      };
+  };
+}

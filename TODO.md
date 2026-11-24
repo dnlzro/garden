@@ -46,7 +46,7 @@ Paths are relative to the repo root. The bracketed tag says which audit category
 - [x] **Stop reading `file-types` and `dock-apps` by hand.** They're now reserved keys (plain metadata den doesn't process). `macos.dock-apps` and `macos.file-handlers` re-emit the selected apps' values as the `pinned-apps` and `handled-file-types` quirks, so den resolves `{ pkgs, ... }:` producers. The settings walker skips reserved keys.
 - [ ] **Validate `file-types` record shapes.** Records are untyped (an `app` plus three lists). Validate the shape in one place, where the aspect reads it, and throw with the aspect name.
 - [ ] **Add a `models` quirk for parakeet.** Let aspects request HF models, and have one collector build a shared `HF_HUB_CACHE` (existing TODO: `modules/aspects/apps/ai/parakeet-mlx.nix`).
-- [ ] **Add an `agent-skills` quirk.** Aspects emit skill directories, and each agent aspect (opencode, Claude Code, …) consumes them (existing TODO: `modules/aspects/apps/ai/skills/mattpocock.nix`). Also, `programs.opencode.skills` is set to a single path, so a second skills aspect would collide rather than merge. _(verify)_ the option type.
+- [x] **Add an `agent-skills` quirk.** Aspects emit skill directories, and `apps.ai.skills` links them all into `~/.agents/skills` for every agent (`modules/aspects/apps/ai/skills/default.nix`).
 - [ ] **Add an `agent-instructions` quirk.** `AGENTS.md` is linked only into opencode (`modules/aspects/apps/ai/opencode/default.nix`). The same idea would serve other agents.
 - [ ] **Turn `git.ignores` into a quirk or shared list.** Ignore contributions currently come from both direnv and macOS (`modules/aspects/apps/shell/direnv.nix`, `modules/aspects/macos/gitignore.nix`). This works through HM list merging today; only change it if jj should get the same ignores.
 - [ ] **Have jj share git's ignores** (`modules/aspects/apps/jj.nix`).
@@ -107,14 +107,14 @@ Paths are relative to the repo root. The bracketed tag says which audit category
 ## 8. Verification and CI
 
 - [ ] **Add flake `checks`.**
-  - [ ] Eval: `darwinConfigurations.rose.config.system.build.toplevel.drvPath` evaluates.
+  - [x] Eval: every darwin and NixOS configuration evaluates (`checks.<system>.eval-configs`, `modules/meta/ci/default.nix`).
   - [ ] Negative test: two `identity` values on one user throw (`modules/den/quirks/identity.nix`).
   - [ ] `file-handlers` keeps the first app for a duplicate type, and throws on a missing `app` or an unknown key.
   - [ ] `mkSymlink` throws for paths outside the flake (`modules/aspects/core/home-symlinks.nix`).
   - [ ] Every `mkSymlink` target exists in the source tree. This would have caught the gram and opencode bugs. It is cheap at eval time: `builtins.pathExists` on the path literal.
   - [ ] Strict schema: an undeclared host or user attribute fails.
   - [ ] Optionally, nix-unit for the helpers (`toPrettyName`, `toHandlers`).
-- [ ] **Add CI** (GitHub Actions on a macOS runner, or a pre-push hook), running `nix flake check` plus `treefmt --fail-on-change`. Formatter-only CI earns nothing on its own; the checks above are what matter.
+- [x] **Add CI.** The daily `update` job (`modules/meta/ci`) runs `nix flake check` (eval of every host, treefmt, flake-file drift) before committing anything. Still to do: a check on every push, not just on updates.
 - [ ] **Flake-file drift check.** Fail if `flake.nix` differs from what `write-flake` would produce. Today `pleasance` is declared (`modules/meta/pleasance.nix`) but not in `flake.nix`. That may be intended, but make it explicit.
 - [ ] **Add pedantix to treefmt** (existing TODO: `modules/meta/treefmt.nix`).
 - [ ] **Format `macos.gitignore`.** `[".DS_Store" "._*"]` isn't nixfmt-strict style (`modules/aspects/macos/gitignore.nix`), which suggests the formatter hasn't been run since that commit.
@@ -151,7 +151,7 @@ Once wired, these would count toward breadth. None of the 19 audited families is
 - [x] Discover Obsidian vaults at runtime (`modules/aspects/apps/obsidian/default.nix`).
 - [ ] Use t3code's managed-policy for settings (`modules/aspects/apps/ai/t3code/default.nix`).
 - [ ] Parakeet model quirk and model updates (`modules/aspects/apps/ai/parakeet-mlx.nix`).
-- [ ] Skills quirk for multiple agents (`modules/aspects/apps/ai/skills/mattpocock.nix`).
+- [x] Skills quirk for multiple agents (`modules/aspects/apps/ai/skills/mattpocock.nix`).
 - [ ] Per-user bennie config (`modules/aspects/macos/bennie.nix`).
 - [ ] Retest the pared MobileSMS override (`modules/aspects/macos/pared.nix`).
 - [x] Automate host key installation (`modules/aspects/secrets/agenix.nix`).
@@ -165,4 +165,4 @@ Once wired, these would count toward breadth. None of the 19 audited families is
 - [ ] **Introspection helpers,** e.g. a `hostHasAspect` helper or a den-diagram output, to see what `rose` actually selects. This would have made the "nothing is selected" gap obvious.
 - [ ] **A standalone `homes` entry for `daniel`** (`den.homes`), so the HM config is also usable on non-den machines (e.g. a work Mac without nix-darwin).
 - [ ] **A NixOS or Linux host,** even a VM or microvm, to exercise the NixOS arms of `hostname` and `agenix` and the platform splits.
-- [ ] **An `update-pkgs` CI job** (scheduled) using `pkgs/by-name/update-pkgs`, opening PRs for local package bumps.
+- [x] **A scheduled update CI job.** `nix run .#update -- --push` (`pkgs/by-name/update`), run daily by CI, commits each input and package update that passes `nix flake check` straight to main.
