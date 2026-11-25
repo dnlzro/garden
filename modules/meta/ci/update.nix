@@ -3,7 +3,7 @@
 {
   garden.ci.jobs.update = {
     description = "Update flake inputs and packages";
-    # 06:00 UTC: 01:00/02:00 in Toronto, ahead of the hosts' nightly upgrade
+    # 06:00 UTC (01:00/02:00 in Toronto)
     schedule = "0 6 * * *";
     pushes = true;
     run = "nix run .#update -- --push";

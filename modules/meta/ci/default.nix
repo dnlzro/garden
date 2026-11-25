@@ -17,7 +17,10 @@
 let
   cfg = config.garden.ci;
 
-  # Pinned by tag; bump these by hand
+  # Renovate bumps these AND the pins in the the rendered workflows (in
+  # .github/workflows), so the two stay in sync.
+  #
+  # See also: /renovate.json
   actions = {
     checkout = "actions/checkout@v7";
     install-nix = "cachix/install-nix-action@v32";
@@ -120,8 +123,9 @@ in
       }
       // {
         # `nix flake check` doesn't evaluate darwinConfigurations by itself, so
-        # this does, for every host on every system. It's evaluation only, so a
-        # Linux runner can check a darwin host.
+        # this does, for every host on every system.
+        #
+        # NOTE: It's evaluation only, so a Linux runner can check a darwin host.
         checks.eval-configs = pkgs.writeText "eval-configs.json" (
           builtins.toJSON {
             darwin = drvPaths (self.darwinConfigurations or { });

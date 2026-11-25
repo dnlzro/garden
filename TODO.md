@@ -115,6 +115,7 @@ Paths are relative to the repo root. The bracketed tag says which audit category
   - [ ] Strict schema: an undeclared host or user attribute fails.
   - [ ] Optionally, nix-unit for the helpers (`toPrettyName`, `toHandlers`).
 - [x] **Add CI.** The daily `update` job (`modules/meta/ci`) runs `nix flake check` (eval of every host, treefmt, flake-file drift) before committing anything. Still to do: a check on every push, not just on updates.
+- [ ] **Build darwin hosts before the update job commits.** `nix flake check` only evaluates them, so an update that evaluates but doesn't build (a broken nixpkgs bump, a bad package hash) still lands on main, and only fails at rose's nightly upgrade. GitHub's macOS runners cost 10× minutes on a private repo, so add a self-hosted macOS runner, and have `update`'s `verify` build `darwinConfigurations.*.config.system.build.toplevel` on it (`pkgs/by-name/update/script.bash`, `modules/meta/ci/default.nix`).
 - [ ] **Flake-file drift check.** Fail if `flake.nix` differs from what `write-flake` would produce. Today `pleasance` is declared (`modules/meta/pleasance.nix`) but not in `flake.nix`. That may be intended, but make it explicit.
 - [ ] **Add pedantix to treefmt** (existing TODO: `modules/meta/treefmt.nix`).
 - [ ] **Format `macos.gitignore`.** `[".DS_Store" "._*"]` isn't nixfmt-strict style (`modules/aspects/macos/gitignore.nix`), which suggests the formatter hasn't been run since that commit.
@@ -128,6 +129,12 @@ Paths are relative to the repo root. The bracketed tag says which audit category
 - [ ] **Generate deploy targets from `den.hosts`** once there's a second machine, rather than keeping a list by hand (deploy-rs or colmena nodes, or `nh` remote targets).
 - [ ] **Put real secrets through the pipeline.** Today it only carries its own identity keys. Candidates: API tokens for opencode or Claude, SSH keys, git signing key.
 - [ ] **Consider a commit signing identity** (SSH or age) as part of the `identity` quirk.
+- [ ] **Drop comin's nix-darwin fixes once upstream has them.** rose deploys with comin (`core.comin`). Until upstream catches up, `core.comin` carries fixes for nix-darwin (each checked: patches apply and build on rose, comin's tests pass, and the workaround was tested with throwaway launchd agents):
+  - [ ] [nlewo/comin#239](https://github.com/nlewo/comin/pull/239) (`patches/darwin-activate-user.patch`): every deploy fails on current nix-darwin, which no longer builds `activate-user`.
+  - [ ] [nlewo/comin#232](https://github.com/nlewo/comin/pull/232) (`patches/darwin-system-profile.patch`): comin doesn't set the system profile, so a reboot comes back on the last manual switch.
+  - [ ] [nlewo/comin#231](https://github.com/nlewo/comin/pull/231): when a deployment changes comin's own plist, activation unloads comin and dies with it. Worked around with `AbandonProcessGroup` and redirecting activation output (see the comment in `core.comin`); remove both once this is merged.
+
+  Each patch is skipped automatically once upstream has it. If upstream merges a different fix instead, building comin fails at the patch step; delete that patch then.
 - [ ] **Host `pleasance` remotely** (private git over SSH) instead of `git+file:///Users/…` (existing TODO: `modules/meta/pleasance.nix`). Document the fallback when it's unavailable, e.g. `inputs ? pleasance` guards in every consumer.
 
 ## 10. Breadth (the app layer)

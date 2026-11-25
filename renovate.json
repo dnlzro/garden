@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "enabledManagers": ["github-actions", "custom.regex"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["modules/meta/ci/default.nix"],
+      "matchStrings": ["\"(?<depName>[\\w.-]+/[\\w.-]+)@(?<currentValue>v[^\"]+)\""],
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "github-actions"
+    }
+  ]
+}

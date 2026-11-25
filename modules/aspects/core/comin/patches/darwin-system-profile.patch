@@ -1,0 +1,54 @@
+From https://github.com/nlewo/comin/pull/232, at
+39efe0f2ee0ee9c5ace85480c6efc7044957bc14 (applies on top of
+darwin-activate-user.patch). comin left the system profile alone, so a
+reboot came back on the last manual switch.
+
+diff --git a/internal/executor/utils.go b/internal/executor/utils.go
+index fa7f184..bf0f565 100644
+--- a/internal/executor/utils.go
++++ b/internal/executor/utils.go
+@@ -345,6 +345,11 @@ func deployDarwin(ctx context.Context, outPath, operation string, profilePaths [
+ 	// We append the new profile path to the list of profile to preserve
+ 	profile.RemoveProfiles(append(profilePaths, profilePath))
+ 
++	if operation == "switch" || operation == "boot" {
++		if err = profile.SetDarwinSystemProfile(outPath); err != nil {
++			return
++		}
++	}
+ 	if err = switchToConfigurationDarwin(operation, outPath, false, stdout, stderr); err != nil {
+ 		return
+ 	}
+diff --git a/internal/profile/profile.go b/internal/profile/profile.go
+index 4cd82f8..c5a4f48 100644
+--- a/internal/profile/profile.go
++++ b/internal/profile/profile.go
+@@ -15,6 +15,8 @@ const (
+ 	systemProfiles  = "/nix/var/nix/profiles/system-profiles"
+ 	profileName     = "comin"
+ 	cominProfileDir = systemProfiles + "/" + profileName
++
++	darwinSystemProfile = "/nix/var/nix/profiles/system"
+ )
+ 
+ func RemoveProfiles(bootEntryOutPaths []string) {
+@@ -112,6 +114,19 @@ func SetSystemProfile(operation string, outPath string, dryRun bool) (profilePat
+ 	return
+ }
+ 
++// SetDarwinSystemProfile points the nix-darwin system profile, which is activated at boot, at outPath.
++func SetDarwinSystemProfile(outPath string) error {
++	cmdStr := fmt.Sprintf("nix-env --profile %s --set %s", darwinSystemProfile, outPath)
++	logrus.Infof("nix: running '%s'", cmdStr)
++	cmd := exec.Command("nix-env", "--profile", darwinSystemProfile, "--set", outPath)
++	cmd.Stdout = os.Stdout
++	cmd.Stderr = os.Stderr
++	if err := cmd.Run(); err != nil {
++		return fmt.Errorf("nix: command '%s' fails with %s", cmdStr, err)
++	}
++	return nil
++}
++
+ // RemoveProfilePath removes a profile path.
+ func RemoveProfilePath(profilePath string) (err error) {
+ 	logrus.Infof("Removing profile path %s", profilePath)
