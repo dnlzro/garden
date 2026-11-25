@@ -32,7 +32,6 @@
       apps.git
       apps.jj
       apps.mole
-      apps.openpencil
       apps.yt-dlp
       fonts.cultivar
       fonts.nerd-symbols
