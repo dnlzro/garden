@@ -14,6 +14,22 @@
   "global_shortcuts": {
     "toggle": "control+SPACE"
   },
+  "font": {
+    "normal": {
+      "family": "Unifora"
+    }
+  },
+  "telemetry": {
+    "system_info": false
+  },
+  "theme": {
+    "light": {
+      "name": "elementary-light"
+    },
+    "dark": {
+      "name": "elementary-dark"
+    }
+  },
   "launcher_window": {
     "compact_mode": {
       "enabled": true
