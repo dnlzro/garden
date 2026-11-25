@@ -17,7 +17,10 @@
 let
   cfg = config.garden.ci;
 
-  # Pinned by tag; bump these by hand
+  # Renovate bumps these _and_ the pins in the the rendered workflows (in
+  # .github/workflows), so the two stay in sync.
+  #
+  # See also: /renovate.json
   actions = {
     checkout = "actions/checkout@v7";
     install-nix = "cachix/install-nix-action@v32";
