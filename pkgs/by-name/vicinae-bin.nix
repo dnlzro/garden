@@ -33,6 +33,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   passthru.updateScript = nix-update-script { extraArgs = [ "--use-github-releases" ]; };
 
   meta = vicinae.meta // {
+    # NOTE: Nix takes `meta.position` from where `description` is defined, so
+    # without this line, the position points at nixpkgs' vicinae. nix-update
+    # then edits the wrong file, and nix-update-script skips the version bump.
+    inherit (vicinae.meta) description;
     sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
     platforms = lib.platforms.darwin;
   };
