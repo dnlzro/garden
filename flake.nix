@@ -17,6 +17,13 @@
         treefmt-nix.follows = "treefmt-nix";
       };
     };
+    comin = {
+      url = "github:nlewo/comin";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        treefmt-nix.follows = "treefmt-nix";
+      };
+    };
     darwin = {
       url = "github:nix-darwin/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";

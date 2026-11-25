@@ -10,6 +10,7 @@
   den.aspects.rose = {
     includes = with den.aspects; [
       roles.default
+      core.comin.nightly
       core.nixbuild
     ];
   };
