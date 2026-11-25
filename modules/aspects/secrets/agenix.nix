@@ -273,7 +273,7 @@ let
 
           rekey = rekeyFor {
             inherit self';
-            dir = "${host.name}/${user.userName}";
+            dir = "${user.userName}-at-${host.name}";
             pubkey = user.keys.age.pub;
           };
 
