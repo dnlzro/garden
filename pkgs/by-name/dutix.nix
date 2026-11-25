@@ -3,6 +3,7 @@
   fetchFromGitHub,
   go_1_27,
   lib,
+  nix-update-script,
 }:
 (buildGoModule.override { go = go_1_27; }) (finalAttrs: {
   pname = "dutix";
@@ -24,6 +25,8 @@
     "-w"
     "-X github.com/jackchuka/dutix/internal/version.Version=${finalAttrs.version}"
   ];
+
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "Manage default apps for file extensions, UTIs and URL schemes on macOS";
