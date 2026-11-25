@@ -45,6 +45,8 @@
         };
         # Generated files belong to their generators; see files.nix
         settings.excludes = [ "flake.nix" ] ++ config.files.paths or [ ];
+        # Check formatting during `nix flake check`
+        flakeCheck = true;
       };
     };
 }
