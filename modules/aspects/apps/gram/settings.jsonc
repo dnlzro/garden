@@ -1,6 +1,11 @@
 {
   // Appearance
 
+  "theme": {
+    "dark": "Nullish Dark",
+    "light": "Nullish Light"
+  },
+
   //// Layout
 
   "project_panel": {
