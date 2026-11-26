@@ -12,6 +12,7 @@
   },
   "mini": {
     "thinking": "hide",
-    "turn_summary": "show"
+    "turn_summary": "show",
+    "mono": true
   }
 }
