@@ -148,6 +148,8 @@ in
       // lib.optionalAttrs (inputs ? comin) {
         services.comin = {
           package = patchedComin pkgs;
+          # comin defaults to the `users` group, which macOS doesn't have
+          grpc.unix_socket_group = "staff";
           postDeploymentCommand = lib.getExe notify;
           postBuildCommand = lib.getExe notify;
         };
