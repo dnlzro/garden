@@ -22,7 +22,8 @@ jobs:
 name: update
 "on":
   schedule:
-    - cron: 0 6 * * *
+    - cron: 17 1 * * *
+      timezone: America/Toronto
   workflow_dispatch: {}
 permissions:
   contents: write

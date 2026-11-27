@@ -80,9 +80,12 @@ if [[ $commit -eq 1 ]]; then
 	# working-copy commit
 	[[ ! -d .jj ]] || die "--commit resets the git tree, so it won't run in a jj repo; use a plain git clone"
 	[[ -z $(git status --porcelain) ]] || die "--commit needs a clean working tree"
-	# Fall back to a bot identity when none is configured (e.g. in CI)
-	git config user.name >/dev/null || export GIT_AUTHOR_NAME=update GIT_COMMITTER_NAME=update
-	git config user.email >/dev/null || export GIT_AUTHOR_EMAIL=update@localhost GIT_COMMITTER_EMAIL=update@localhost
+	# Fall back to a bot identity when none is configured, by git config or by
+	# the environment (as the CI workflow does)
+	git config user.name >/dev/null ||
+		export GIT_AUTHOR_NAME="${GIT_AUTHOR_NAME:-update}" GIT_COMMITTER_NAME="${GIT_COMMITTER_NAME:-update}"
+	git config user.email >/dev/null ||
+		export GIT_AUTHOR_EMAIL="${GIT_AUTHOR_EMAIL:-update@localhost}" GIT_COMMITTER_EMAIL="${GIT_COMMITTER_EMAIL:-update@localhost}"
 fi
 
 tmp=$(mktemp -d)

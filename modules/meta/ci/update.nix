@@ -3,8 +3,10 @@
 {
   garden.ci.jobs.update = {
     description = "Update flake inputs and packages";
-    # 06:00 UTC (01:00/02:00 in Toronto)
-    schedule = "0 6 * * *";
+    # Overnight, well before core.comin.nightly pulls at 03:30. Off the hour,
+    # since GitHub delays (or drops) scheduled runs most at the top of it.
+    schedule = "17 1 * * *";
+    timezone = "America/Toronto";
     pushes = true;
     run = "nix run .#update -- --push";
   };

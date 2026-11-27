@@ -31,7 +31,11 @@ let
     on = {
       workflow_dispatch = { };
     }
-    // lib.optionalAttrs (job.schedule != null) { schedule = [ { cron = job.schedule; } ]; };
+    // lib.optionalAttrs (job.schedule != null) {
+      schedule = [
+        ({ cron = job.schedule; } // lib.optionalAttrs (job.timezone != null) { inherit (job) timezone; })
+      ];
+    };
     permissions.contents = if job.pushes then "write" else "read";
     # Never run two at once, and never cancel one that may be pushing
     concurrency = {
@@ -77,7 +81,13 @@ in
           schedule = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
             default = null;
-            description = "Cron expression (UTC). The job can always be started by hand, too.";
+            description = "Cron expression, in `timezone`. The job can always be started by hand, too.";
+          };
+          timezone = lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = null;
+            example = "America/Toronto";
+            description = "IANA time zone for `schedule` (UTC if null).";
           };
           pushes = lib.mkOption {
             type = lib.types.bool;
