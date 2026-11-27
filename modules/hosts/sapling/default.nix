@@ -36,6 +36,10 @@ in
             publish-addresses = true;
           };
         };
+        # Hosts are installed from this flake (with `nixos-install --flake`),
+        # which brings its own nixpkgs; a bundled copy only slows down
+        # evaluation and bloats the ISO
+        system.installer.channel.enable = false;
         # Faster to build (especially under emulation), but slightly bigger ISO
         isoImage.squashfsCompression = "zstd -Xcompression-level 6";
       }
