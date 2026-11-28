@@ -8,6 +8,10 @@
 
     file-types = { inputs', ... }: {
       app = "${inputs'.helium.packages.default}/Applications/Helium.app";
+      utis = [
+        "public.html"
+        "public.xhtml"
+      ];
       schemes = [ "http" ];
     };
   };
