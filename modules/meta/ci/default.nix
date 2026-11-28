@@ -49,13 +49,15 @@ let
         { uses = actions.checkout; }
         {
           uses = actions.install-nix;
-          # Avoid GitHub API rate limits when fetching inputs
           "with".extra_nix_config = "access-tokens = github.com=\${{ secrets.GITHUB_TOKEN }}";
         }
         {
           name = job.description;
           inherit (job) run;
-          env = lib.optionalAttrs job.pushes {
+          env = {
+            GITHUB_TOKEN = "\${{ secrets.GITHUB_TOKEN }}";
+          }
+          // lib.optionalAttrs job.pushes {
             GIT_AUTHOR_NAME = "github-actions[bot]";
             GIT_AUTHOR_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com";
             GIT_COMMITTER_NAME = "github-actions[bot]";
