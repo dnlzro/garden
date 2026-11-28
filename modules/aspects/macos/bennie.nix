@@ -7,7 +7,7 @@
         ...
       }:
       let
-        package = pkgs.local.bennie;
+        package = pkgs.local.bennie-bin;
       in
       {
         home.packages = [ package ];
