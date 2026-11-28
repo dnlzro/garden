@@ -93,6 +93,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"; rm -f result result-*' EXIT
 
 applied=()
+input_updates=()
 dropped=()
 
 contains() {
@@ -170,8 +171,28 @@ lock_changes() {
 	grep -E "^. Updated input|^ +('|→)" "$1" | sed -E 's/^. //' || true
 }
 
+# Root inputs whose locked revision differs between the lock file in $1 and the
+# current one, so only the inputs that actually moved get reported
+changed_inputs() {
+	jq -rn --slurpfile old "$1" --slurpfile new flake.lock '
+		def locked($lock; $name): ($lock.nodes[$lock.nodes.root.inputs[$name] // ""] // {}).locked;
+		$new[0].nodes.root.inputs
+		| to_entries[]
+		| select(.value | type == "string")
+		| .key
+		| select(locked($old[0]; .) != locked($new[0]; .))
+	' | sort
+}
+
+record_input_updates() {
+	local -a changed
+	mapfile -t changed < <(changed_inputs "$tmp/before.lock")
+	input_updates+=("${changed[@]}")
+}
+
 update_inputs() {
 	echo ">> flake inputs: ${inputs[*]}"
+	cp flake.lock "$tmp/before.lock"
 
 	if ! nix flake update "${inputs[@]}" 2> >(tee "$tmp/update.log" >&2); then
 		dropped+=("flake inputs: \`nix flake update\` failed")
@@ -183,14 +204,14 @@ update_inputs() {
 		return
 	fi
 	if [[ $commit -eq 0 ]]; then
-		applied+=("flake inputs")
+		record_input_updates
 		return
 	fi
 	if verify; then
 		local subject="update flake inputs"
 		[[ ${#inputs[@]} -eq 1 ]] && subject="update flake input ${inputs[0]}"
 		commit_all "$subject" "$(lock_changes "$tmp/update.log")"
-		applied+=("flake inputs (${inputs[*]})")
+		record_input_updates
 		return
 	fi
 	[[ ${#inputs[@]} -gt 1 ]] || {
@@ -221,7 +242,7 @@ update_inputs() {
 		echo ">> flake input $input"
 		if verify; then
 			commit_all "update flake input $input" "$(lock_changes "$tmp/update.log")"
-			applied+=("flake input \`$input\`")
+			input_updates+=("$input")
 		else
 			dropped+=("flake input \`$input\`: fails \`nix flake check\`")
 			reset_tree
@@ -320,7 +341,7 @@ if [[ $scope != inputs ]]; then
 	update_packages
 fi
 
-if [[ $push -eq 1 && ${#applied[@]} -gt 0 ]]; then
+if [[ $push -eq 1 && (${#applied[@]} -gt 0 || ${#input_updates[@]} -gt 0) ]]; then
 	echo ">> pushing"
 	# Someone may have pushed while this ran; replay on top of them once
 	git push --quiet || { git pull --quiet --rebase && git push --quiet; } || die "push failed"
@@ -330,10 +351,16 @@ fi
 	echo
 	echo "## Updates"
 	echo
-	if [[ ${#applied[@]} -eq 0 ]]; then
+	if [[ ${#applied[@]} -eq 0 && ${#input_updates[@]} -eq 0 ]]; then
 		echo "Nothing applied."
 	else
-		printf -- '- %s\n' "${applied[@]}"
+		if [[ ${#input_updates[@]} -gt 0 ]]; then
+			echo "- flake inputs"
+			printf -- '  - %s\n' "${input_updates[@]}"
+		fi
+		if [[ ${#applied[@]} -gt 0 ]]; then
+			printf -- '- %s\n' "${applied[@]}"
+		fi
 	fi
 	if [[ ${#dropped[@]} -gt 0 ]]; then
 		echo
