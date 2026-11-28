@@ -4,11 +4,11 @@
       den.batteries.host-aspects
       (den.aspects.macos.file-handlers [
         den.aspects.apps.gram
-        den.aspects.apps.browsers.helium
+        den.aspects.apps.browsers.zen
         den.aspects.apps.iina
       ])
       (den.aspects.macos.dock-apps [
-        den.aspects.apps.browsers.helium
+        den.aspects.apps.browsers.zen
         den.aspects.apps.gram
       ])
       (den.batteries.user-shell "fish")
@@ -19,6 +19,7 @@
       apps.ai.t3code
       apps.ai.parakeet-mlx
       apps.browsers.helium
+      apps.browsers.zen
       apps.comma
       apps.ghostty
       apps.gram

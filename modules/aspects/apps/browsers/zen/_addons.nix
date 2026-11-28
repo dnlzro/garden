@@ -1,0 +1,71 @@
+# Declare each profile's extensions in one place:
+#
+#   programs.zen-browser.profiles.Default.addons = with firefox-addons; [
+#     { package = bitwarden; privateBrowsing = true; }
+#     { package = ublock-origin; area = "nav-bar"; }
+#   ];
+#
+# Each list installs the extensions into its own profile. Their settings go
+# into the `ExtensionSettings` policy, which applies to the whole app. An
+# entry there doesn't install anything, so other profiles are unaffected, but
+# every profile must agree on an extension's settings.
+{ config, lib, ... }:
+let
+  inherit (lib) mkOption types;
+
+  addonModule = {
+    options = {
+      package = mkOption {
+        type = types.package;
+        description = "An extension from `firefox-addons`.";
+      };
+      privateBrowsing = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Whether the extension runs in private windows.";
+      };
+      area = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        example = "nav-bar";
+        description = ''
+          Toolbar area for the extension's button. `null` leaves it to Zen,
+          which puts it in the extensions panel.
+        '';
+      };
+    };
+  };
+
+  profileModule =
+    { config, ... }:
+    {
+      options.addons = mkOption {
+        type = types.listOf (types.submodule addonModule);
+        default = [ ];
+        description = "Extensions to install in this profile.";
+      };
+
+      config = {
+        extensions.packages = map (addon: addon.package) config.addons;
+        extensionButtons = lib.mapAttrs (_: map (addon: addon.package.addonId)) (
+          lib.groupBy (addon: addon.area) (lib.filter (addon: addon.area != null) config.addons)
+        );
+      };
+    };
+in
+{
+  options.programs.zen-browser.profiles = mkOption {
+    type = types.attrsOf (types.submodule profileModule);
+  };
+
+  # NOTE: One definition per addon, so profiles that disagree on a setting
+  # fail with a conflict instead of one silently winning
+  config.programs.zen-browser.policies.ExtensionSettings = lib.mkMerge (
+    lib.concatMap (
+      profile:
+      map (addon: {
+        ${addon.package.addonId}.private_browsing = addon.privateBrowsing;
+      }) profile.addons
+    ) (lib.attrValues config.programs.zen-browser.profiles)
+  );
+}

@@ -15,14 +15,3 @@ Needs the `nix-homebrew` flake input.
 ### `is-admin.nix`
 
 Adds an `isAdmin` option to nix-darwin users, which adds them to or removes them from the macOS `admin` group on switch. Right now admin rights aren't declared anywhere, so they depend on however the account was first set up. The old `rose` host set `isAdmin = true` for `daniel`.
-
-### `zen-browser/`
-
-A fully declared [Zen](https://zen-browser.app) setup. Helium replaced it, so this only matters if you switch back or want a Firefox-based browser alongside.
-
-- `_policies.nix`: browser policies such as no telemetry, AI features, password manager or sponsored content, DuckDuckGo as the only search engine, strict tracking protection, and the toolbar layout.
-- `_profiles.nix`: a `Default` profile with Primary and Work spaces, a Work container, Bitwarden and uBlock Origin, compact mode and tabs on the right, plus a separate `Shopping` profile.
-- `userChrome.css`: hides the sidebar's top button bar and tidies the padding around the sidebar and URL bar.
-- `default.nix`: puts it together, sets Zen as the default browser, names the app "Zen" instead of "Zen Beta", and pins it to the Dock.
-
-Needs the `zen-browser` and `firefox-addons` flake inputs. To fit the current flake, swap `setAsDefaultBrowser` for the `file-types` quirk so it works with `macos.file-handlers` (like Helium does). Check that its `dock-apps` value still works with `macos.dock-apps`.
