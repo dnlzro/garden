@@ -19,9 +19,6 @@
       "family": "Unifora"
     }
   },
-  "telemetry": {
-    "system_info": false
-  },
   "theme": {
     "light": {
       "name": "elementary-light"
@@ -29,6 +26,9 @@
     "dark": {
       "name": "elementary-dark"
     }
+  },
+  "telemetry": {
+    "system_info": false
   },
   "launcher_window": {
     "compact_mode": {
@@ -55,6 +55,9 @@
     },
     "scripts": {
       "entrypoints": {
+        "empty-trash.applescript": {
+          "alias": "mt"
+        },
         "toggle-appearance.applescript": {
           "shortcut": "alt+shift+T"
         }
