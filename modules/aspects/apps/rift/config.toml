@@ -1,0 +1,179 @@
+# See: https://github.com/acsandmann/rift/blob/main/rift.default.toml
+
+[settings]
+animate = true
+animation_duration = 0.3
+animation_fps = 0.0
+animation_easing = "ease_out_circ"
+
+focus_follows_mouse = true
+mouse_follows_focus = true
+mouse_hides_on_focus = true
+
+auto_focus_blacklist = []
+
+run_on_start = []
+
+hot_reload = true
+
+[settings.layout]
+mode = "traditional"
+
+window_insertion_point = "next_to_selection"
+
+exit_fullscreen_on_move_focus = false
+
+[settings.layout.traditional]
+equalize_nodes = true
+
+[settings.layout.bsp]
+split_by_aspect_ratio = false
+
+[settings.layout.master_stack]
+master_ratio = 0.7
+master_count = 1
+master_side = "left"
+new_window_placement = "master"
+
+[settings.layout.scrolling]
+column_width_ratio = 0.5
+preserve_window_sizes = false
+expand_single_column = true
+min_column_width_ratio = 0.3
+max_column_width_ratio = 0.9
+
+alignment = "center"
+focus_navigation_style = "anchored"
+
+[settings.layout.scrolling.gestures]
+enabled = true
+invert_horizontal = true
+fingers = 3
+propagate_to_workspace_swipe = false
+
+[settings.layout.stack]
+stack_offset = 40.0
+
+default_orientation = "perpendicular"
+
+[settings.layout.gaps]
+[settings.layout.gaps.outer]
+top = 4
+left = 4
+bottom = 4
+right = 4
+
+[settings.layout.gaps.inner]
+horizontal = 4
+vertical = 4
+
+[settings.ui.mission_control]
+activate_on_hotkey_release = false
+enabled = false
+show_empty_workspaces = true
+
+[settings.ui.menu_bar]
+enabled = true
+show_empty = false
+show_binding_mode = true
+mode = "all"
+active_label = "index"
+display_style = "label"
+show_fullscreen_indicator = false
+layout_folder = "~/.config/rift/layouts"
+
+[settings.ui.stack_line]
+enabled = true
+hover = "hover"
+horiz_placement = "top"
+vert_placement = "left"
+thickness = 24.0
+spacing = 4.0
+
+[settings.gestures]
+enabled = false
+consume_dock_swipe = true
+invert_horizontal_swipe = false
+swipe_vertical_tolerance = 0.4
+skip_empty = true
+fingers = 3
+distance_pct = 0.08
+haptics_enabled = true
+
+[settings.drag_drop]
+enabled = true
+modifier = "alt"
+action1 = "move"
+drop_action = "swap"
+drop_zone_fraction = 0.25
+preview = true
+
+[virtual_workspaces]
+mode = "global"
+enabled = true
+default_workspace_count = 4
+auto_assign_windows = true
+preserve_focus_per_workspace = true
+workspace_auto_back_and_forth = false
+prevent_wrapping = false
+reapply_app_rules_on_title_change = false
+
+workspace_rules = []
+
+workspace_names = [
+  "first",
+  "second",
+]
+
+app_rules = []
+
+[modifier_combinations]
+comb1 = "Alt + Shift"
+
+[keys]
+"Alt + Z" = "toggle_space_activated"
+
+"Alt + H" = { move_focus = "left" }
+"Alt + J" = { move_focus = "down" }
+"Alt + K" = { move_focus = "up" }
+"Alt + L" = { move_focus = "right" }
+
+"comb1 + H" = { move_node = "left" }
+"comb1 + J" = { move_node = "down" }
+"comb1 + K" = { move_node = "up" }
+"comb1 + L" = { move_node = "right" }
+
+"Alt + 1" = { switch_to_workspace = 0 }
+"Alt + 2" = { switch_to_workspace = 2 }
+"Alt + 3" = { switch_to_workspace = 3 }
+
+"comb1 + 2" = { move_window_to_workspace = 1 }
+"comb1 + 3" = { move_window_to_workspace = 2 }
+
+"Alt + Tab" = "switch_to_last_workspace"
+
+"Alt + Shift + Left" = { join_window = "left" }
+"Alt + Shift + Right" = { join_window = "right" }
+"Alt + Shift + Up" = { join_window = "up" }
+"Alt + Shift + Down" = { join_window = "down" }
+"Alt + Comma" = "toggle_stack"
+"Alt + Slash" = "toggle_orientation"
+"Alt + Ctrl + E" = "unjoin_windows"
+
+"Alt + Shift + Space" = "toggle_window_floating"
+"Alt + F" = "toggle_fullscreen"
+"Alt + Shift + F" = "toggle_fullscreen_within_gaps"
+"comb1 + Ctrl + Space" = "toggle_focus_floating"
+
+"Alt + Shift + Equal" = "resize_window_grow"
+"Alt + Shift + Minus" = "resize_window_shrink"
+
+"Alt + Enter" = { "exec" = ["/bin/bash", "-c", "open -a \"/System/Applications/Utilities/Terminal.app\""] }
+
+"Alt + Shift + D" = "debug"
+
+"Alt + Ctrl + S" = "serialize"
+"Alt + Ctrl + Q" = "save_and_exit"
+"Alt + Shift + 1" = { move_window_to_workspace = 0 }
+"Alt + X" = { switch_preset_column_width = { backwards = false } }
+"Alt + C" = "center_selection"
