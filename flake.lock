@@ -580,16 +580,17 @@
     "pleasance": {
       "flake": false,
       "locked": {
-        "lastModified": 1795024401,
-        "narHash": "sha256-hjUiAaz5QrWXeepo57PTfsI5J6cC7ZahGgbJVnFl1/A=",
-        "rev": "9b629d99fef9d6f5d8d73b376e92a0541a327cba",
-        "revCount": 2,
+        "lastModified": 1795925747,
+        "narHash": "sha256-lvYd/RtAHbpEXd8CEa7HhvtffUCnRYwV4K+38W1hRE8=",
+        "ref": "refs/heads/main",
+        "rev": "6e695011854dea1c4e92faa3f1e6a5e4a4915df5",
+        "revCount": 4,
         "type": "git",
-        "url": "file:///Users/daniel/garden/pleasance"
+        "url": "ssh://git@github.com/dnlzro/pleasance"
       },
       "original": {
         "type": "git",
-        "url": "file:///Users/daniel/garden/pleasance"
+        "url": "ssh://git@github.com/dnlzro/pleasance"
       }
     },
     "pre-commit-hooks": {
