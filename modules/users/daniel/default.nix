@@ -33,6 +33,7 @@
       apps.git
       apps.jj
       apps.mole
+      apps.nh
       apps.yt-dlp
       fonts.cultivar
       fonts.nerd-symbols
