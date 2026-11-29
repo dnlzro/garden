@@ -28,6 +28,12 @@ in
         imports = [
           inputs.zen-browser.homeModules.beta
           ./_addons.nix
+          # NOTE: Nearly all profile options (bookmarks, settings, containers, etc.)
+          # come from Home Manager's Firefox module, which Zen's module imports.
+          # Zen-specific ones (spaces, pins, sessions) come from Zen's own module.
+          # `force = true` overwrites the browser's bookmarks on each rebuild, so
+          # bookmarks added in Zen are lost.
+          ./_bookmarks.nix
           ./_policies.nix
           ./_profiles.nix
         ];

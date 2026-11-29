@@ -15,6 +15,13 @@ in
         "zen.theme.content-element-separation" = 0;
         "zen.theme.use-system-colors" = true;
         "zen.tabs.vertical.right-side" = true;
+        "zen.tabs.show-newtab-vertical" = false;
+        "browser.aboutConfig.showWarning" = false;
+        "browser.warnOnQuitShortcut" = false;
+        "browser.urlbar.autoFill.adaptiveHistory.enabled" = true;
+        "browser.urlbar.autoFill" = false;
+        "browser.urlbar.suggest.bookmark" = false;
+        "signon.firefoxRelay.feature" = false;
         # Enable Browser Developer Tools (to inspect browser UI)
         "devtools.debugger.remote-enabled" = true;
         "devtools.chrome.enabled" = true;
@@ -53,6 +60,10 @@ in
         }
         {
           package = ublock-origin;
+          privateBrowsing = true;
+        }
+        {
+          package = darkreader;
           privateBrowsing = true;
         }
       ];
