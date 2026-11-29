@@ -14,6 +14,7 @@
       (den.batteries.user-shell "fish")
     ]
     ++ (with den.aspects; [
+      apps.aerospace
       apps.ai.opencode
       apps.ai.skills.mattpocock
       apps.ai.t3code
