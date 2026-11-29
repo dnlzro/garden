@@ -24,6 +24,7 @@ let
   actions = {
     checkout = "actions/checkout@v7";
     install-nix = "cachix/install-nix-action@v32";
+    ssh-agent = "webfactory/ssh-agent@v0.10.0";
   };
 
   githubWorkflow = name: job: {
@@ -47,6 +48,12 @@ let
       timeout-minutes = job.timeout;
       steps = [
         { uses = actions.checkout; }
+      ]
+      ++ lib.optional (cfg.sshKeySecret != null) {
+        uses = actions.ssh-agent;
+        "with".ssh-private-key = "\${{ secrets.${cfg.sshKeySecret} }}";
+      }
+      ++ [
         {
           uses = actions.install-nix;
           "with".extra_nix_config = "access-tokens = github.com=\${{ secrets.GITHUB_TOKEN }}";
@@ -69,6 +76,16 @@ let
   };
 in
 {
+  options.garden.ci.sshKeySecret = lib.mkOption {
+    type = lib.types.nullOr lib.types.str;
+    default = null;
+    example = "DEPLOY_KEY";
+    description = ''
+      Name of a CI secret holding an SSH private key, loaded into an SSH agent
+      before each job (e.g., a deploy key for fetching a private input).
+    '';
+  };
+
   options.garden.ci.jobs = lib.mkOption {
     description = "CI jobs, independent of the CI service that runs them.";
     default = { };

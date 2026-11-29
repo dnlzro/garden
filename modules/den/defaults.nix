@@ -29,6 +29,6 @@
       home.stateVersion = lib.mkDefault "26.11";
 
       home.flakeDirectory = lib.mkDefault "${config.home.homeDirectory}/garden";
-      home.privateMirror = lib.mkDefault "${config.home.flakeDirectory}/pleasance/cloister";
+      home.privateDirectory = lib.mkDefault "${config.home.flakeDirectory}/pleasance";
     };
 }

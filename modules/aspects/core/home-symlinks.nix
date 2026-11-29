@@ -54,15 +54,14 @@ let
        xdg.configFile."my-app/contacts.json" =
          config.lib.file.mkPrivateSymlink ./contacts.json;
 
-    This needs `home.privateMirror` to be set to a directory that will
-    mirror this flake's layout. Usually, you'd want to put this inside the
-    checkout of a separate, unpublished repo:
+    This needs `home.privateDirectory` to be set to a directory laid out like
+    this flake. Usually, this is the checkout of a separate, unpublished repo:
 
-       home.privateMirror = "''${config.home.homeDirectory}/nix-private/mirror";
+       home.privateDirectory = "''${config.home.homeDirectory}/nix-private";
 
-    The real file lives in `home.privateMirror`, at the same relative path
+    The real file lives in `home.privateDirectory`, at the same relative path
     it would have in this flake. So in the example above, the symlink target is
-    `nix-private/mirror/modules/aspects/my-app/contacts.json`.
+    `nix-private/modules/aspects/my-app/contacts.json`.
 
     On switch:
 
@@ -72,8 +71,8 @@ let
        checkout, so it is easier to edit alongside public configuration. The
        link is also listed in a managed block in `.git/info/exclude`, so it
        won't be tracked.
-    3. Links that are no longer used are removed, and private files that no
-       link uses anymore (e.g., after renaming an aspect) are reported.
+    3. Links that are no longer used are removed. The private files they
+       pointed to are left alone.
 
     To give a newly created private file some starting content:
 
@@ -87,8 +86,8 @@ let
     1. `home.flakeDirectory` sets this flake's local checkout path. Required,
        unless `programs.nh.flake` is set to an absolute path, in which case
        that is used.
-    2. `home.privateMirror` sets where `mkPrivateSymlink` keeps private
-       files, mirroring this flake's layout (default: unset, which disables
+    2. `home.privateDirectory` sets where `mkPrivateSymlink` keeps private
+       files, laid out like this flake (default: unset, which disables
        `mkPrivateSymlink`).
     3. `checkSymlinkTargets` activation stops the switch when a link target
        does not exist.
@@ -137,13 +136,13 @@ let
         # Every private link in the flake checkout, with absolute paths
         links = map (f: {
           link = "${cfg.flakeDirectory}/${f.rel}";
-          target = "${cfg.privateMirror}/${f.rel}";
+          target = "${cfg.privateDirectory}/${f.rel}";
           inherit (f) initial;
         }) privateFiles;
 
         # Each generation records its private links (`link<TAB>target` per
         # line), so the next switch can tell which links it owns. This allows
-        # them to be removed even after the private mirror or flake checkout
+        # them to be removed even after the private directory or flake checkout
         # moves, or if private files are disabled. This also makes rollbacks
         # clean up correctly.
         manifestName = "home-symlinks-private-links";
@@ -209,15 +208,14 @@ let
           description = "Absolute path to this flake's checkout.";
         };
 
-        options.home.privateMirror = lib.mkOption {
+        options.home.privateDirectory = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
           default = null;
-          example = lib.literalExpression ''"''${config.home.homeDirectory}/nix-private/mirror"'';
+          example = lib.literalExpression ''"''${config.home.homeDirectory}/nix-private"'';
           description = ''
-            Absolute path where `mkPrivateSymlink` keeps private files,
-            mirroring this flake's layout. Usually a directory inside the
-            checkout of a separate, unpublished repo. Leave unset if you don't
-            use `mkPrivateSymlink`.
+            Absolute path where `mkPrivateSymlink` keeps private files, laid
+            out like this flake. Usually the checkout of a separate,
+            unpublished repo. Leave unset if you don't use `mkPrivateSymlink`.
           '';
         };
 
@@ -229,7 +227,7 @@ let
             source = config.lib.file.mkOutOfStoreSymlink "${cfg.flakeDirectory}/${relativeToFlake "mkSymlink" path}";
           };
 
-          # Like mkSymlink, but the real file lives in the private mirror
+          # Like mkSymlink, but the real file lives in the private directory
           # instead; accepts a path or `{ path; initial ? ""; }`
           lib.file.mkPrivateSymlink =
             arg:
@@ -237,11 +235,11 @@ let
               args = if lib.isAttrs arg then arg else { path = arg; };
               rel = relativeToFlake "mkPrivateSymlink" args.path;
             in
-            if cfg.privateMirror == null then
-              throw "mkPrivateSymlink: ${rel} needs `home.privateMirror` to be set"
+            if cfg.privateDirectory == null then
+              throw "mkPrivateSymlink: ${rel} needs `home.privateDirectory` to be set"
             else
               {
-                source = config.lib.file.mkOutOfStoreSymlink "${cfg.privateMirror}/${rel}" // {
+                source = config.lib.file.mkOutOfStoreSymlink "${cfg.privateDirectory}/${rel}" // {
                   ${tag} = {
                     inherit rel;
                     # Starting content for a newly created private file
@@ -253,7 +251,7 @@ let
           # Runs _before_ the checks, since the private files must exist already
           # for checkSymlinkTargets to pass. Also fails early if a link would
           # replace something in the flake checkout. Only needed when there are
-          # private files (which implies `privateMirror` is set).
+          # private files (which implies `privateDirectory` is set).
           home.activation.preparePrivateFiles = lib.mkIf (links != [ ]) (
             lib.hm.dag.entryBefore [ "checkSymlinkTargets" ] ''
               ${prelude}
@@ -294,7 +292,7 @@ let
 
             # Remove links from the previous generation that are no longer
             # wanted (or are wanted with a different target; e.g., after the
-            # private mirror moved). Only touch symlinks that still point
+            # private directory moved). Only touch symlinks that still point
             # exactly where we left them, so anything changed by hand is left
             # alone.
             for link in "''${!ownedLinks[@]}"; do
@@ -329,20 +327,6 @@ let
                 run ln -sfn "$target" "$link"
               fi
             done
-
-            ${lib.optionalString (cfg.privateMirror != null) ''
-              # Private files no link uses anymore (e.g., after renaming an
-              # aspect)
-              privateMirror=${q cfg.privateMirror}
-              if [[ -d "$privateMirror" ]]; then
-                while IFS= read -r -d "" file; do
-                  rel="''${file#"$privateMirror"/}"
-                  if [[ -z "''${wantedLinks["$flakeDir/$rel"]:-}" ]]; then
-                    warnEcho "Private file $file isn't used by any link. Was it moved or renamed?"
-                  fi
-                done < <(find "$privateMirror" -type f -print0)
-              fi
-            ''}
 
             unset wantedLinks ownedLinks
           '';
