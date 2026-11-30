@@ -258,3 +258,9 @@ alt-shift-l = ['join-with right', 'mode main']
 [[on-window-detected]]
 if.window-title-regex-substring = 'Bitwarden Password Manager'
 run = 'layout floating'
+
+# Bitwarden extension pop-out (Helium). Chromium titles it "Bitwarden - <profile>".
+[[on-window-detected]]
+if.app-id = 'net.imput.helium'
+if.window-title-regex-substring = '^Bitwarden( - .*)?$'
+run = 'layout floating'
