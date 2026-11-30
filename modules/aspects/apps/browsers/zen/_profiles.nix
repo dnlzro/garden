@@ -27,13 +27,22 @@ in
         "devtools.chrome.enabled" = true;
         # Load chrome/userChrome.css (symlinked below)
         "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
+        # Container tabs jump to the space using that container
+        "zen.workspaces.force-container-workspace" = true;
       };
 
       containersForce = true;
-      containers.Work = {
-        color = "toolbar"; # i.e., grey
-        icon = "circle";
-        id = 1;
+      containers = {
+        Default = {
+          color = "toolbar"; # i.e., grey
+          icon = "circle";
+          id = 1;
+        };
+        Work = {
+          color = "green";
+          icon = "circle";
+          id = 2;
+        };
       };
 
       spacesForce = true;
@@ -44,9 +53,12 @@ in
         };
         Work = {
           id = "E3E7F15F-EFC4-40C6-BDBD-0496FE6732E9";
-          container = 1;
+          container = 2;
         };
       };
+
+      # URL-to-space routing rules, set on each space (`spaces.<name>.routes`)
+      spaceRouting.force = true;
 
       pinsForce = true;
       # Demote to regular tabs instead of deleting
