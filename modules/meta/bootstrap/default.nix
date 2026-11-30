@@ -1,0 +1,103 @@
+# Sets up a freshly installed host from this flake, on the host itself. Once
+# its OS is installed (and, on NixOS, once its users exist), run this as root,
+# with your security key plugged in:
+#
+#   sudo nix run github:dnlzro/garden#bootstrap \
+#     --override-input pleasance path:/var/empty -- <host>
+#
+# (The override is because evaluating this flake fetches pleasance, which the
+# host can't do yet.)
+#
+# It:
+#
+# 1. Installs the host's agenix identity (see secrets.agenix), decrypting it
+#    with your security key. Skipped if it's already in place.
+# 2. Switches to the host's configuration without the private inputs (see
+#    `garden.bootstrap.privateInputs`). This gets agenix to decrypt the host's
+#    own credentials for them (e.g., core.pleasance-key).
+# 3. Switches again, with everything.
+#
+# Then, at sign-in, each user's checkouts (this flake and pleasance) are cloned
+# with their own SSH key (see core.checkouts).
+#
+# It's safe to run again if it stops partway.
+#
+# NOTE: Everything comes from the revision that `nix run` fetched (main, by
+# default), so push the host, its keys and its rekeyed secrets first.
+#
+# NOTE: On macOS, it needs Nix installed, and runs `darwin-rebuild` from this
+# flake's nix-darwin, so it works before nix-darwin is installed.
+{
+  config,
+  garden,
+  inputs,
+  lib,
+  self,
+  ...
+}:
+let
+  cfg = config.garden.bootstrap;
+in
+{
+  options.garden.bootstrap.privateInputs = lib.mkOption {
+    type = lib.types.listOf lib.types.str;
+    default = [ ];
+    description = ''
+      Inputs a new host can't fetch until it has switched once (e.g., private
+      repos it fetches with credentials from agenix). The bootstrap's first
+      switch replaces each with an empty directory.
+    '';
+  };
+
+  config.perSystem =
+    {
+      config,
+      pkgs,
+      system,
+      ...
+    }:
+    let
+      # The bootstrap runs on the host itself, so only this system's hosts
+      hosts = lib.filter (host: host.system == system) garden.hosts;
+
+      rebuild =
+        host:
+        if host.class == "darwin" then
+          lib.getExe' inputs.darwin.packages.${system}.darwin-rebuild "darwin-rebuild"
+        else
+          lib.getExe' pkgs.nixos-rebuild-ng "nixos-rebuild";
+
+      # On NixOS, the users must exist already, since nothing gives them a
+      # password
+      requiredUsers = host: lib.optionals (host.class == "nixos") (lib.attrNames host.users);
+
+      # Sets `rebuild` and `users` for a host
+      selectHost = ''
+        selectHost() {
+          case "$1" in
+            ${lib.concatMapStrings (host: ''
+              ${lib.escapeShellArg host.name})
+                rebuild=${lib.escapeShellArg (rebuild host)}
+                users=(${lib.escapeShellArgs (requiredUsers host)})
+                ;;
+            '') hosts}
+            *) die "can't bootstrap '$1' on ${system}; pass one of: $HOST_NAMES" ;;
+          esac
+        }
+      '';
+    in
+    # agenix-install-identity comes from secrets.agenix
+    lib.optionalAttrs (inputs ? agenix-rekey) {
+      packages.bootstrap = pkgs.writeShellApplication {
+        name = "bootstrap";
+        runtimeInputs = [ config.packages.agenix-install-identity ];
+        runtimeEnv = {
+          # This flake's source, at the revision `nix run` fetched
+          FLAKE = "${self}";
+          HOST_NAMES = lib.concatMapStringsSep ", " (host: host.name) hosts;
+          PRIVATE_INPUTS = lib.concatStringsSep " " cfg.privateInputs;
+        };
+        text = selectHost + builtins.readFile ./bootstrap.bash;
+      };
+    };
+}

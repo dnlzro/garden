@@ -6,8 +6,13 @@
 # nixpkgs, and only takes the hardware-specific packages from Aurora's own
 # package set. Their store paths then match what's in Aurora's cache.
 #
-# Install with the Aurora installer (NixOS, minimal profile), then switch to
-# this configuration.
+# Install with the Aurora installer (NixOS, minimal profile), naming the user
+# "daniel" in the first-boot setup. Then, with a security key plugged in:
+#
+#   sudo nix run github:dnlzro/garden#bootstrap \
+#     --override-input pleasance path:/var/empty -- rose-linux
+#
+# See modules/meta/bootstrap.
 {
   den,
   inputs,

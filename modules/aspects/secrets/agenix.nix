@@ -93,7 +93,11 @@ let
 
     This decrypts the identity (with the FIDO2 key, or `-i <file>` for the
     backup key), checks it against the host's public key, then installs it to
-    `${identityPath}`. The decrypted key is never written anywhere else.
+    `${identityPath}`. The decrypted key is never written anywhere else. If the
+    right identity is already there, it does nothing.
+
+    On a freshly installed host, the bootstrap does this for you (see
+    modules/meta/bootstrap).
   '';
 
   identityPath = "/etc/agenix/identity";
@@ -387,7 +391,9 @@ let
   # this file.
   #
   # NOTE: Paths are relative to the repo root and resolved at runtime, so a
-  # freshly generated identity works without reloading the devshell
+  # freshly generated identity works without reloading the devshell. The root
+  # is the devshell's, or FLAKE_ROOT (e.g., this flake's source, which the
+  # bootstrap passes; see modules/meta/bootstrap).
   installIdentity =
     { pkgs, fido2Plugin }:
     let
@@ -423,10 +429,11 @@ let
           exit 1
         }
 
-        : "''${PRJ_ROOT:?run this from the devshell}"
+        flake_root=''${FLAKE_ROOT:-''${PRJ_ROOT:-}}
+        [[ -n "$flake_root" ]] || die "run this from the devshell (or set FLAKE_ROOT to this flake)"
 
         host="" to="" root=""
-        master="$PRJ_ROOT/${relative fido2Identity}"
+        master="$flake_root/${relative fido2Identity}"
         while (($# > 0)); do
           case "$1" in
             --to | --root | -i | --identity)
@@ -469,8 +476,8 @@ let
         case "$host" in
           ${lib.concatMapStrings (host: ''
             ${lib.escapeShellArg host.name})
-              secret="$PRJ_ROOT/"${lib.escapeShellArg (relative host.keys.age.secret)}
-              pub="$PRJ_ROOT/"${lib.escapeShellArg (relative host.keys.age.pub)}
+              secret="$flake_root/"${lib.escapeShellArg (relative host.keys.age.secret)}
+              pub="$flake_root/"${lib.escapeShellArg (relative host.keys.age.pub)}
               ;;
           '') garden.hosts}
           *) die "unknown host '$host'; pass one of: ${hostNames}" ;;
@@ -479,12 +486,25 @@ let
         [[ -f "$secret" && -f "$pub" ]] ||
           die "$host has no identity yet; create it with 'agenix generate', then 'agenix rekey'"
 
+        dir="$root"${lib.escapeShellArg (dirOf identityPath)}
+        dest="$dir/"${lib.escapeShellArg (baseNameOf identityPath)}
+
         # Ask for sudo up front, so it doesn't get mixed up with the security
         # key's prompts
         is_local=false
         if [[ -z "$to" ]]; then
           is_local=true
+          as_root=()
+          ((EUID == 0)) || as_root=(sudo)
           ((EUID == 0)) || sudo -v
+
+          # Nothing to do if it's already in place (e.g., when the bootstrap
+          # runs again), so the security key isn't needed
+          if "''${as_root[@]}" test -f "$dest" &&
+            [[ "$("''${as_root[@]}" "$(command -v age-keygen)" -y "$dest" 2>/dev/null)" == "$(<"$pub")" ]]; then
+            echo "$host's identity is already installed at $dest" >&2
+            exit 0
+          fi
         fi
 
         echo "Decrypting $host's identity..." >&2
@@ -495,8 +515,6 @@ let
 
         # Write to a private `.new` file, and only move it into place if that
         # worked
-        dir="$root"${lib.escapeShellArg (dirOf identityPath)}
-        dest="$dir/"${lib.escapeShellArg (baseNameOf identityPath)}
         install="umask 077 && mkdir -p $(printf %q "$dir") \
           && cat > $(printf %q "$dest.new") \
           && mv $(printf %q "$dest.new") $(printf %q "$dest")"
@@ -558,6 +576,11 @@ in
       # https://github.com/str4d/rage/issues/621
       agenix-rekey.agePackage = pkgs.age;
 
+      packages.agenix-install-identity = installIdentity {
+        inherit pkgs;
+        fido2Plugin = config.packages.age-plugin-fido2prf-fixed;
+      };
+
       devshells.default = {
         packages = with pkgs; [
           age
@@ -571,10 +594,7 @@ in
             help = "Edit, generate, and rekey secrets";
           }
           {
-            package = installIdentity {
-              inherit pkgs;
-              fido2Plugin = config.packages.age-plugin-fido2prf-fixed;
-            };
+            package = config.packages.agenix-install-identity;
             help = "Install a host's agenix identity";
           }
         ];

@@ -17,7 +17,10 @@
     flake = false;
   };
 
-  imports = lib.optionals (inputs ? pleasance) (
+  # Skipped if pleasance has no modules, so the flake still evaluates with it
+  # stubbed out (e.g., `--override-input pleasance path:/var/empty`, as the
+  # bootstrap does; see ./bootstrap)
+  imports = lib.optionals (inputs ? pleasance && builtins.pathExists "${inputs.pleasance}/modules") (
     import ./_import-modules.nix
       {
         inherit lib;
@@ -32,4 +35,8 @@
 
   # CI needs a deploy key to fetch the private repo
   garden.ci.sshKeySecret = "PLEASANCE_DEPLOY_KEY";
+
+  # A new host can only fetch it once agenix has decrypted its deploy key (see
+  # core.pleasance-key)
+  garden.bootstrap.privateInputs = [ "pleasance" ];
 }
