@@ -12,6 +12,7 @@
   den.schema.host.includes = [
     den.aspects.secrets.agenix.hosts
     den.aspects.secrets.ssh-keys.hosts
+    den.aspects.core.pleasance-key
   ];
 
   den.schema.user.includes = [

@@ -1,0 +1,19 @@
+# Trust GitHub's SSH host keys (see garden.githubHostKeys), so fetching from
+# GitHub over SSH never stops at a prompt about an unknown host
+{
+  aspectPath,
+  garden,
+  lib,
+  ...
+}:
+{
+  den.aspects = lib.setAttrByPath aspectPath {
+    os.programs.ssh.knownHosts = lib.mapAttrs' (
+      type: publicKey:
+      lib.nameValuePair "github.com-${type}" {
+        hostNames = [ "github.com" ];
+        inherit publicKey;
+      }
+    ) garden.githubHostKeys;
+  };
+}
