@@ -186,69 +186,77 @@ let
   # Per-host agenix setup
   hostAspect = { host, ... }: {
     name = "agenix/${host.name}";
-    ${host.class} = { pkgs, self', ... }: {
-      # Load the agenix modules
-      imports = [
-        inputs.agenix."${host.class}Modules".default
-        inputs.agenix-rekey."${host.class}Modules".default
-      ];
+    ${host.class} =
+      {
+        config,
+        pkgs,
+        self',
+        ...
+      }:
+      {
+        # Load the agenix modules
+        imports = [
+          inputs.agenix."${host.class}Modules".default
+          inputs.agenix-rekey."${host.class}Modules".default
+        ];
 
-      # Stop activation if the identity isn't in place. Both checks run before
-      # anything is changed.
-      #
-      # NOTE: Skipped until the identity is generated, since there's nothing to
-      # install yet
-      system = lib.optionalAttrs (builtins.pathExists host.keys.age.pub) (
-        if host.class == "darwin" then
-          { checks.text = checkIdentity { inherit host pkgs; }; }
-        else
-          {
-            preSwitchChecks.agenix-identity = checkIdentity {
-              inherit host pkgs;
-              hint = "To switch anyway, set NIXOS_NO_CHECK=1.";
+        # Stop activation if the identity isn't in place. Both checks run before
+        # anything is changed.
+        #
+        # NOTE: Skipped until the identity is generated, since there's nothing to
+        # install yet
+        system = lib.optionalAttrs (builtins.pathExists host.keys.age.pub) (
+          if host.class == "darwin" then
+            { checks.text = checkIdentity { inherit host pkgs; }; }
+          else
+            {
+              preSwitchChecks.agenix-identity = checkIdentity {
+                inherit host pkgs;
+                hint = "To switch anyway, set NIXOS_NO_CHECK=1.";
+              };
+            }
+        );
+
+        # Configure agenix settings
+        age = {
+          identityPaths = [ identityPath ];
+
+          rekey = rekeyFor {
+            inherit self';
+            dir = "${host.name}";
+            pubkey = host.keys.age.pub;
+          };
+
+          inherit generators;
+
+          secrets = {
+            # Configure host identity
+            #
+            # NOTE: Only the master keys can decrypt this, never the host itself
+            # (since that would be circular)
+            host-identity = {
+              rekeyFile = host.keys.age.secret;
+              # Installed with `agenix-install-identity`; see description at the
+              # top of this file
+              intermediary = true;
+              generator.script = "age-identity";
             };
           }
-      );
-
-      # Configure agenix settings
-      age = {
-        identityPaths = [ identityPath ];
-
-        rekey = rekeyFor {
-          inherit self';
-          dir = "${host.name}";
-          pubkey = host.keys.age.pub;
+          # Configure user identities
+          // lib.mapAttrs' (
+            _: user:
+            lib.nameValuePair "user-identity-${user.userName}" {
+              rekeyFile = user.keys.age.secret;
+              generator.script = "age-identity";
+              # Identity is readable only by the relevant user
+              owner = user.userName;
+              # The user's primary group. NixOS doesn't create a group per user
+              # (normal users are in `users`), and macOS has none either.
+              group = if host.class == "darwin" then "staff" else config.users.users.${user.userName}.group;
+            }
+          ) host.users;
         };
-
-        inherit generators;
-
-        secrets = {
-          # Configure host identity
-          #
-          # NOTE: Only the master keys can decrypt this, never the host itself
-          # (since that would be circular)
-          host-identity = {
-            rekeyFile = host.keys.age.secret;
-            # Installed with `agenix-install-identity`; see description at the
-            # top of this file
-            intermediary = true;
-            generator.script = "age-identity";
-          };
-        }
-        # Configure user identities
-        // lib.mapAttrs' (
-          _: user:
-          lib.nameValuePair "user-identity-${user.userName}" {
-            rekeyFile = user.keys.age.secret;
-            generator.script = "age-identity";
-            # Identity is readable only by the relevant user
-            owner = user.userName;
-            # macOS has no group named after each user
-            group = if host.class == "darwin" then "staff" else user.userName;
-          }
-        ) host.users;
       };
-    };
   };
 
   # Per-user agenix setup
