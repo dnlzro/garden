@@ -17,6 +17,13 @@
         treefmt-nix.follows = "treefmt-nix";
       };
     };
+    aurora = {
+      url = "github:aurora-silicon/nixos-aurora/channel-testing";
+      inputs.nuschtos-search.inputs = {
+        nix-index-database.follows = "nix-index-database";
+        nixpkgs.follows = "nixpkgs";
+      };
+    };
     comin = {
       url = "github:nlewo/comin";
       inputs = {
