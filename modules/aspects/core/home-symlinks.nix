@@ -91,6 +91,15 @@ let
        `mkPrivateSymlink`).
     3. `checkSymlinkTargets` activation stops the switch when a link target
        does not exist.
+
+    ## New hosts
+
+    If the flake or private directory is also in `home.checkouts` (see
+    core.checkouts) and isn't cloned yet, that isn't an error: the switch
+    only warns, and creates nothing inside it, so the clone finds it empty.
+    Links into it start working once it's cloned. The links and private files
+    that live in the checkouts themselves (steps 1 and 2 above) are made on the
+    next switch.
   '';
 
   symlinks = _: {
@@ -148,8 +157,30 @@ let
         manifestName = "home-symlinks-private-links";
         manifest = pkgs.writeText manifestName (lib.concatMapStrings (l: "${l.link}\t${l.target}\n") links);
 
+        # Checkouts that core.checkouts clones in the background, if it's used.
+        # One that's missing isn't broken, just not cloned yet: nothing is
+        # created inside it (so the clone finds it empty), and links into it
+        # start working once it's cloned.
+        checkoutPaths = map (c: c.path) (lib.attrValues (config.home.checkouts or { }));
+
+        # Prints the checkout that $1 is in, and succeeds, if that checkout
+        # isn't cloned yet
+        pendingCheckoutFn = ''
+          pendingCheckout() {
+            local checkout
+            for checkout in ${lib.escapeShellArgs checkoutPaths}; do
+              if [[ ("$1" == "$checkout" || "$1" == "$checkout"/*) && ! -e "$checkout" ]]; then
+                printf '%s\n' "$checkout"
+                return 0
+              fi
+            done
+            return 1
+          }
+        '';
+
         # Shared prelude for the activation steps below
         prelude = ''
+          ${pendingCheckoutFn}
           flakeDir=${q cfg.flakeDirectory}
           declare -A wantedLinks=(${bashAssoc (l: l.target)})
 
@@ -267,7 +298,11 @@ let
                   continue
                 fi
 
-                if [[ ! -e "$target" ]]; then
+                # Once it's cloned, the private file is either in it, or
+                # created on the next switch
+                if checkout=$(pendingCheckout "$target"); then
+                  warnEcho "preparePrivateFiles: $checkout isn't cloned yet, so $target isn't created"
+                elif [[ ! -e "$target" ]]; then
                   noteEcho "Creating private file $target"
                   run mkdir -p "$(dirname "$target")"
                   run install -m 644 "''${privateInitials[$link]}" "$target"
@@ -290,44 +325,57 @@ let
           home.activation.linkPrivateFiles = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
             ${prelude}
 
-            # Remove links from the previous generation that are no longer
-            # wanted (or are wanted with a different target; e.g., after the
-            # private directory moved). Only touch symlinks that still point
-            # exactly where we left them, so anything changed by hand is left
-            # alone.
-            for link in "''${!ownedLinks[@]}"; do
-              [[ "''${wantedLinks[$link]:-}" == "''${ownedLinks[$link]}" ]] && continue
-              if isOwnedLink "$link"; then
-                verboseEcho "Removing old private link $link"
-                run rm "$link"
+            linkPrivateFiles() {
+              # The links live in the flake checkout, so they're made on the
+              # next switch after it's cloned
+              if checkout=$(pendingCheckout "$flakeDir"); then
+                if [[ ''${#wantedLinks[@]} -gt 0 ]]; then
+                  warnEcho "linkPrivateFiles: $checkout isn't cloned yet, so its private links are made on the next switch"
+                fi
+                return
               fi
-            done
 
-            # Ignore the links before creating them, so version control never
-            # snapshots them
-            if exclude="$(${lib.getExe pkgs.git} -C "$flakeDir" rev-parse --path-format=absolute --git-path info/exclude 2>/dev/null)"; then
-              excludeTmp="$(mktemp)"
-              if [[ -f "$exclude" ]]; then
-                sed '/^# BEGIN home-symlinks/,/^# END home-symlinks/d' "$exclude" > "$excludeTmp"
-              fi
-              cat ${excludeBlock} >> "$excludeTmp"
-              if ! cmp -s "$excludeTmp" "$exclude"; then
-                run mkdir -p "$(dirname "$exclude")"
-                run cp "$excludeTmp" "$exclude"
-              fi
-              rm "$excludeTmp"
-            elif [[ ''${#wantedLinks[@]} -gt 0 ]]; then
-              warnEcho "linkPrivateFiles: $flakeDir is not a Git repo, so private links won't be ignored"
-            fi
+              # Remove links from the previous generation that are no longer
+              # wanted (or are wanted with a different target; e.g., after the
+              # private directory moved). Only touch symlinks that still point
+              # exactly where we left them, so anything changed by hand is left
+              # alone.
+              for link in "''${!ownedLinks[@]}"; do
+                [[ "''${wantedLinks[$link]:-}" == "''${ownedLinks[$link]}" ]] && continue
+                if isOwnedLink "$link"; then
+                  verboseEcho "Removing old private link $link"
+                  run rm "$link"
+                fi
+              done
 
-            for link in "''${!wantedLinks[@]}"; do
-              target="''${wantedLinks[$link]}"
-              if [[ "$(readlink "$link" 2>/dev/null)" != "$target" ]]; then
-                run mkdir -p "$(dirname "$link")"
-                run ln -sfn "$target" "$link"
+              # Ignore the links before creating them, so version control never
+              # snapshots them
+              if exclude="$(${lib.getExe pkgs.git} -C "$flakeDir" rev-parse --path-format=absolute --git-path info/exclude 2>/dev/null)"; then
+                excludeTmp="$(mktemp)"
+                if [[ -f "$exclude" ]]; then
+                  sed '/^# BEGIN home-symlinks/,/^# END home-symlinks/d' "$exclude" > "$excludeTmp"
+                fi
+                cat ${excludeBlock} >> "$excludeTmp"
+                if ! cmp -s "$excludeTmp" "$exclude"; then
+                  run mkdir -p "$(dirname "$exclude")"
+                  run cp "$excludeTmp" "$exclude"
+                fi
+                rm "$excludeTmp"
+              elif [[ ''${#wantedLinks[@]} -gt 0 ]]; then
+                warnEcho "linkPrivateFiles: $flakeDir is not a Git repo, so private links won't be ignored"
               fi
-            done
 
+              for link in "''${!wantedLinks[@]}"; do
+                target="''${wantedLinks[$link]}"
+                if [[ "$(readlink "$link" 2>/dev/null)" != "$target" ]]; then
+                  run mkdir -p "$(dirname "$link")"
+                  run ln -sfn "$target" "$link"
+                fi
+              done
+            }
+
+            linkPrivateFiles
+            unset -f linkPrivateFiles pendingCheckout isOwnedLink
             unset wantedLinks ownedLinks
           '';
 
@@ -340,8 +388,10 @@ let
               check = pkgs.writeShellScript "check-symlink-targets" ''
                 ${config.lib.bash.initHomeManagerLib}
 
+                ${pendingCheckoutFn}
                 newGenFiles="$1"
                 exitCode=0
+                declare -A pending=()
 
                 while IFS= read -r -d "" link; do
                   target="$(readlink "$link")"
@@ -361,11 +411,21 @@ let
 
                   # -e follows symlinks, so this catches broken chains at any
                   # depth
-                  if [[ ! -e "$target" ]]; then
-                    errorEcho "checkSymlinkTargets: dangling link ''${link#"$newGenFiles"/} → $target"
-                    exitCode=1
+                  if [[ -e "$target" ]]; then
+                    continue
                   fi
+                  # Links into a checkout start working once it's cloned
+                  if checkout=$(pendingCheckout "$target"); then
+                    pending["$checkout"]=1
+                    continue
+                  fi
+                  errorEcho "checkSymlinkTargets: dangling link ''${link#"$newGenFiles"/} → $target"
+                  exitCode=1
                 done < <(find "$newGenFiles" -type l -print0)
+
+                for checkout in "''${!pending[@]}"; do
+                  warnEcho "checkSymlinkTargets: $checkout isn't cloned yet, so links into it won't work until it is (see home.checkouts)"
+                done
 
                 exit $exitCode
               '';
