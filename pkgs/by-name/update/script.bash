@@ -126,6 +126,25 @@ verify() {
 	return 1
 }
 
+# flake-file's auto-follow derives flake.nix's `follows` from flake.lock, so a
+# lock update can leave them stale (an input dropping or gaining a dependency)
+# until flake.nix is regenerated, which relocks to match
+has_write_flake() {
+	local system
+	system=$(nix eval --raw --impure --expr builtins.currentSystem)
+	[[ $(nix eval --json ".#packages.$system" --apply 'p: p ? write-flake') == true ]]
+}
+
+sync_flake() {
+	[[ $write_flake -eq 1 ]] || return 0
+	if nix run .#write-flake >"$tmp/write-flake.log" 2>&1; then
+		return 0
+	fi
+	echo "   write-flake failed:" >&2
+	tail -20 "$tmp/write-flake.log" | sed 's/^/   | /' >&2
+	return 1
+}
+
 commit_all() {
 	git commit --quiet --message "$1" ${2:+--message "$2"}
 }
@@ -204,10 +223,11 @@ update_inputs() {
 		return
 	fi
 	if [[ $commit -eq 0 ]]; then
+		sync_flake || dropped+=("flake.nix: \`write-flake\` failed after updating inputs; run it by hand")
 		record_input_updates
 		return
 	fi
-	if verify; then
+	if sync_flake && verify; then
 		local subject="update flake inputs"
 		[[ ${#inputs[@]} -eq 1 ]] && subject="update flake input ${inputs[0]}"
 		commit_all "$subject" "$(lock_changes "$tmp/update.log")"
@@ -240,7 +260,7 @@ update_inputs() {
 		fi
 		git diff --quiet flake.lock && continue
 		echo ">> flake input $input"
-		if verify; then
+		if sync_flake && verify; then
 			commit_all "update flake input $input" "$(lock_changes "$tmp/update.log")"
 			input_updates+=("$input")
 		else
@@ -327,6 +347,8 @@ update_packages() {
 [[ $scope != pkgs ]] || discover_packages
 [[ $scope != inputs ]] || select_inputs
 [[ $scope != all ]] || select_inputs
+write_flake=0
+[[ $scope == pkgs ]] || ! has_write_flake || write_flake=1
 
 if [[ $commit -eq 1 ]]; then
 	echo ">> checking the starting point"
