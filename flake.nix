@@ -108,7 +108,6 @@
     };
     pared = {
       url = "github:4evy/pared";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     pkgs-by-name-for-flake-parts = {
       url = "github:drupol/pkgs-by-name-for-flake-parts";
