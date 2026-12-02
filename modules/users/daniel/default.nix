@@ -21,8 +21,6 @@
       apps.jj
       apps.nh
       apps.yt-dlp
-      fonts.cultivar
-      fonts.nerd-symbols
     ]);
 
     identity = {

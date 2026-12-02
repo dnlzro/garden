@@ -1,6 +1,13 @@
-{ aspectPath, lib, ... }:
+{
+  aspectPath,
+  den,
+  lib,
+  ...
+}:
 {
   den.aspects = lib.setAttrByPath aspectPath {
+    # Font is named in ./settings.jsonc
+    includes = [ den.aspects.fonts.unifora ];
 
     homeManager =
       {

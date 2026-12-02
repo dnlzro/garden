@@ -6,7 +6,12 @@
 }:
 {
   den.aspects = lib.setAttrByPath aspectPath {
-    includes = [ den.aspects.integrations.gram-opencode ];
+    includes = with den.aspects; [
+      integrations.gram-opencode
+      # Fonts are named in ./settings.jsonc
+      fonts.cultivar
+      fonts.unifora
+    ];
 
     homeManager = { config, pkgs, ... }: {
       home.packages = [ pkgs.gram ];

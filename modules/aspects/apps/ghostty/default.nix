@@ -1,6 +1,16 @@
-{ aspectPath, lib, ... }:
+{
+  aspectPath,
+  den,
+  lib,
+  ...
+}:
 {
   den.aspects = lib.setAttrByPath aspectPath {
+    # Fonts are named in ./config.ghostty
+    includes = with den.aspects; [
+      fonts.cultivar
+      fonts.nerd-symbols
+    ];
 
     homeManager = { config, pkgs, ... }: {
       programs.ghostty = {
