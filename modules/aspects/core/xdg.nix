@@ -28,9 +28,26 @@ in
         # location, pick the XDG one
         home.preferXdgDirectories = true;
 
+        # Programs that only use the XDG directories when told to, including some
+        # that aren't installed yet, so they start out there
         home.sessionVariables = {
           # Go defaults to ~/go for its workspace and module cache
           GOPATH = "${dataHome}/go";
+
+          # Rust
+          CARGO_HOME = "${dataHome}/cargo";
+          RUSTUP_HOME = "${dataHome}/rustup";
+
+          # Node and npm
+          NODE_REPL_HISTORY = "${stateHome}/node_repl_history";
+          NPM_CONFIG_CACHE = "${cacheHome}/npm";
+          NPM_CONFIG_USERCONFIG = "${configHome}/npm/npmrc";
+
+          # Python 3.13 and later
+          PYTHON_HISTORY = "${stateHome}/python_history";
+
+          SQLITE_HISTORY = "${stateHome}/sqlite_history";
+          DOCKER_CONFIG = "${configHome}/docker";
         };
       };
   };
