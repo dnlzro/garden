@@ -42,7 +42,6 @@
             strict = true;
           };
           statix.enable = true;
-          # TODO: Add https://github.com/Swarsel/pedantix
         };
         # Generated files belong to their generators; see files.nix
         settings.excludes = [ "flake.nix" ] ++ config.files.paths or [ ];

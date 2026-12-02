@@ -13,9 +13,6 @@
         # vault's `.obsidian/` links to it
         sharedDir = "${config.xdg.configHome}/obsidian-shared";
 
-        # TODO: Is there anything else I want shared across all vaults? Probably
-        # themes, and *some* plugins (is it even possible to share only *some*
-        # plugins?)
         shared = [ "hotkeys.json" ];
       in
       {

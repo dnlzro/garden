@@ -1,4 +1,4 @@
-# TODO: Delete once nixpkgs-unstable includes NixOS/nixpkgs#592136
+# Upstream fix: NixOS/nixpkgs#592136
 #
 # pre-commit's tests need a source-built dotnet-sdk, which needs Swift on
 # darwin. Swift fails to build on Hydra at the current nixpkgs revision (a

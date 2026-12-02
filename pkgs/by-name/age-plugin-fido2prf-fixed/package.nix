@@ -8,9 +8,6 @@
 #   - Builds against age 1.3.2, whose plugin library reports errors to age
 #     instead of losing them and hanging
 #
-#   TODO: Drop fixes.patch once upstream fixes both (for example, by merging
-#   https://github.com/FiloSottile/typage/pull/66)
-#
 # 2. prompts.patch: Tells the user what the plugin is waiting for.
 #
 #   - If no security key is connected, it asks for one and waits for up to two

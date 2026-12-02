@@ -74,8 +74,6 @@ let
 
     ## Installing a host's key
 
-    TODO: How can we install the key when using nixos-anywhere?
-
     This must be done once per host (and again after reinstalling it, or
     regenerating its identity). Until then, activation fails, since agenix
     would otherwise skip every secret, and only say so in its own logs.
@@ -547,9 +545,6 @@ in
   flake-file.inputs = {
     agenix.url = "github:ryantm/agenix";
     # Personal fork with a fix for `agenix generate` on macOS
-    #
-    # TODO: Re-submit https://github.com/oddlama/agenix-rekey/pull/145, which
-    # was closed without merging
     agenix-rekey.url = "github:dnlzro/agenix-rekey";
   };
 

@@ -1,8 +1,6 @@
 # Same shape as nixpkgs' dprint-plugins.mkDprintPlugin, but defined here
 # manually so that `version`/`src` live in this file and the updateScript can
 # update it
-#
-# TODO: Consider packaging upstream
 {
   curl,
   dprint,

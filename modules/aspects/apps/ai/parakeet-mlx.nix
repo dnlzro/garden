@@ -7,8 +7,6 @@
 {
   flake-file.inputs.nix-hug.url = "github:eordano/nix-hug";
 
-  # TODO: Add a quirk key to download/provide models to multiple applications
-  # TODO: Also make it easier to keep models up-to-date
   den.aspects = lib.setAttrByPath aspectPath {
     homeManager =
       { pkgs, system, ... }:

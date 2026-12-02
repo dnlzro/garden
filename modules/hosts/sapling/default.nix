@@ -23,8 +23,6 @@ in
     modules = [
       "${inputs.nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix"
       {
-        # TODO: Can we make it generic, and provide the target platform as an
-        # argument to the build command?
         nixpkgs.hostPlatform = "x86_64-linux";
         networking.hostName = "sapling";
         users.users.root.openssh.authorizedKeys.keyFiles = sshKeys;

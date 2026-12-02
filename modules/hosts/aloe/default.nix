@@ -28,7 +28,6 @@
 
       disko.devices.disk.main = {
         type = "disk";
-        # TODO: Replace with the real disk, from `ls -l /dev/disk/by-id` on the installer
         device = "/dev/disk/by-id/nvme-CHANGE-ME";
         content = {
           type = "gpt";

@@ -42,7 +42,6 @@ let
       aspectPath = if lib.last rawSegments == "default" then lib.init rawSegments else rawSegments;
       imported = import module;
 
-      # TODO: Look into simplifying this
       withAspectPath =
         aspectPath:
         if builtins.isFunction imported then
