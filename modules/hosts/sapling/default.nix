@@ -1,7 +1,10 @@
 # Headless NixOS installer ISO with SSH access (key-only) and mDNS, so it can
-# be reached upon boot via `shh root@sapling.local`. To build the ISO, run:
+# be reached upon boot via `ssh root@sapling.local`. To build the ISO, run:
 #
 #   nix build .#nixosConfigurations.sapling.config.system.build.isoImage
+#
+# Then boot a machine from it, and install a host onto it with `install-host`
+# (see modules/meta/install-host).
 #
 # NOTE: This is configured outside of Den on purpose, since it's a throwaway
 # installer image, not a host.
@@ -34,9 +37,8 @@ in
             publish-addresses = true;
           };
         };
-        # Hosts are installed from this flake (with `nixos-install --flake`),
-        # which brings its own nixpkgs; a bundled copy only slows down
-        # evaluation and bloats the ISO
+        # Hosts are installed from this flake (with `install-host`), which
+        # brings its own nixpkgs; a bundled copy only bloats the ISO
         system.installer.channel.enable = false;
         # Faster to build (especially under emulation), but slightly bigger ISO
         isoImage.squashfsCompression = "zstd -Xcompression-level 6";
