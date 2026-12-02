@@ -60,7 +60,7 @@ in
 
   den.aspects.rose-linux = {
     includes = with den.aspects; [
-      roles.default
+      roles.base
       core.sshd
       core.mdns
       # Adds this host's users to `wheel` (and `networkmanager`)

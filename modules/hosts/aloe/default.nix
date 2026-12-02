@@ -11,7 +11,7 @@
 
   den.aspects.aloe = {
     includes = with den.aspects; [
-      roles.default
+      roles.base
       core.comin
       core.sshd
       core.mdns

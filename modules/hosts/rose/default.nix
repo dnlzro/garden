@@ -11,7 +11,7 @@
     includes =
       with den.aspects;
       [
-        roles.default
+        roles.base
         core.comin.nightly
         core.nixbuild
       ]

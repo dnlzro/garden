@@ -4,7 +4,7 @@
 #   nix build .#nixosConfigurations.sapling.config.system.build.isoImage
 #
 # NOTE: This is configured outside of Den on purpose, since it's a throwaway
-# boot medium, not a true host.
+# installer image, not a host.
 {
   garden,
   inputs,

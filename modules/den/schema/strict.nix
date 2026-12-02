@@ -5,9 +5,9 @@
   # `den.schema.<kind>` (e.g., see ./user.nix).
   #
   # NOTE: This mirrors the module inputs.den.flakeModules.strict, minus
-  # `aspect`. We do this because strict aspects refuse direct-child sub-aspects
-  # (e.g., `den.aspects.apps.git`), which the file-based aspect layout in
-  # outputs.nix relies on.
+  # `aspect`. We do this because strict aspects refuse direct-child nested
+  # aspects (e.g., `den.aspects.apps.git`), which the file-based aspect layout
+  # in outputs.nix relies on.
   den.schema.host = den.lib.strict;
   den.schema.user = den.lib.strict;
   den.schema.home = den.lib.strict;

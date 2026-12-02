@@ -20,10 +20,10 @@ Paths are relative to the repo root. The bracketed tag says which audit category
   - Use `self'.packages.<name>`, as `agenix.nix` already does, so the aspect has no overlay prerequisite.
   - Or have each aspect include `core.nixpkgs`.
   - Or move the overlay into `den.default`. [R/I]
-- [ ] **Move the OpenCode/Zed integration out of gram.** Gram sets OpenCode environment variables (`modules/aspects/apps/gram/default.nix`). Put them in the opencode aspect, conditional on gram being present, or in a small `apps.ai.opencode.gram` sub-aspect. [I]
+- [ ] **Move the OpenCode/Zed integration out of gram.** Gram sets OpenCode environment variables (`modules/aspects/apps/gram/default.nix`). Put them in the opencode aspect, conditional on gram being present, or in a small `apps.ai.opencode.gram` nested aspect. [I]
 - [ ] **Decouple opencode from fish.** Opencode writes fish completions unconditionally (`modules/aspects/apps/ai/opencode/default.nix`). Guard them with `lib.mkIf config.programs.fish.enable`, matching the pattern used elsewhere (`modules/aspects/apps/ghostty/default.nix`). [I]
 - [ ] **Reconsider global `allowUnfree`.** `core.nixpkgs` turns it on for everything (`modules/aspects/core/nixpkgs.nix`). Den has an `unfree` battery for allowing specific packages per aspect. [I]
-- [ ] **Decide what `macos.gitignore` owns.** It sets git ignores (`modules/aspects/macos/gitignore.nix`) without enabling git. That's fine as HM list merging, but decide whether it belongs under `apps.git` as a darwin-only sub-aspect.
+- [ ] **Decide what `macos.gitignore` owns.** It sets git ignores (`modules/aspects/macos/gitignore.nix`) without enabling git. That's fine as HM list merging, but decide whether it belongs under `apps.git` as a darwin-only nested aspect.
 
 ## 2. Settings and variation
 
@@ -38,9 +38,9 @@ Paths are relative to the repo root. The bracketed tag says which audit category
 ## 3. Data flow (den quirks, pipes, policies)
 
 - [ ] **Validate `file-types` record shapes.** Records are untyped (an `app` plus three lists). Validate the shape in one place, where the aspect reads it, and throw with the aspect name.
-- [ ] **Add a `models` quirk for parakeet.** Let aspects request HF models, and have one collector build a shared `HF_HUB_CACHE` (existing TODO: `modules/aspects/apps/ai/parakeet-mlx.nix`).
-- [ ] **Add an `agent-instructions` quirk.** `AGENTS.md` is linked only into opencode (`modules/aspects/apps/ai/opencode/default.nix`). The same idea would serve other agents.
-- [ ] **Turn `git.ignores` into a quirk or shared list.** Ignore contributions currently come from both direnv and macOS (`modules/aspects/apps/shell/direnv.nix`, `modules/aspects/macos/gitignore.nix`). This works through HM list merging today; only change it if jj should get the same ignores.
+- [ ] **Add a `models` quirk key for parakeet.** Let aspects request HF models, and have one consumer build a shared `HF_HUB_CACHE` (existing TODO: `modules/aspects/apps/ai/parakeet-mlx.nix`).
+- [ ] **Add an `agent-instructions` quirk key.** `AGENTS.md` is linked only into opencode (`modules/aspects/apps/ai/opencode/default.nix`). The same idea would serve other agents.
+- [ ] **Turn `git.ignores` into a quirk key or shared list.** Ignore contributions currently come from both direnv and macOS (`modules/aspects/apps/shell/direnv.nix`, `modules/aspects/macos/gitignore.nix`). This works through HM list merging today; only change it if jj should get the same ignores.
 - [ ] **Have jj share git's ignores** (`modules/aspects/apps/jj.nix`).
 - [ ] **Consider `pipe.collect` for identity** if you ever want per-host identities (e.g. a work identity on a work host). `single-identity` already gives explicit missing/duplicate semantics. Document that the throw is the intended contract.
 
@@ -76,20 +76,20 @@ Paths are relative to the repo root. The bracketed tag says which audit category
   - [ ] how aspect names come from paths (`modules/meta/_import-modules.nix`), and why strict aspects are off (`modules/den/schema/strict.nix`);
   - [ ] what the `garden` module argument holds, and what doesn't belong in it (`modules/meta/garden/default.nix`);
   - [ ] how to add a host (including the darwin UID requirement and the bootstrap in `modules/meta/bootstrap`);
-  - [ ] how to add a user (age identity generation, `identity` quirk);
-  - [ ] how to add a feature aspect, and where to include it (role vs host vs user);
+  - [ ] how to add a user (age identity generation, `identity` quirk key);
+  - [ ] how to add an aspect, and where to include it (role vs host vs user);
   - [ ] how to add an input (`flake-file` + `inputs ? x` guards, `nix run .#write-flake`);
   - [ ] how to add a secret (point at the `secrets.agenix` description);
   - [ ] how to build and switch (e.g. `nh darwin switch .`);
   - [ ] what `pleasance` is and what happens when it's missing.
 - [ ] **Add a `notes/` index,** or link each note from the README.
 - [ ] **Add a one-line header to each aspect file** naming its concern (only a few have one, e.g. `modules/aspects/macos/link-apps.nix`).
-- [ ] **List the plumbing aspects in one place.** `core.define-user`, `core.hostname`, `core.home-symlinks`, `secrets.*`, `macos.dock-apps` and `macos.file-handlers` already carry `description`s; list them in the README.
+- [ ] **List the aspects that carry a `description` in one place.** `core.define-user`, `core.hostname`, `core.home-symlinks`, `secrets.*`, `macos.dock-apps` and `macos.file-handlers` already have one; list them in the README.
 
 ## 7. Verification and CI
 
 - [ ] **Add more flake `checks`:**
-  - [ ] Negative test: two `identity` values on one user throw (`modules/den/quirks/identity.nix`).
+  - [ ] Negative test: two `identity` quirks on one user throw (`modules/den/quirks/identity.nix`).
   - [ ] `file-handlers` keeps the first app for a duplicate type, and throws on a missing `app` or an unknown key.
   - [ ] `mkSymlink` throws for paths outside the flake (`modules/aspects/core/home-symlinks.nix`).
   - [ ] Every `mkSymlink` target exists in the source tree. This would have caught the gram and opencode bugs. It is cheap at eval time: `builtins.pathExists` on the path literal.
@@ -101,7 +101,7 @@ Paths are relative to the repo root. The bracketed tag says which audit category
 
 ## 8. Operations
 
-- [ ] **Consider a commit signing identity** (SSH or age) as part of the `identity` quirk.
+- [ ] **Consider a commit signing identity** (SSH or age) as a field of each `identity` quirk.
 - [ ] **Drop comin's nix-darwin fixes once upstream has them.** rose deploys with comin (`core.comin`). Until upstream catches up, `core.comin` carries fixes for nix-darwin (each checked: patches apply and build on rose, comin's tests pass, and the workaround was tested with throwaway launchd agents):
   - [ ] [nlewo/comin#239](https://github.com/nlewo/comin/pull/239) (`patches/darwin-activate-user.patch`): every deploy fails on current nix-darwin, which no longer builds `activate-user`.
   - [ ] [nlewo/comin#232](https://github.com/nlewo/comin/pull/232) (`patches/darwin-system-profile.patch`): comin doesn't set the system profile, so a reboot comes back on the last manual switch.
@@ -121,13 +121,13 @@ Paths are relative to the repo root. The bracketed tag says which audit category
 
 - [ ] Simplify the `aspectPath` wrapper (`modules/meta/_import-modules.nix`). Watch denful/den discussion #685 for a built-in.
 - [ ] Use t3code's managed-policy for settings (`modules/aspects/apps/ai/t3code/default.nix`).
-- [ ] Parakeet model quirk and model updates (`modules/aspects/apps/ai/parakeet-mlx.nix`).
+- [ ] Parakeet model quirk key and model updates (`modules/aspects/apps/ai/parakeet-mlx.nix`).
 - [ ] Per-user bennie config (`modules/aspects/macos/bennie.nix`).
 - [ ] Add pedantix (`modules/meta/treefmt.nix`).
 - [ ] Drop the fido2prf patches once upstream fixes them (`pkgs/by-name/age-plugin-fido2prf-fixed/package.nix`).
 
 ## 11. Bigger ideas (optional)
 
-- [ ] **Adopt den's `strict` aspect flake module** once it supports path-derived sub-aspects, and remove the hand-rolled copy (`modules/den/schema/strict.nix`). Consider opening a den issue describing the conflict.
+- [ ] **Adopt den's `strict` aspect flake module** once it supports path-derived nested aspects, and remove the hand-rolled copy (`modules/den/schema/strict.nix`). Consider opening a den issue describing the conflict.
 - [ ] **Introspection helpers,** e.g. a `hostHasAspect` helper or a den-diagram output, to see what each host actually selects.
 - [ ] **A standalone `homes` entry for `daniel`** (`den.homes`), so the HM config is also usable on non-den machines (e.g. a work Mac without nix-darwin).
