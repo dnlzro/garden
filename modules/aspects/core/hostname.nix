@@ -36,7 +36,7 @@ let
     {
       darwin.networking.computerName = prettyName;
       nixos.environment.etc."machine-info".text = lib.mkAfter ''
-        	PRETTY_HOSTNAME="${prettyName}"
+        PRETTY_HOSTNAME="${prettyName}"
       '';
     };
   # Derive hostid from hostname (a stable /etc/hostid is required to use ZFS)
