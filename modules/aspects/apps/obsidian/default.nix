@@ -1,5 +1,13 @@
-{ aspectPath, lib, ... }: {
+{
+  aspectPath,
+  den,
+  lib,
+  ...
+}:
+{
   den.aspects = lib.setAttrByPath aspectPath {
+    includes = [ (den.batteries.unfree [ "obsidian" ]) ];
+
     homeManager =
       { config, ... }:
       let

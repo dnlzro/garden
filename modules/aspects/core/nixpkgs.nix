@@ -15,7 +15,6 @@ in
       {
         config = {
           nixpkgs = {
-            config.allowUnfree = true;
             # Provide shared overlays, plus this flake's packages as pkgs.local
             overlays = [ (_: _: { local = self'.packages; }) ] ++ sharedOverlays;
           };
