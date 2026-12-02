@@ -1,13 +1,28 @@
 { aspectPath, lib, ... }: {
   den.aspects = lib.setAttrByPath aspectPath {
     homeManager =
-      { identity, ... }:
+      {
+        config,
+        identity,
+        user,
+        ...
+      }:
+      let
+        inherit (builtins.head identity) name email;
+      in
       {
         programs.git = {
           enable = true;
 
-          settings.user = {
-            inherit (builtins.head identity) name email;
+          settings.user = { inherit name email; };
+
+          # Sign with the user's SSH key (see secrets.ssh-keys), and trust it
+          # when verifying (e.g., `git log --show-signature`)
+          signing = {
+            format = "ssh";
+            key = config.age.secrets.ssh-key.path;
+            signByDefault = true;
+            allowedSigners = "${email} ${builtins.readFile user.keys.ssh.pub}";
           };
         };
 
