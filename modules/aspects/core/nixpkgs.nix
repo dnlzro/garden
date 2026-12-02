@@ -14,8 +14,9 @@ in
       { self', options, ... }:
       {
         config = {
+          # NOTE: Unfree packages aren't allowed globally. Each aspect allows its
+          # own with `den.batteries.unfree` (e.g., see apps.obsidian).
           nixpkgs = {
-            config.allowUnfree = true;
             # Provide shared overlays, plus this flake's packages as pkgs.local
             overlays = [ (_: _: { local = self'.packages; }) ] ++ sharedOverlays;
           };
