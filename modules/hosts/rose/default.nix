@@ -42,7 +42,6 @@
         macos.defaults.screenshots
         macos.defaults.trackpad
         macos.defaults.windows
-        macos.gitignore
         macos.hushlogin
         macos.link-apps
         macos.pared
