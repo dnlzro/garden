@@ -10,7 +10,6 @@ in
 {
   den.default.includes = [
     den.aspects.core.checkouts
-    den.aspects.core.hostname
     den.aspects.core.define-user
     den.aspects.core.home-symlinks
     den.aspects.core.xdg
@@ -23,6 +22,7 @@ in
     den.aspects.secrets.agenix.hosts
     den.aspects.secrets.ssh-keys.hosts
     den.aspects.core.pleasance-key
+    den.aspects.core.hostname
   ];
 
   den.schema.user.includes = [

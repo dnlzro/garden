@@ -27,7 +27,7 @@ let
       parts = lib.strings.splitStringBy (prev: curr: builtins.elem curr separators) false str;
       toSentenceCase = part: specialCases.${part} or lib.toSentenceCase part;
     in
-    lib.concatStrings (map toSentenceCase parts);
+    lib.concatStringsSep " " (map toSentenceCase parts);
   setPrettyName =
     { host, ... }:
     let
@@ -36,7 +36,7 @@ let
     {
       darwin.networking.computerName = prettyName;
       nixos.environment.etc."machine-info".text = lib.mkAfter ''
-        	PRETTY_HOSTNAME="${prettyName}"
+        PRETTY_HOSTNAME="${prettyName}"
       '';
     };
   # Derive hostid from hostname (a stable /etc/hostid is required to use ZFS)
