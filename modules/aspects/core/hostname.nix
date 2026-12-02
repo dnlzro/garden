@@ -27,7 +27,7 @@ let
       parts = lib.strings.splitStringBy (prev: curr: builtins.elem curr separators) false str;
       toSentenceCase = part: specialCases.${part} or lib.toSentenceCase part;
     in
-    lib.concatStrings (map toSentenceCase parts);
+    lib.concatStringsSep " " (map toSentenceCase parts);
   setPrettyName =
     { host, ... }:
     let
