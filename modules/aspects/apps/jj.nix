@@ -1,5 +1,15 @@
-{ aspectPath, lib, ... }: {
+{ aspectPath, lib, ... }:
+let
+  description = ''
+    Jujutsu (jj), with the user's identity, commits signed with their SSH key when
+    pushed, and a `jj push` alias that runs the repo's pre-push hooks first. Also
+    jjui, with `jj push` bound to `x p`.
+  '';
+in
+{
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     homeManager =
       {
         config,

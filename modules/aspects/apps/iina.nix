@@ -1,5 +1,14 @@
-{ aspectPath, lib, ... }: {
+{ aspectPath, lib, ... }:
+let
+  description = ''
+    The IINA media player. It can be made the default for audio and video files
+    (see macos.file-handlers).
+  '';
+in
+{
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     homeManager = { pkgs, ... }: { home.packages = [ pkgs.iina ]; };
 
     file-types = { pkgs, ... }: {

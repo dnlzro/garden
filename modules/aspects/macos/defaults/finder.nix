@@ -4,8 +4,17 @@
   lib,
   ...
 }:
+let
+  description = ''
+    Finder: list view, folders first, all file extensions shown, the path bar,
+    searching the current folder, and no .DS_Store files on network or USB
+    drives.
+  '';
+in
 {
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     includes = [ den.aspects.macos.defaults.apply ];
 
     homeDarwin = {

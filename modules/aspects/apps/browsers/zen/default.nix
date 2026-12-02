@@ -5,6 +5,13 @@
   ...
 }:
 let
+  description = ''
+    The Zen browser (beta, renamed to plain "Zen"), with its add-ons, bookmarks,
+    policies and profiles set by Home Manager. Bookmarks added in Zen itself are
+    overwritten on each switch. It can be pinned to the dock, and made the default
+    for web pages and links (see macos.dock-apps and macos.file-handlers).
+  '';
+
   # Rename the app to "Zen", so it isn't "Zen Browser (Beta)"
   zenPackage =
     inputs':
@@ -22,6 +29,8 @@ in
   };
 
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     homeManager =
       { config, inputs', ... }:
       {

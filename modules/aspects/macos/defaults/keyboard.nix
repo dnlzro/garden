@@ -4,8 +4,17 @@
   lib,
   ...
 }:
+let
+  description = ''
+    The keyboard: fast key repeat, Tab navigation everywhere, and no
+    auto-correction, smart punctuation, text replacements, accent pop-ups,
+    dictation or Globe key action.
+  '';
+in
 {
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     includes = [ den.aspects.macos.defaults.apply ];
 
     homeDarwin = {

@@ -4,8 +4,16 @@
   lib,
   ...
 }:
+let
+  description = ''
+    The locale: Canadian English, metric units, 24-hour time, ISO dates, and weeks
+    starting on Monday.
+  '';
+in
 {
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     includes = [ den.aspects.macos.defaults.apply ];
 
     homeDarwin = {

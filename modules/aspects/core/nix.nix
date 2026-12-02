@@ -1,5 +1,10 @@
 { aspectPath, lib, ... }:
 let
+  description = ''
+    Nix settings for every host: flakes, automatic garbage collection (anything
+    older than 30 days, nightly at 04:30), and store optimisation (at 05:00).
+  '';
+
   gc = {
     hour = 4;
     minute = 30;
@@ -22,6 +27,8 @@ let
 in
 {
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     os = {
       nix = {
         settings = {

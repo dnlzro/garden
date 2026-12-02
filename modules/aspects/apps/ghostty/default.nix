@@ -1,5 +1,13 @@
-{ aspectPath, lib, ... }: {
+{ aspectPath, lib, ... }:
+let
+  description = ''
+    The Ghostty terminal, with its config symlinked from ./config.ghostty.
+  '';
+in
+{
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     homeManager = { config, pkgs, ... }: {
       programs.ghostty = {
         enable = true;

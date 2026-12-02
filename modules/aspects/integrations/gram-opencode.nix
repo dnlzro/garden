@@ -1,15 +1,21 @@
-# Lets OpenCode read the open file and selection from Gram
-#
-# Included by both apps.gram and apps.ai.opencode, but only applies when a user
-# has both (see docs/adr/0001-integration-aspects.md).
 {
   aspectPath,
   den,
   lib,
   ...
 }:
+let
+  description = ''
+    Lets OpenCode read the open file and selection from Gram.
+
+    Included by both apps.gram and apps.ai.opencode, but only applies when a user
+    has both (see docs/adr/0001-integration-aspects.md).
+  '';
+in
 {
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     homeManager =
       { config, user, ... }:
       {

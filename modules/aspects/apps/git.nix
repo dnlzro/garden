@@ -1,5 +1,14 @@
-{ aspectPath, lib, ... }: {
+{ aspectPath, lib, ... }:
+let
+  description = ''
+    Git, with the user's identity, commits signed with their SSH key, and lazygit
+    (`lg`). On macOS, it also ignores Finder's metadata files.
+  '';
+in
+{
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     homeManager =
       {
         config,

@@ -1,12 +1,19 @@
-# NOTE: Pinned apps (`persistent-apps`) are set by `macos.dock-apps`
 {
   aspectPath,
   den,
   lib,
   ...
 }:
+let
+  description = ''
+    The dock: auto-hidden with no delay, a fixed icon size, no recent apps, and
+    Spaces kept in order. Pinned apps are set by macos.dock-apps.
+  '';
+in
 {
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     includes = [ den.aspects.macos.defaults.apply ];
 
     homeDarwin = {

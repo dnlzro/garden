@@ -4,10 +4,18 @@
   inputs,
   ...
 }:
+let
+  description = ''
+    parakeet-mlx speech-to-text (`pk`), bundled with the parakeet-tdt-0.6b-v2
+    model so it works offline.
+  '';
+in
 {
   flake-file.inputs.nix-hug.url = "github:eordano/nix-hug";
 
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     homeManager =
       {
         pkgs,

@@ -1,8 +1,3 @@
-# comin that runs only overnight. Include it instead of core.comin on hosts that
-# shouldn't fetch, evaluate or switch while you're using them (i.e.,
-# interactive, graphical environments).
-#
-# Currently nix-darwin only.
 {
   aspectPath,
   den,
@@ -11,6 +6,14 @@
   ...
 }:
 let
+  description = ''
+    comin that runs only overnight. Include it instead of core.comin on hosts that
+    shouldn't fetch, evaluate or switch while you're using them (i.e., interactive,
+    graphical environments).
+
+    Currently nix-darwin only.
+  '';
+
   hour = 3;
   minute = 30;
   # On battery power, skip the night below this charge (%)
@@ -26,6 +29,8 @@ let
 in
 {
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     includes = [ den.aspects.core.comin ];
 
     nixos.assertions = [

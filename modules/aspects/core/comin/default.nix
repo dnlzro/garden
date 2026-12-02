@@ -1,23 +1,3 @@
-# Pull-based deploys with comin (https://github.com/nlewo/comin).
-#
-# A comin-enabled host watches this flake's main branch on GitHub, and builds
-# and switches to its own configuration whenever main moves.
-#
-# To deploy something that isn't on main yet, do it by hand, e.g.:
-#
-#   nixos-rebuild switch --flake .#<host> --target-host root@<host>.local \
-#     --build-host root@<host>.local
-#
-# comin will preserve this manual deployment; i.e., it will not switch
-# automatically until main moves again.
-#
-# By default, comin pulls every 60 seconds. To build and switch only once each
-# night, include core.comin.nightly instead.
-#
-# On the host, `comin status` shows what's deployed. To view logs:
-#
-# - `journalctl -u comin` on NixOS
-# - `less /var/log/comin.log` on nix-darwin
 {
   aspectPath,
   den,
@@ -26,6 +6,29 @@
   ...
 }:
 let
+  description = ''
+    Pull-based deploys with comin (https://github.com/nlewo/comin).
+
+    A comin-enabled host watches this flake's main branch on GitHub, and builds
+    and switches to its own configuration whenever main moves.
+
+    To deploy something that isn't on main yet, do it by hand, e.g.:
+
+      nixos-rebuild switch --flake .#<host> --target-host root@<host>.local \
+        --build-host root@<host>.local
+
+    comin will preserve this manual deployment; i.e., it will not switch
+    automatically until main moves again.
+
+    By default, comin pulls every 60 seconds. To build and switch only once each
+    night, include core.comin.nightly instead.
+
+    On the host, `comin status` shows what's deployed. To view logs:
+
+    - `journalctl -u comin` on NixOS
+    - `less /var/log/comin.log` on nix-darwin
+  '';
+
   # Fixes for comin on nix-darwin that aren't merged yet (see each file's header
   # for details). Each is skipped once upstream has it. If upstream merges
   # something different instead, the build fails, and the patch should be
@@ -54,6 +57,8 @@ in
   flake-file.inputs.comin.url = "github:nlewo/comin";
 
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     includes = [ den.aspects.core.github-known-hosts ];
 
     os =

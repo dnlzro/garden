@@ -1,5 +1,14 @@
-{ aspectPath, lib, ... }: {
+{ aspectPath, lib, ... }:
+let
+  description = ''
+    nh, a friendlier front end for switching and cleaning up, pointed at this
+    flake's checkout.
+  '';
+in
+{
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     homeManager =
       { config, ... }:
       {

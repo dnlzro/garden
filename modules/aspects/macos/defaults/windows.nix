@@ -4,8 +4,16 @@
   lib,
   ...
 }:
+let
+  description = ''
+    Windows: no edge tiling or desktop reveal on wallpaper click, new documents
+    saved locally rather than to iCloud, and save dialogs opened expanded.
+  '';
+in
 {
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     includes = [ den.aspects.macos.defaults.apply ];
 
     homeDarwin = {

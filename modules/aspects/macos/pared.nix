@@ -4,6 +4,12 @@
   inputs,
   ...
 }:
+let
+  description = ''
+    Pared, which chooses which of macOS's AI features to keep. Every feature is
+    turned off unless an option here turns it back on.
+  '';
+in
 {
   flake-file.inputs.pared = {
     url = "github:4evy/pared";
@@ -12,6 +18,8 @@
   };
 
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     homeDarwin =
       { inputs', ... }:
       {

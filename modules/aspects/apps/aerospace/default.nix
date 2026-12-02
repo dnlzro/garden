@@ -1,5 +1,14 @@
-{ aspectPath, lib, ... }: {
+{ aspectPath, lib, ... }:
+let
+  description = ''
+    AeroSpace, a tiling window manager for macOS. It runs as a launchd agent, and
+    its config is symlinked from ./aerospace.toml, so edits apply on save.
+  '';
+in
+{
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     homeManager =
       { config, ... }:
       {
