@@ -15,5 +15,11 @@
 
         home.shellAliases.lg = "lazygit";
       };
+
+    # Finder metadata files. jj reads these too, via git's global excludes file.
+    homeDarwin.programs.git.ignores = [
+      ".DS_Store"
+      "._*"
+    ];
   };
 }
