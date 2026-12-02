@@ -1,6 +1,5 @@
 {
   aspectPath,
-  garden,
   inputs,
   lib,
   rootPath,
@@ -74,28 +73,22 @@ let
 
     ## Installing a host's key
 
-    This must be done once per host (and again after reinstalling it, or
-    regenerating its identity). Until then, activation fails, since agenix
-    would otherwise skip every secret, and only say so in its own logs.
+    A host's identity must be at `${identityPath}` before its first
+    activation. Until then, activation fails, since agenix would otherwise skip
+    every secret, and only say so in its own logs. How it gets there depends on
+    how the host is installed:
 
-    From the devshell, with your security key plugged in:
+    - NixOS hosts installed over SSH (e.g., aloe): `install-host` copies it
+      onto the new disk (see modules/meta/install-host).
+    - Hosts that run their own OS installer (macOS, Asahi): the bootstrap
+      installs it (see modules/meta/bootstrap).
 
-      # On the host itself
-      agenix-install-identity
+    To replace it on a running host (e.g., after regenerating it), run the
+    bootstrap again on hosts that use it. Otherwise, from the devshell, with
+    your security key plugged in:
 
-      # On another host, over SSH (as a user that can write to /etc)
-      agenix-install-identity --to root@<host>.local <host>
-
-      # From the NixOS installer, before running `nixos-install`
-      agenix-install-identity --to root@sapling.local --root /mnt <host>
-
-    This decrypts the identity (with the FIDO2 key, or `-i <file>` for the
-    backup key), checks it against the host's public key, then installs it to
-    `${identityPath}`. The decrypted key is never written anywhere else. If the
-    right identity is already there, it does nothing.
-
-    On a freshly installed host, the bootstrap does this for you (see
-    modules/meta/bootstrap).
+      age -d -i .secrets/pub/fido2prf.pub modules/hosts/<host>/age-identity.age |
+        ssh root@<host>.local 'umask 077; mkdir -p ${dirOf identityPath}; cat > ${identityPath}'
   '';
 
   identityPath = "/etc/agenix/identity";
@@ -238,8 +231,8 @@ let
             # (since that would be circular)
             host-identity = {
               rekeyFile = host.keys.age.secret;
-              # Installed with `agenix-install-identity`; see description at the
-              # top of this file
+              # Installed by `install-host` or the bootstrap; see "Installing a
+              # host's key" in the description at the top of this file
               intermediary = true;
               generator.script = "age-identity";
             };
@@ -371,11 +364,8 @@ let
           printf >&2 '\e[1;31merror: agenix identity %s %s, aborting activation\e[0m\n' \
             ${identityPath} "$problem"
           printf >&2 'Without it, none of the secrets on this host can be decrypted. To install\n'
-          printf >&2 'it, run this from the devshell, in the repo root:\n'
-          printf >&2 '\n'
-          printf >&2 '    agenix-install-identity %s\n' ${lib.escapeShellArg host.name}
-          printf >&2 '\n'
-          printf >&2 'See the secrets.agenix description for installing it remotely.\n'
+          printf >&2 'it, see "Installing a host'\'''s key" in the secrets.agenix description\n'
+          printf >&2 '(modules/aspects/secrets/agenix.nix).\n'
           ${lib.optionalString (hint != "") "printf >&2 '%s\\n' ${lib.escapeShellArg hint}"}
           exit 1
         fi
@@ -383,163 +373,6 @@ let
 
       checkAgenixIdentity
     '';
-
-  # Decrypts a host's identity with a master key, and installs it (locally or
-  # over SSH). See "Installing a host's key" in the description at the top of
-  # this file.
-  #
-  # NOTE: Paths are relative to the repo root and resolved at runtime, so a
-  # freshly generated identity works without reloading the devshell. The root
-  # is the devshell's, or FLAKE_ROOT (e.g., this flake's source, which the
-  # bootstrap passes; see modules/meta/bootstrap).
-  installIdentity =
-    { pkgs, fido2Plugin }:
-    let
-      relative = path: lib.removePrefix "${toString rootPath}/" (toString path);
-      hostNames = lib.concatMapStringsSep ", " (host: host.name) garden.hosts;
-    in
-    pkgs.writeShellApplication {
-      name = "agenix-install-identity";
-      runtimeInputs = [
-        pkgs.age
-        fido2Plugin
-      ];
-      text = ''
-        usage() {
-          cat <<'EOF'
-        Usage: agenix-install-identity [options] [host]
-
-        Decrypts a host's agenix identity, checks it against the host's public
-        key, then installs it to ${identityPath}.
-
-          host                   The host to install (default: this one)
-          --to <destination>     Install over SSH (e.g. root@aloe.local); the
-                                 remote user must be able to write the file
-          --root <dir>           Install under <dir> (e.g. /mnt, from the
-                                 NixOS installer)
-          -i, --identity <file>  Master identity to decrypt with (default: the
-                                 FIDO2 key; pass the backup key to recover)
-        EOF
-        }
-
-        die() {
-          printf 'error: %s\n' "$1" >&2
-          exit 1
-        }
-
-        flake_root=''${FLAKE_ROOT:-''${PRJ_ROOT:-}}
-        [[ -n "$flake_root" ]] || die "run this from the devshell (or set FLAKE_ROOT to this flake)"
-
-        host="" to="" root=""
-        master="$flake_root/${relative fido2Identity}"
-        while (($# > 0)); do
-          case "$1" in
-            --to | --root | -i | --identity)
-              (($# > 1)) || die "$1 needs a value"
-              case "$1" in
-                --to) to=$2 ;;
-                --root) root=$2 ;;
-                *) master=$2 ;;
-              esac
-              shift 2
-              ;;
-            -h | --help)
-              usage
-              exit 0
-              ;;
-            -*)
-              usage >&2
-              exit 1
-              ;;
-            *)
-              [[ -z "$host" ]] || die "only one host can be installed at a time"
-              host=$1
-              shift
-              ;;
-          esac
-        done
-
-        # Default to this machine, by hostname
-        if [[ -z "$host" ]]; then
-          [[ -z "$to" ]] || die "pass the host's name when using --to"
-          current=$(hostname -s)
-          case "$current" in
-            ${lib.concatMapStrings (host: ''
-              ${lib.escapeShellArg host.hostName}) host=${lib.escapeShellArg host.name} ;;
-            '') garden.hosts}
-            *) die "this machine ($current) isn't a known host; pass one of: ${hostNames}" ;;
-          esac
-        fi
-
-        case "$host" in
-          ${lib.concatMapStrings (host: ''
-            ${lib.escapeShellArg host.name})
-              secret="$flake_root/"${lib.escapeShellArg (relative host.keys.age.secret)}
-              pub="$flake_root/"${lib.escapeShellArg (relative host.keys.age.pub)}
-              ;;
-          '') garden.hosts}
-          *) die "unknown host '$host'; pass one of: ${hostNames}" ;;
-        esac
-
-        [[ -f "$secret" && -f "$pub" ]] ||
-          die "$host has no identity yet; create it with 'agenix generate', then 'agenix rekey'"
-
-        dir="$root"${lib.escapeShellArg (dirOf identityPath)}
-        dest="$dir/"${lib.escapeShellArg (baseNameOf identityPath)}
-
-        # Ask for sudo up front, so it doesn't get mixed up with the security
-        # key's prompts
-        is_local=false
-        if [[ -z "$to" ]]; then
-          is_local=true
-          as_root=()
-          ((EUID == 0)) || as_root=(sudo)
-          ((EUID == 0)) || sudo -v
-
-          # Nothing to do if it's already in place (e.g., when the bootstrap
-          # runs again), so the security key isn't needed
-          if "''${as_root[@]}" test -f "$dest" &&
-            [[ "$("''${as_root[@]}" "$(command -v age-keygen)" -y "$dest" 2>/dev/null)" == "$(<"$pub")" ]]; then
-            echo "$host's identity is already installed at $dest" >&2
-            exit 0
-          fi
-        fi
-
-        echo "Decrypting $host's identity..." >&2
-        key=$(age -d -i "$master" "$secret")
-        actual=$(printf '%s\n' "$key" | age-keygen -y)
-        [[ "$actual" == "$(<"$pub")" ]] ||
-          die "the decrypted identity doesn't match $pub; were they generated together?"
-
-        # Write to a private `.new` file, and only move it into place if that
-        # worked
-        install="umask 077 && mkdir -p $(printf %q "$dir") \
-          && cat > $(printf %q "$dest.new") \
-          && mv $(printf %q "$dest.new") $(printf %q "$dest")"
-
-        if [[ -n "$to" ]]; then
-          # shellcheck disable=SC2029 # $install is meant to expand locally
-          printf '%s\n' "$key" | ssh "$to" "$install"
-          echo "Installed $host's identity to $to:$dest" >&2
-        else
-          if ((EUID == 0)); then
-            printf '%s\n' "$key" | sh -c "$install"
-          else
-            printf '%s\n' "$key" | sudo sh -c "$install"
-          fi
-          echo "Installed $host's identity to $dest" >&2
-        fi
-
-        # On macOS, agenix runs as a launchd daemon, which a switch only
-        # restarts if its config changed. Restart it manually so this host's
-        # secrets are decrypted right away.
-        if $is_local && [[ -z "$root" && "$(uname)" == Darwin ]] &&
-          sudo launchctl print system/org.nixos.activate-agenix &>/dev/null; then
-          echo "Restarting agenix..." >&2
-          sudo launchctl kickstart -k system/org.nixos.activate-agenix
-        fi
-      '';
-    };
 in
 {
   flake-file.inputs = {
@@ -571,11 +404,6 @@ in
       # https://github.com/str4d/rage/issues/621
       agenix-rekey.agePackage = pkgs.age;
 
-      packages.agenix-install-identity = installIdentity {
-        inherit pkgs;
-        fido2Plugin = config.packages.age-plugin-fido2prf-fixed;
-      };
-
       devshells.default = {
         packages = with pkgs; [
           age
@@ -587,10 +415,6 @@ in
           {
             inherit (config.agenix-rekey) package;
             help = "Edit, generate, and rekey secrets";
-          }
-          {
-            package = config.packages.agenix-install-identity;
-            help = "Install a host's agenix identity";
           }
         ];
         # Stage new and rekeyed secrets, so the flake can see them

@@ -1,3 +1,8 @@
+# To install, boot it from sapling, then run this from the devshell:
+#
+#   install-host aloe root@sapling.local
+#
+# See modules/meta/install-host.
 {
   den,
   inputs,

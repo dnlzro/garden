@@ -20,7 +20,12 @@
 # Then, at sign-in, each user's checkouts (this flake and pleasance) are cloned
 # with their own SSH key (see core.checkouts).
 #
-# It's safe to run again if it stops partway.
+# It's safe to run again if it stops partway, or to replace the host's identity.
+#
+# NOTE: This is for hosts that run their own OS installer (macOS, Asahi). NixOS
+# hosts installed with `install-host` (see ../install-host) don't need it:
+# their identity is copied onto the new disk, and their configuration is built
+# where pleasance can be fetched.
 #
 # NOTE: Everything comes from the revision that `nix run` fetched (main, by
 # default), so push the host, its keys and its rekeyed secrets first.
@@ -32,6 +37,7 @@
   garden,
   inputs,
   lib,
+  rootPath,
   self,
   ...
 }:
@@ -71,7 +77,11 @@ in
       # password
       requiredUsers = host: lib.optionals (host.class == "nixos") (lib.attrNames host.users);
 
-      # Sets `rebuild` and `users` for a host
+      # Relative to the flake's root, and resolved at runtime, since a host's
+      # identity may not exist yet
+      relative = path: lib.removePrefix "${toString rootPath}/" (toString path);
+
+      # Sets `rebuild`, `users`, `secret` and `pub` for a host
       selectHost = ''
         selectHost() {
           case "$1" in
@@ -79,6 +89,8 @@ in
               ${lib.escapeShellArg host.name})
                 rebuild=${lib.escapeShellArg (rebuild host)}
                 users=(${lib.escapeShellArgs (requiredUsers host)})
+                secret="$FLAKE/"${lib.escapeShellArg (relative host.keys.age.secret)}
+                pub="$FLAKE/"${lib.escapeShellArg (relative host.keys.age.pub)}
                 ;;
             '') hosts}
             *) die "can't bootstrap '$1' on ${system}; pass one of: $HOST_NAMES" ;;
@@ -86,11 +98,13 @@ in
         }
       '';
     in
-    # agenix-install-identity comes from secrets.agenix
-    lib.optionalAttrs (inputs ? agenix-rekey) {
+    {
       packages.bootstrap = pkgs.writeShellApplication {
         name = "bootstrap";
-        runtimeInputs = [ config.packages.agenix-install-identity ];
+        runtimeInputs = [
+          pkgs.age
+          config.packages.age-plugin-fido2prf-fixed
+        ];
         runtimeEnv = {
           # This flake's source, at the revision `nix run` fetched
           FLAKE = "${self}";
