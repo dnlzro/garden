@@ -64,13 +64,37 @@ let
   toHandlers =
     entry:
     let
-      app = entry.app or (throw "file-handlers: file-types entry is missing `app`");
+      inherit (checkEntry entry) app;
     in
-    lib.concatMap (flag: map (value: { inherit app flag value; }) (entry.${flag} or [ ])) [
-      "extensions"
-      "utis"
-      "schemes"
-    ];
+    # Forced first, so an entry whose only lists are misspelled still fails
+    builtins.seq app (
+      lib.concatMap (flag: map (value: { inherit app flag value; }) (entry.${flag} or [ ])) flags
+    );
+
+  flags = [
+    "extensions"
+    "utis"
+    "schemes"
+  ];
+
+  # Check an entry's shape, so that a typo (e.g., `uti`) fails instead of being
+  # silently ignored.
+  #
+  # NOTE: Entries are checked here, after Den has resolved them, so the error
+  # names the app rather than its aspect. Den only resolves plain functions, so
+  # wrapping each aspect's `file-types` to check it earlier doesn't work.
+  checkEntry =
+    entry:
+    let
+      keys = builtins.attrNames entry;
+      unknown = builtins.attrNames (removeAttrs entry ([ "app" ] ++ flags));
+    in
+    if !(entry ? app) then
+      throw "file-handlers: a file-types entry is missing `app` (it has ${lib.concatStringsSep ", " keys})"
+    else if unknown != [ ] then
+      throw "file-handlers: file-types for ${entry.app} has unknown keys: ${lib.concatStringsSep ", " unknown} (expected app, ${lib.concatStringsSep ", " flags})"
+    else
+      entry;
 in
 {
   # App aspects carry `file-types` as plain metadata
