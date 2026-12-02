@@ -1,4 +1,3 @@
-# NOTE: Pinned apps (`persistent-apps`) are set by `macos.dock-apps`
 {
   aspectPath,
   den,

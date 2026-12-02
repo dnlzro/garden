@@ -1,4 +1,3 @@
-# Den's define-user battery, plus nix-darwin parity
 {
   aspectPath,
   den,
@@ -6,6 +5,12 @@
   ...
 }:
 let
+  description = ''
+    Den's define-user battery, plus parity on nix-darwin, where users would
+    otherwise get no home directory and stay hidden. Each user on a darwin host
+    needs an explicit `uid`.
+  '';
+
   # Bring nix-darwin up to parity with NixOS for Den-defined users.
   #
   # On NixOS, `isNormalUser = true` (set by den's define-user battery)
@@ -62,6 +67,8 @@ let
 in
 {
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     includes = [
       den.batteries.define-user
       darwinParity

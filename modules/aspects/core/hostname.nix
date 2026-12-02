@@ -1,4 +1,3 @@
-# Den's hostname battery, plus a pretty name and a NixOS hostId
 {
   aspectPath,
   den,
@@ -6,6 +5,13 @@
   ...
 }:
 let
+  description = ''
+    Den's hostname battery, plus:
+
+    1. A pretty name (with capitals and whitespace)
+    2. On NixOS, a hostId derived from the hostname
+  '';
+
   # Set "pretty name" from hostname; see:
   # - https://support.apple.com/en-ca/guide/mac-help/mchlp2322/mac
   # - https://man7.org/linux/man-pages/man5/machine-info.5.html
@@ -52,6 +58,8 @@ let
 in
 {
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     includes = [
       den.batteries.hostname
       setPrettyName

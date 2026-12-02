@@ -1,4 +1,5 @@
-{ aspectPath, lib, ... }: {
+{ aspectPath, lib, ... }:
+{
   den.aspects = lib.setAttrByPath aspectPath {
     homeManager =
       { pkgs, ... }:

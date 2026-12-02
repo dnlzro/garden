@@ -5,6 +5,7 @@
   ...
 }:
 let
+
   # Rename the app to "Zen", so it isn't "Zen Browser (Beta)"
   zenPackage =
     inputs':

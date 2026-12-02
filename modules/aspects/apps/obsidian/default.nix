@@ -4,6 +4,12 @@
   lib,
   ...
 }:
+let
+  description = ''
+    Obsidian, with settings (hotkeys, so far) shared by every vault in ~/notes.
+    Each vault's `.obsidian/` gets links to them on activation.
+  '';
+in
 {
   den.aspects = lib.setAttrByPath aspectPath {
     includes = [ (den.batteries.unfree [ "obsidian" ]) ];

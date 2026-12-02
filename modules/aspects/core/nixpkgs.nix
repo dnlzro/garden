@@ -5,6 +5,7 @@
   ...
 }:
 let
+
   # Shared with the flake's own package set (see modules/meta/pkgs.nix)
   sharedOverlays = builtins.attrValues config.flake.overlays;
 in

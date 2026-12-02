@@ -1,4 +1,5 @@
-{ aspectPath, lib, ... }: {
+{ aspectPath, lib, ... }:
+{
   flake-file.inputs.nix-direnv.url = "github:nix-community/nix-direnv";
 
   den.aspects = lib.setAttrByPath aspectPath {

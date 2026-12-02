@@ -5,6 +5,7 @@
   ...
 }:
 let
+
   tapToClick = {
     name = "tap-to-click";
     homeDarwin.targets.darwin = {

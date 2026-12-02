@@ -1,5 +1,3 @@
-# Enable key-only root SSH access for every user's SSH key (see
-# secrets.ssh-keys)
 {
   aspectPath,
   garden,
@@ -7,6 +5,7 @@
   ...
 }:
 let
+
   # Every user's public SSH key
   userKeys = lib.pipe garden.users [
     (map (user: user.keys.ssh.pub))

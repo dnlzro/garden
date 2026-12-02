@@ -1,4 +1,5 @@
-{ aspectPath, lib, ... }: {
+{ aspectPath, lib, ... }:
+{
   flake-file.inputs.helium.url = "github:schembriaiden/helium-browser-nix-flake";
 
   den.aspects = lib.setAttrByPath aspectPath {
