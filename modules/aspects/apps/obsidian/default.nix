@@ -6,15 +6,20 @@
 }:
 let
   description = ''
-    Obsidian, with settings (hotkeys, so far) shared by every vault in ~/notes.
-    Each vault's `.obsidian/` gets links to them on activation.
+    Obsidian, with settings (hotkeys and appearance) shared by every vault in
+    ~/notes. Each vault's `.obsidian/` gets links to them on activation.
   '';
 in
 {
   den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
 
-    includes = [ (den.batteries.unfree [ "obsidian" ]) ];
+    includes = with den.aspects; [
+      (den.batteries.unfree [ "obsidian" ])
+      # Named in ./appearance.json
+      fonts.cultivar
+      fonts.unifora
+    ];
 
     homeManager =
       { config, ... }:
@@ -29,11 +34,15 @@ in
         # vault's `.obsidian/` links to it
         sharedDir = "${config.xdg.configHome}/obsidian-shared";
 
-        shared = [ "hotkeys.json" ];
+        shared = [
+          "appearance.json"
+          "hotkeys.json"
+        ];
       in
       {
         programs.obsidian.enable = true;
 
+        xdg.configFile."obsidian-shared/appearance.json" = mkSymlink ./appearance.json;
         xdg.configFile."obsidian-shared/hotkeys.json" = mkSymlink ./hotkeys.json;
 
         home.activation.linkObsidianVaults = config.lib.dag.entryAfter [ "linkGeneration" ] ''
