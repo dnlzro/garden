@@ -58,7 +58,7 @@ in
 
   den.aspects.rose-linux = {
     includes = with den.aspects; [
-      roles.default
+      roles.base
       core.sshd
       core.mdns
       den.batteries.primary-user
