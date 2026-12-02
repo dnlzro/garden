@@ -40,8 +40,14 @@ let
       '';
     };
   # Derive hostid from hostname (a stable /etc/hostid is required to use ZFS)
+  #
+  # NOTE: Renaming a host changes its hostId, so its ZFS pools refuse to import
+  # until forced once (boot with `zfs_force=1`, or `zpool import -f`). To avoid
+  # that, set `networking.hostId` to the old value in the host before renaming.
   setHostId = { host, ... }: {
-    nixos.networking.hostId = builtins.substring 0 8 (builtins.hashString "md5" host.hostName);
+    nixos.networking.hostId = lib.mkDefault (
+      builtins.substring 0 8 (builtins.hashString "md5" host.hostName)
+    );
   };
 in
 {
