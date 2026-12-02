@@ -19,3 +19,4 @@ So wait for the second value, then pick the lightest of these that fits.
 - [settings/03: Make the opencode model a setting](../.scratch/settings/issues/03-opencode-model-setting.md)
 - [settings/04: Make the parakeet model choice a setting](../.scratch/settings/issues/04-parakeet-model-setting.md)
 - [settings/06: Consider deriving `home.flakeDirectory` from a user schema field](../.scratch/settings/issues/06-derive-flake-directory-from-user-schema.md)
+- [identity/02: Consider per-host identities](../.scratch/identity/issues/02-per-host-identities.md)
