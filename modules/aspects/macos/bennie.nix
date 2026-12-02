@@ -2,12 +2,12 @@
   den.aspects = lib.setAttrByPath aspectPath {
     homeDarwin =
       {
-        pkgs,
         config,
+        self',
         ...
       }:
       let
-        package = pkgs.local.bennie-bin;
+        package = self'.packages.bennie-bin;
       in
       {
         home.packages = [ package ];

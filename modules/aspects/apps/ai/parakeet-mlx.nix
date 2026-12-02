@@ -9,7 +9,12 @@
 
   den.aspects = lib.setAttrByPath aspectPath {
     homeManager =
-      { pkgs, system, ... }:
+      {
+        pkgs,
+        self',
+        system,
+        ...
+      }:
       let
         nix-hug-lib = inputs.nix-hug.lib.${system};
         parakeet-model = nix-hug-lib.fetchModel {
@@ -21,7 +26,7 @@
         hf-hub-cache = nix-hug-lib.buildCache { models = [ parakeet-model ]; };
         parakeet-mlx-wrapped = pkgs.symlinkJoin {
           name = "parakeet-mlx-with-parakeet-tdt-0.6b-v2";
-          paths = [ pkgs.local.parakeet-mlx ];
+          paths = [ self'.packages.parakeet-mlx ];
           buildInputs = [ pkgs.makeWrapper ];
           postBuild = ''
             wrapProgram $out/bin/parakeet-mlx \

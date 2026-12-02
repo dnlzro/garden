@@ -3,12 +3,12 @@
     homeManager =
       {
         config,
-        pkgs,
+        self',
         ...
       }:
       let
         inherit (config.lib.file) mkSymlink mkPrivateSymlink;
-        package = pkgs.local.vicinae-bin;
+        package = self'.packages.vicinae-bin;
       in
       {
         home.packages = [ package ];

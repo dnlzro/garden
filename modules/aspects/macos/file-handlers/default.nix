@@ -98,6 +98,7 @@ in
           handled-file-types,
           lib,
           pkgs,
+          self',
           ...
         }:
         let
@@ -127,7 +128,7 @@ in
               );
             in
             ''
-              if report=$(run ${lib.getExe pkgs.local.dutix} --output json set ${
+              if report=$(run ${lib.getExe self'.packages.dutix} --output json set ${
                 lib.escapeShellArgs (
                   [ app ]
                   ++ flagArgs

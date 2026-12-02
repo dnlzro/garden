@@ -11,14 +11,15 @@ in
 {
   den.aspects = lib.setAttrByPath aspectPath {
     os =
-      { self', options, ... }:
+      { options, ... }:
       {
         config = {
           # NOTE: Unfree packages aren't allowed globally. Each aspect allows its
           # own with `den.batteries.unfree` (e.g., see apps.obsidian).
           nixpkgs = {
-            # Provide shared overlays, plus this flake's packages as pkgs.local
-            overlays = [ (_: _: { local = self'.packages; }) ] ++ sharedOverlays;
+            # Provide shared overlays. This flake's own packages are reached
+            # through `self'.packages` instead.
+            overlays = sharedOverlays;
           };
         }
         # Only set when the home-manager module is imported (i.e., when the host
