@@ -71,10 +71,12 @@
         #
         # NOTE: OpenCode crashes on startup if HOME is read-only, which it is in
         # the Nix sandbox (HOME=/homeless-shelter), so point it at $TMPDIR
-        xdg.configFile."fish/completions/opencode.fish".source = pkgs.runCommand "opencode.fish" { } ''
-          export HOME=$TMPDIR
-          ${lib.getExe opencode} --completions fish > $out
-        '';
+        xdg.configFile."fish/completions/opencode.fish" = lib.mkIf config.programs.fish.enable {
+          source = pkgs.runCommand "opencode.fish" { } ''
+            export HOME=$TMPDIR
+            ${lib.getExe opencode} --completions fish > $out
+          '';
+        };
 
         # Fish ships with built-in completions for Red Hat OpenShift (`oc`).
         # With `oc` aliased to opencode, that runs `opencode completion fish`,
