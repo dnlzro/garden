@@ -1,7 +1,15 @@
-{ aspectPath, lib, ... }: {
+{
+  aspectPath,
+  den,
+  lib,
+  ...
+}:
+{
   flake-file.inputs.llm-agents.url = "github:numtide/llm-agents.nix";
 
   den.aspects = lib.setAttrByPath aspectPath {
+    includes = [ den.aspects.integrations.gram-opencode ];
+
     homeManager =
       {
         config,

@@ -28,6 +28,8 @@ Terms used here are either Den's (defined as this repo uses them) or this repo's
 
 **Base role**: The **Role** that nearly every host includes. It contains most machines need but some may leave out. _Avoid_: default role
 
+**Integration**: An **Aspect** holding configuration that only applies when two other aspects are both present. e.g., what lets OpenCode read Gram's editor state. _Avoid_: glue, bridge, connector
+
 **Battery**: A ready-made **Aspect** that ships with Den, such as `host-aspects` or `user-shell`. _Avoid_: built-in, provider
 
 ### Data flow

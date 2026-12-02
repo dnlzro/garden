@@ -1,5 +1,13 @@
-{ aspectPath, lib, ... }: {
+{
+  aspectPath,
+  den,
+  lib,
+  ...
+}:
+{
   den.aspects = lib.setAttrByPath aspectPath {
+    includes = [ den.aspects.integrations.gram-opencode ];
+
     homeManager = { config, pkgs, ... }: {
       home.packages = [ pkgs.gram ];
 
@@ -7,20 +15,6 @@
         EDITOR = "${lib.getExe pkgs.gram} --wait";
         VISUAL = "${lib.getExe pkgs.gram} --wait";
       };
-
-      # OpenCode can only read editor state (open file, selection) from Zed when
-      # ZED_TERM=true. Gram is a Zed fork with the same database schema, so it
-      # can support the same editor integration as long as we set the right
-      # environment variables.
-      #
-      # NOTE: Gram only saves selections when `restore_on_startup` isn't set to
-      # "empty_tab"
-      programs.fish.interactiveShellInit = ''
-        if test "$TERM_PROGRAM" = gram
-          set -gx ZED_TERM true
-          set -gx OPENCODE_ZED_DB ${lib.escapeShellArg "${config.xdg.dataHome}/gram/db/0-stable/db.sqlite"}
-        end
-      '';
 
       # Set Gram's global settings
       #
