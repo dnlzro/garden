@@ -26,6 +26,8 @@ The flake that configures all my machines, built on Den. Terms here are either D
 
 **Base role**: The **Role** that nearly every host includes, holding what most machines need but some may leave out. _Avoid_: default role
 
+**Integration**: An **Aspect** holding configuration that only matters when two other aspects are both present, such as what lets OpenCode read Gram's editor state. _Avoid_: glue, bridge, connector
+
 **Battery**: A ready-made **Aspect** that ships with Den, such as `host-aspects` or `user-shell`. _Avoid_: built-in, provider
 
 ### Data flow
