@@ -8,7 +8,7 @@
   den.aspects = lib.setAttrByPath aspectPath {
     includes = [ den.aspects.macos.defaults.apply ];
 
-    homeManager = {
+    homeDarwin = {
       targets.darwin.defaults = {
         "com.apple.WindowManager" = {
           # Don't reveal the desktop on wallpaper click

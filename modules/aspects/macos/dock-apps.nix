@@ -55,7 +55,7 @@ in
         app: app.dock-apps or (throw "dock-apps: ${nameOfAspect app} does not declare `dock-apps`")
       ) apps;
 
-      homeManager =
+      homeDarwin =
         { pinned-apps, lib, ... }:
         {
           targets.darwin.defaults."com.apple.dock".persistent-apps = lib.unique (lib.flatten pinned-apps);

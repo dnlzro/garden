@@ -19,7 +19,7 @@ let
 
       den.aspects.my-aspect = {
         includes = [ den.aspects.macos.defaults.apply ];
-        homeManager.targets.darwin.defaults."com.apple.dock".tilesize = 40;
+        homeDarwin.targets.darwin.defaults."com.apple.dock".tilesize = 40;
       };
   '';
 
@@ -33,7 +33,7 @@ in
   den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
 
-    homeManager =
+    homeDarwin =
       { config, lib, ... }:
       let
         cfg = config.targets.darwin;

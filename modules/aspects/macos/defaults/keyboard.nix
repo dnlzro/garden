@@ -8,7 +8,7 @@
   den.aspects = lib.setAttrByPath aspectPath {
     includes = [ den.aspects.macos.defaults.apply ];
 
-    homeManager = {
+    homeDarwin = {
       targets.darwin.defaults = {
         NSGlobalDomain = {
           # Disable default text replacements

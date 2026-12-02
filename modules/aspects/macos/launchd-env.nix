@@ -27,11 +27,9 @@ in
   den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
 
+    # Declared on every host, so aspects can set variables unconditionally
     homeManager =
-      { config, lib, ... }:
-      let
-        cfg = config.launchd.envVariables;
-      in
+      { lib, ... }:
       {
         options.launchd.envVariables = lib.mkOption {
           type = with lib.types; attrsOf (either str (listOf str));
@@ -46,7 +44,14 @@ in
           '';
           apply = lib.mapAttrs (_: v: if lib.isList v then lib.concatStringsSep ":" v else v);
         };
+      };
 
+    homeDarwin =
+      { config, lib, ... }:
+      let
+        cfg = config.launchd.envVariables;
+      in
+      {
         config = lib.mkIf (cfg != { }) {
           launchd.agents.setenv = {
             enable = true;

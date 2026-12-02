@@ -9,7 +9,7 @@
   den.aspects = lib.setAttrByPath aspectPath {
     includes = [ den.aspects.macos.defaults.apply ];
 
-    homeManager = {
+    homeDarwin = {
       targets.darwin.defaults."com.apple.dock" = {
         # Don't show files/folders/stacks
         persistent-others = [ ];
