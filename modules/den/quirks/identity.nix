@@ -7,6 +7,9 @@ in
     description = "Author identity (name and email) for version-control tools";
   };
 
+  # Every user must have exactly one identity. Zero or several is an evaluation
+  # error by design, so consumers (apps.git, apps.jj) can safely take
+  # `builtins.head identity`.
   den.policies.single-identity =
     { user, ... }:
     [
