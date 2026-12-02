@@ -89,7 +89,8 @@ let
     2. `home.privateDirectory` sets where `mkPrivateSymlink` keeps private
        files, laid out like this flake (default: unset, which disables
        `mkPrivateSymlink`).
-    3. `checkSymlinkTargets` activation stops the switch when a link target
+    3. `mkSymlink` fails at eval time when its file isn't in this flake.
+    4. `checkSymlinkTargets` activation stops the switch when a link target
        does not exist.
 
     ## New hosts
@@ -254,9 +255,19 @@ let
           # Make an out-of-store symlink from a path literal (inside this flake,
           # which evaluates to a store path), by pointing it at the same path in
           # the _local checkout_ instead
-          lib.file.mkSymlink = path: {
-            source = config.lib.file.mkOutOfStoreSymlink "${cfg.flakeDirectory}/${relativeToFlake "mkSymlink" path}";
-          };
+          #
+          # Fails at eval time if the file isn't in this flake, so a typo (or a
+          # file not yet added to the repo) is caught by `nix flake check`,
+          # rather than at switch time by checkSymlinkTargets
+          lib.file.mkSymlink =
+            path:
+            let
+              rel = relativeToFlake "mkSymlink" path;
+            in
+            if builtins.pathExists path then
+              { source = config.lib.file.mkOutOfStoreSymlink "${cfg.flakeDirectory}/${rel}"; }
+            else
+              throw "mkSymlink: ${rel} doesn't exist in this flake (if it's new, add it to the repo)";
 
           # Like mkSymlink, but the real file lives in the private directory
           # instead; accepts a path or `{ path; initial ? ""; }`
