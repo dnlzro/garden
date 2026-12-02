@@ -94,7 +94,7 @@ in
         app: app.file-types or (throw "file-handlers: ${nameOfAspect app} does not declare `file-types`")
       ) apps;
 
-      homeManager =
+      homeDarwin =
         {
           handled-file-types,
           lib,

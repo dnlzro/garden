@@ -12,7 +12,7 @@
   };
 
   den.aspects = lib.setAttrByPath aspectPath {
-    homeManager =
+    homeDarwin =
       { inputs', ... }:
       {
         imports = [ inputs.pared.homeManagerModules.default ];

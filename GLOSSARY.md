@@ -12,7 +12,7 @@ Terms used here are either Den's (defined as this repo uses them) or this repo's
 
 **User**: A person with an account on one or more **Hosts**, configured through an **Aspect** of the same name. _Avoid_: account
 
-**Class**: The kind of configuration a piece of an **Aspect** is written for, such as `darwin`, `nixos` or `homeManager`. It isn't the same as host vs user. _Avoid_: platform, target
+**Class**: The kind of configuration a piece of an **Aspect** is written for, such as `darwin`, `nixos` or `homeManager`. _Avoid_: platform, target
 
 **Installer image**: The bootable `sapling` image used to install NixOS on a new machine. It's built outside Den, so it isn't a **Host**. _Avoid_: boot medium
 

@@ -8,7 +8,7 @@
   den.aspects = lib.setAttrByPath aspectPath {
     includes = [ den.aspects.macos.defaults.apply ];
 
-    homeManager = {
+    homeDarwin = {
       targets.darwin.defaults = {
         # Always show file extensions
         NSGlobalDomain.AppleShowAllExtensions = true;

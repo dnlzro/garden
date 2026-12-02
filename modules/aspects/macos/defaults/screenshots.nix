@@ -8,7 +8,7 @@
   den.aspects = lib.setAttrByPath aspectPath {
     includes = [ den.aspects.macos.defaults.apply ];
 
-    homeManager = {
+    homeDarwin = {
       targets.darwin.defaults."com.apple.screencapture" = {
         # Copy screenshots to the clipboard instead of saving a file (clipboard
         # history keeps them around if needed)
