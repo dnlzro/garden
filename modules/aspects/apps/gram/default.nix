@@ -15,7 +15,12 @@ in
   den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
 
-    includes = [ den.aspects.integrations.gram-opencode ];
+    includes = with den.aspects; [
+      integrations.gram-opencode
+      # Named in ./settings.jsonc
+      fonts.cultivar
+      fonts.unifora
+    ];
 
     homeManager = { config, pkgs, ... }: {
       home.packages = [ pkgs.gram ];

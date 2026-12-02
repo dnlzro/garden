@@ -1,4 +1,9 @@
-{ aspectPath, lib, ... }:
+{
+  aspectPath,
+  den,
+  lib,
+  ...
+}:
 let
   description = ''
     The Ghostty terminal, with its config symlinked from ./config.ghostty.
@@ -7,6 +12,12 @@ in
 {
   den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
+
+    # Named in ./config.ghostty
+    includes = with den.aspects; [
+      fonts.cultivar
+      fonts.nerd-symbols
+    ];
 
     homeManager = { config, pkgs, ... }: {
       programs.ghostty = {

@@ -1,4 +1,9 @@
-{ aspectPath, lib, ... }:
+{
+  aspectPath,
+  den,
+  lib,
+  ...
+}:
 let
   description = ''
     The Vicinae launcher, with its server running as a launchd agent. Its settings
@@ -9,6 +14,9 @@ in
 {
   den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
+
+    # Named in ./settings.jsonc
+    includes = [ den.aspects.fonts.unifora ];
 
     homeManager =
       {
