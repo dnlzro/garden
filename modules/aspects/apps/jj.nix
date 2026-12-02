@@ -1,15 +1,38 @@
 { aspectPath, lib, ... }: {
   den.aspects = lib.setAttrByPath aspectPath {
     homeManager =
-      { identity, pkgs, ... }:
+      {
+        config,
+        identity,
+        pkgs,
+        user,
+        ...
+      }:
+      let
+        inherit (builtins.head identity) name email;
+      in
       {
         programs.jujutsu = {
           enable = true;
 
           settings = {
-            user = {
-              inherit (builtins.head identity) name email;
+            user = { inherit name email; };
+
+            # Sign with the user's SSH key (see secrets.ssh-keys), only when
+            # pushing. jj rewrites commits often, so signing each rewrite
+            # would be wasted work.
+            signing = {
+              behavior = "drop";
+              backend = "ssh";
+              key = config.age.secrets.ssh-key.path;
+              backends.ssh = {
+                program = lib.getExe' pkgs.openssh "ssh-keygen";
+                allowed-signers = toString (
+                  pkgs.writeText "allowed_signers" "${email} ${builtins.readFile user.keys.ssh.pub}"
+                );
+              };
             };
+            revsets.git-sign-on-push = "~signed() & mine()";
 
             # jj has no hooks, so `jj push` stands in for `jj git push` with a
             # pre-push hook. It runs the repo's pre-push hooks from
