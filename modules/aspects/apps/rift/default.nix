@@ -1,9 +1,9 @@
 { aspectPath, lib, ... }: {
   den.aspects = lib.setAttrByPath aspectPath {
     homeManager =
-      { config, pkgs, ... }:
+      { config, self', ... }:
       let
-        package = pkgs.local.rift-bin;
+        package = self'.packages.rift-bin;
       in
       {
         home.packages = [ package ];

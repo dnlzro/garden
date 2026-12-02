@@ -1,9 +1,9 @@
 { aspectPath, lib, ... }: {
   den.aspects = lib.setAttrByPath aspectPath {
     homeManager =
-      { pkgs, config, ... }:
+      { config, self', ... }:
       {
-        home.packages = [ pkgs.local.t3code-beta-bin ];
+        home.packages = [ self'.packages.t3code-beta-bin ];
 
         # Set environment variables using launchd so the GUI app sees them (not
         # just the wrapped CLI)

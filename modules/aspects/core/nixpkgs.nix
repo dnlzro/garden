@@ -11,12 +11,11 @@ in
 {
   den.aspects = lib.setAttrByPath aspectPath {
     os =
-      { self', options, ... }:
+      { options, ... }:
       {
         config = {
           nixpkgs = {
-            # Provide shared overlays, plus this flake's packages as pkgs.local
-            overlays = [ (_: _: { local = self'.packages; }) ] ++ sharedOverlays;
+            overlays = sharedOverlays;
           };
         }
         # Only set when the home-manager module is imported (i.e., when the host
