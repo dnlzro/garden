@@ -1,6 +1,6 @@
 # 05: Decide which aspect owns `EDITOR`
 
-**Status:** wontfix
+**Status:** resolved
 
 **Related:** [opencode/01: Move the OpenCode/Zed integration out of gram](../../opencode/issues/01-move-opencode-env-out-of-gram.md)
 

@@ -1,6 +1,6 @@
 # 01: Run `nix flake check` on every push
 
-**Status:** wontfix
+**Status:** resolved
 
 **Related:** [verification/07: Build darwin hosts before the update job commits](07-build-darwin-hosts-before-update-commits.md)
 

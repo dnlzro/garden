@@ -1,6 +1,6 @@
 # 01: Add introspection helpers
 
-**Status:** wontfix
+**Status:** resolved
 
 **Source:** a static audit of `8c45267` (formerly TODO.md §11). Unverified: confirm against the current code before acting.
 
