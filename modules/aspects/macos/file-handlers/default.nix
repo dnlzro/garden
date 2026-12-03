@@ -86,11 +86,12 @@ let
   checkEntry =
     entry:
     let
-      keys = builtins.attrNames entry;
       unknown = builtins.attrNames (removeAttrs entry ([ "app" ] ++ flags));
     in
     if !(entry ? app) then
-      throw "file-handlers: a file-types entry is missing `app` (it has ${lib.concatStringsSep ", " keys})"
+      throw "file-handlers: a file-types entry is missing `app`: ${
+        lib.generators.toPretty { multiline = false; } entry
+      }"
     else if unknown != [ ] then
       throw "file-handlers: file-types for ${entry.app} has unknown keys: ${lib.concatStringsSep ", " unknown} (expected app, ${lib.concatStringsSep ", " flags})"
     else
