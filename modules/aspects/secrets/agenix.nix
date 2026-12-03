@@ -88,7 +88,13 @@ let
     your security key plugged in:
 
       age -d -i .secrets/pub/fido2prf.pub modules/hosts/<host>/age-identity.age |
-        ssh root@<host>.local 'umask 077; mkdir -p ${dirOf identityPath}; cat > ${identityPath}'
+        ssh root@<host>.local 'umask 077; mkdir -p ${dirOf identityPath};
+          cat > ${identityPath}.new && [ -s ${identityPath}.new ] &&
+          mv ${identityPath}.new ${identityPath}'
+
+    The old identity is only replaced if decryption worked. The host uses the
+    new one from its next switch, which also checks it against the host's
+    public key.
   '';
 
   identityPath = "/etc/agenix/identity";
