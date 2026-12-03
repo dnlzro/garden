@@ -1,5 +1,6 @@
 {
   aspectPath,
+  garden,
   inputs,
   lib,
   rootPath,
@@ -69,7 +70,7 @@ let
       #
       # NOTE: <rp-id> is any fixed string (e.g. `garden`). Keep it the same
       # forever, since the credential is bound to it.
-      age-plugin-fido2prf --generate <rp-id> > .secrets/pub/fido2prf.pub
+      age-plugin-fido2prf --generate <rp-id> > ${garden.agenix.masterIdentity}
 
     ## Installing a host's key
 
@@ -87,7 +88,7 @@ let
     bootstrap again on hosts that use it. Otherwise, from the devshell, with
     your security key plugged in:
 
-      age -d -i .secrets/pub/fido2prf.pub modules/hosts/<host>/age-identity.age |
+      age -d -i ${garden.agenix.masterIdentity} modules/hosts/<host>/age-identity.age |
         ssh root@<host>.local 'umask 077; mkdir -p ${dirOf identityPath};
           cat > ${identityPath}.new && [ -s ${identityPath}.new ] &&
           mv ${identityPath}.new ${identityPath}'
@@ -97,14 +98,14 @@ let
     public key.
   '';
 
-  identityPath = "/etc/agenix/identity";
+  inherit (garden.agenix) identityPath;
 
   pub = rootPath + "/.secrets/pub";
   # NOTE: This is actually an identity, not a public key; it holds a credential
   # ID and the relying party ID, which are useless without the security key (and
   # its PIN). agenix-rekey warns about identities in the Nix store unless they
   # end in `.pub`.
-  fido2Identity = pub + "/fido2prf.pub";
+  fido2Identity = rootPath + "/${garden.agenix.masterIdentity}";
   backupPubkey = pub + "/backup.pub";
 
   # Configures settings shared by both hosts and users. `dir` names their folder
