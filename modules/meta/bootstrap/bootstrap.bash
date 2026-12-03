@@ -26,7 +26,7 @@ step() {
 # host's public key, then installs it (see "Installing a host's key" in the
 # secrets.agenix description). Does nothing if the right one is already there.
 installIdentity() {
-	local dest=/etc/agenix/identity key
+	local dest=$IDENTITY_PATH key
 
 	[[ -f "$secret" && -f "$pub" ]] ||
 		die "$host has no identity yet; create it with 'agenix generate', then 'agenix rekey'"
@@ -56,7 +56,7 @@ installIdentity() {
 	fi
 }
 
-host="" master=$FLAKE/.secrets/pub/fido2prf.pub
+host="" master=$FLAKE/$MASTER_IDENTITY
 while (($# > 0)); do
 	case "$1" in
 	-i | --identity)

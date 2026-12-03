@@ -109,6 +109,8 @@ in
           # This flake's source, at the revision `nix run` fetched
           FLAKE = "${self}";
           HOST_NAMES = lib.concatMapStringsSep ", " (host: host.name) hosts;
+          IDENTITY_PATH = garden.agenix.identityPath;
+          MASTER_IDENTITY = garden.agenix.masterIdentity;
           PRIVATE_INPUTS = lib.concatStringsSep " " cfg.privateInputs;
         };
         text = selectHost + builtins.readFile ./bootstrap.bash;

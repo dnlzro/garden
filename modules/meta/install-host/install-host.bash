@@ -22,7 +22,7 @@ die() {
 flake_root=${PRJ_ROOT:-}
 [[ -n "$flake_root" ]] || die "run this from the devshell"
 
-master=$flake_root/.secrets/pub/fido2prf.pub
+master=$flake_root/$MASTER_IDENTITY
 while (($# > 0)); do
 	case "$1" in
 	--identity)
@@ -57,11 +57,15 @@ key=$(age -d -i "$master" "$secret")
 # included, so only the identity (and its directory) are private
 files=$(mktemp -d)
 trap 'rm -rf "$files"' EXIT
-install -d -m 755 "$files/etc"
-install -d -m 700 "$files/etc/agenix"
+identity=$files$IDENTITY_PATH
+(
+	umask 022
+	mkdir -p "$(dirname "$identity")"
+)
+chmod 700 "$(dirname "$identity")"
 (
 	umask 077
-	printf '%s\n' "$key" >"$files/etc/agenix/identity"
+	printf '%s\n' "$key" >"$identity"
 )
 
 # Build here, before touching the machine, so a host that can't be built (e.g.,

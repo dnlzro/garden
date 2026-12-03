@@ -56,7 +56,11 @@
           pkgs.nixos-anywhere
           config.packages.age-plugin-fido2prf-fixed
         ];
-        runtimeEnv.HOST_NAMES = lib.concatMapStringsSep ", " (host: host.name) hosts;
+        runtimeEnv = {
+          HOST_NAMES = lib.concatMapStringsSep ", " (host: host.name) hosts;
+          IDENTITY_PATH = garden.agenix.identityPath;
+          MASTER_IDENTITY = garden.agenix.masterIdentity;
+        };
         text = selectHost + builtins.readFile ./install-host.bash;
       };
 
