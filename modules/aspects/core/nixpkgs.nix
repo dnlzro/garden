@@ -24,8 +24,7 @@ in
           # NOTE: Unfree packages aren't allowed globally. Each aspect allows its
           # own with `den.batteries.unfree` (e.g., see apps.obsidian).
           nixpkgs = {
-            # Provide shared overlays. This flake's own packages are reached
-            # through `self'.packages` instead.
+            # Provide shared overlays
             overlays = sharedOverlays;
           };
         }
