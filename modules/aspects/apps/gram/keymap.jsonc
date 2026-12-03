@@ -8,9 +8,6 @@
       // profile picker, move off the active entry and confirm. The picker
       // lists "Disabled" then each profile, opens on the active one, and wraps
       // around, so with a single profile this flips it.
-      //
-      // TODO: Figure out a more robust solution for profile switching by hotkey
-      // (or submit a PR upstream if not possible).
       "cmd-k f": [
         "action::Sequence",
         [
