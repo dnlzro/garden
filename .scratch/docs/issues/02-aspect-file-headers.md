@@ -12,7 +12,7 @@ Originally: add a one-line header to each aspect file naming its concern. Only a
 
 Decided: instead of header comments, every aspect gets a `description`, Den's own aspect attribute (`name` / `description`, see Den's aspects reference), defined in a `let` at the top of the file and inherited into the aspect, as `macos.file-handlers` and `core.xdg` already did.
 
-- The 52 aspects without one now have one: a line or two for most, and the existing header text for the aspects that had a header comment (e.g., `core.comin`, `core.pleasance-key`). Those headers are gone; comments explaining _why_ stay where they were. `_*.nix` helper files (e.g., Zen's `_profiles.nix`) aren't aspects, so they don't get one.
+- The 53 aspects without one now have one: a line or two for most, and the existing header text for the aspects that had a header comment (e.g., `core.comin`, `core.pleasance-key`). Those headers are gone; comments explaining _why_ stay where they were. `_*.nix` helper files (e.g., Zen's `_profiles.nix`) aren't aspects, so they don't get one.
 - New aspects should follow the same pattern.
 
 Checked: rose, rose-linux and aloe evaluate to identical system derivations. `nix flake check` passes.

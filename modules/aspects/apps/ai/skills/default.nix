@@ -4,6 +4,12 @@
   ...
 }:
 let
+  description = ''
+    Agent skills, shared by every agent: each skill in the packs given with the
+    `agent-skills` quirk key is linked into ~/.agents/skills. Fails if two
+    skills have the same name.
+  '';
+
   normalize =
     v:
     {
@@ -46,6 +52,8 @@ in
   '';
 
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     homeManager =
       { agent-skills, ... }:
       let
