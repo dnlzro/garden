@@ -68,8 +68,8 @@ chmod 700 "$(dirname "$identity")"
 	printf '%s\n' "$key" >"$identity"
 )
 
-# Build here, before touching the machine, so a host that can't be built (e.g.,
-# one without a disko layout) fails before anything is wiped
+# Build here, so a host that can't be built (e.g., one without a disko layout)
+# fails before anything is wiped
 nixos-anywhere \
 	--flake "$flake_root#$host" \
 	--extra-files "$files" \
