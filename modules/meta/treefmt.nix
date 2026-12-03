@@ -43,6 +43,7 @@
           };
           statix.enable = true;
         };
+        # Generated files belong to their generators; see files.nix
         settings.excludes = [
           "flake.nix"
           ".agents/**"
