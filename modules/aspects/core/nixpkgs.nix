@@ -5,26 +5,17 @@
   ...
 }:
 let
-  description = ''
-    nixpkgs for every host: this flake's shared overlays, and Home Manager using
-    the host's nixpkgs.
-  '';
 
   # Shared with the flake's own package set (see modules/meta/pkgs.nix)
   sharedOverlays = builtins.attrValues config.flake.overlays;
 in
 {
   den.aspects = lib.setAttrByPath aspectPath {
-    inherit description;
-
     os =
       { options, ... }:
       {
         config = {
-          # NOTE: Unfree packages aren't allowed globally. Each aspect allows its
-          # own with `den.batteries.unfree` (e.g., see apps.obsidian).
           nixpkgs = {
-            # Provide shared overlays
             overlays = sharedOverlays;
           };
         }

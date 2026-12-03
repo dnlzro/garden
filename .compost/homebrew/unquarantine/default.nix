@@ -1,10 +1,11 @@
 { den, ... }:
 let
-  # Remove quarantine from all installed Homebrew cask applications (equivalent to
-  # Homebrew's deprecated `--no-quarantine` flag)
+  # Remove quarantine from all installed Homebrew cask applications (equivalent
+  # to Homebrew's deprecated `--no-quarantine` flag)
   #
-  # NOTE: This is needed to avoid Gatekeeper prompts every time the app is opened, since
-  # non-Homebrew users don't have the required permissions to unset quarantine xattrs.
+  # NOTE: This is needed to avoid Gatekeeper prompts every time the app is
+  # opened, since non-Homebrew users don't have the required permissions to
+  # unset quarantine xattrs
   mkUnquarantine =
     pkgs:
     pkgs.lib.getExe (
@@ -27,11 +28,11 @@ in
     };
 
     provides.to-users.homeManager =
-      # NOTE: `osConfig` is the enclosing darwin config
+      # NOTE: `osConfig` is the enclosing host's nix-darwin config
       { osConfig, pkgs, ... }: {
         programs.fish.functions.brew = ''
-          # Don't require sudo for `brew shellenv`; otherwise, fish always prompts for sudo at
-          # startup
+          # Don't require sudo for `brew shellenv` (otherwise, fish always
+          # prompts for sudo at startup)
           if test "$argv[1]" = shellenv
               if test (count $argv) -eq 1
                   # If no other arguments are specified, get the shellenv for fish
@@ -43,7 +44,7 @@ in
               return
           end
 
-          # Do require sudo for everything else
+          # Require sudo for everything else
           ${runAs osConfig.homebrew.user "brew $argv"}
           set brew_status $status
 

@@ -1,13 +1,6 @@
 { aspectPath, lib, ... }:
-let
-  description = ''
-    bennie, which sets a solid-colour wallpaper that follows light and dark mode.
-  '';
-in
 {
   den.aspects = lib.setAttrByPath aspectPath {
-    inherit description;
-
     homeDarwin =
       {
         config,

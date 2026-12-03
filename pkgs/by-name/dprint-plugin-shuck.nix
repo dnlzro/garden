@@ -1,6 +1,6 @@
-# Same shape as nixpkgs' dprint-plugins.mkDprintPlugin, but defined here
-# manually so that `version`/`src` live in this file and the updateScript can
-# update it
+# NOTE: This is the same shape as nixpkgs' dprint-plugins.mkDprintPlugin, but
+# defined here manually so that `version`/`src` live in this file and the
+# updateScript can update it
 {
   curl,
   dprint,
@@ -23,7 +23,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
   dontUnpack = true;
 
-  # dprint wants plugin paths ending in .wasm, which the store path can't do
   buildPhase = ''
     mkdir -p $out
     cp $src $out/plugin.wasm
@@ -34,7 +33,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     dprint
     writableTmpDirAsHomeHook
   ];
-  # Catch schema mismatches between the plugin and dprint
   installCheckPhase = ''
     runHook preInstallCheck
     mkdir empty && cd empty

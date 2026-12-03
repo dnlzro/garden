@@ -1,5 +1,3 @@
-# Sets up a freshly installed host from this flake; see default.nix.
-
 usage() {
 	cat <<EOF
 Usage: bootstrap [-i <file>] <host>

@@ -1,11 +1,11 @@
-# Installs a NixOS host from this flake onto a machine over SSH, with
+# Installs a NixOS host from this flake onto a machine over SSH using
 # nixos-anywhere (https://github.com/nix-community/nixos-anywhere). This wipes
-# the machine's disks, using the host's disko layout. From the devshell, with
+# the machine's disks using the host's disko layout. From the devshell, with
 # your security key plugged in:
 #
 #   install-host <host> root@<address>
 #
-# The machine can be booted from sapling (see modules/hosts/sapling), or be
+# The machine may be booted from sapling (see modules/hosts/sapling), or be
 # running any Linux that nixos-anywhere can kexec from (e.g., a cloud VM's stock
 # image).
 #
@@ -15,8 +15,8 @@
 # doesn't need the bootstrap (see ../bootstrap). Extra arguments go to
 # nixos-anywhere.
 #
-# NOTE: Once it's installed, the host follows main (see core.comin), so push it,
-# its keys and its rekeyed secrets.
+# NOTE: Once it's installed, the host follows main (see core.comin), so be sure
+# to push it, its keys, and its rekeyed secrets.
 {
   garden,
   lib,

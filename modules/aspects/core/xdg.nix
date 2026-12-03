@@ -28,8 +28,9 @@ in
         # location, pick the XDG one
         home.preferXdgDirectories = true;
 
-        # Programs that only use the XDG directories when told to, including some
-        # that aren't installed yet, so they start out there
+        # Programs that only use the XDG directories when told to
+        #
+        # TODO: Consider making a quirk key for this
         home.sessionVariables = {
           # Go defaults to ~/go for its workspace and module cache
           GOPATH = "${dataHome}/go";
@@ -43,7 +44,6 @@ in
           NPM_CONFIG_CACHE = "${cacheHome}/npm";
           NPM_CONFIG_USERCONFIG = "${configHome}/npm/npmrc";
 
-          # Python 3.13 and later
           PYTHON_HISTORY = "${stateHome}/python_history";
 
           SQLITE_HISTORY = "${stateHome}/sqlite_history";

@@ -23,7 +23,7 @@ in
     lib = lib.mkOption {
       type = lib.types.lazyAttrsOf lib.types.raw;
       default = { };
-      description = "Helper functions specific to this flake, each defined in its own file.";
+      description = "Helper functions specific to this flake.";
     };
   };
 

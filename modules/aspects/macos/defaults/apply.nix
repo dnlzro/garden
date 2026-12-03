@@ -23,7 +23,6 @@ let
       };
   '';
 
-  # Apps that only pick up changes to their domain after a restart
   restartApps = {
     "com.apple.dock" = "Dock";
     "com.apple.finder" = "Finder";
@@ -39,14 +38,12 @@ in
         cfg = config.targets.darwin;
         q = lib.escapeShellArg;
 
-        # Domains Home Manager will write; unset options are null
         writtenDomains =
           settings:
           lib.attrNames (
             lib.filterAttrs (_domain: attrs: lib.filterAttrs (_n: v: v != null) attrs != { }) settings
           );
 
-        # Produce one entry per domain, with the arguments that read it
         domains =
           map (domain: {
             key = domain;
@@ -62,7 +59,7 @@ in
         read = domain: ''"$(/usr/bin/defaults read ${domain.args} 2>/dev/null || true)"'';
       in
       lib.mkIf (domains != [ ]) {
-        # Activation steps share one shell, so the snapshot can stay in a
+        # All activation steps share one shell, so the snapshot can stay in a
         # variable until after the defaults are written
         home.activation.snapshotDarwinDefaults = lib.hm.dag.entryBefore [ "setDarwinDefaults" ] ''
           declare -A oldDarwinDefaults=()

@@ -31,14 +31,12 @@ let
 
   # Fixes for comin on nix-darwin that aren't merged yet (see each file's header
   # for details). Each is skipped once upstream has it. If upstream merges
-  # something different instead, the build fails, and the patch should be
-  # deleted.
+  # something different instead, the build fails.
   darwinPatches = [
     ./patches/darwin-activate-user.patch
     ./patches/darwin-system-profile.patch
   ];
 
-  # comin, with whichever of `darwinPatches` upstream doesn't have yet
   patchedComin =
     pkgs:
     inputs.comin.packages.${pkgs.stdenv.hostPlatform.system}.comin.overrideAttrs (old: {
@@ -83,7 +81,7 @@ in
               url = "ssh://git@github.com/dnlzro/garden.git";
               branches.main.name = "main";
               auth = {
-                # GitHub only accepts SSH as `git`
+                # GitHub only accepts SSH as user `git`
                 username = "git";
                 ssh_deploy_key_path = config.age.secrets.comin-ssh-key.path;
               };
@@ -108,8 +106,8 @@ in
         notifyUser = if lib.length userNames == 1 then lib.head userNames else config.system.primaryUser;
 
         # Shows a macOS notification to `notifyUser` for comin's build and
-        # deploy hooks, which run as root, with COMIN_* variables describing
-        # what happened
+        # deploy hooks, which run as root. COMIN_* variables describe what
+        # happened.
         notify = pkgs.writeShellApplication {
           name = "comin-notify";
           text = ''
@@ -167,7 +165,7 @@ in
           AbandonProcessGroup = true;
         };
         system.activationScripts.preActivation.text = lib.mkIf cfg.enable ''
-          # Only when comin is running this activation (see core.comin)
+          # Only when comin is running this activation
           cominPid=$({ /bin/launchctl list com.github.nlewo.comin 2>/dev/null || true; } |
             sed -n 's/^[[:space:]]*"PID" = \([0-9]*\);$/\1/p')
           if [[ -n "$cominPid" && "$PPID" == "$cominPid" ]]; then

@@ -1,14 +1,6 @@
 { aspectPath, lib, ... }:
-let
-  description = ''
-    The T3 Code desktop app (beta), with auto-update and telemetry turned off, and
-    its settings symlinked from ./settings.json.
-  '';
-in
 {
   den.aspects = lib.setAttrByPath aspectPath {
-    inherit description;
-
     homeManager =
       { config, self', ... }:
       {

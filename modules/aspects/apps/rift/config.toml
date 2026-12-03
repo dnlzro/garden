@@ -1,8 +1,3 @@
-# rift config
-# Based on the bundled rift.default.toml. A custom config replaces the default
-# [keys], so the full keymap has to live here. Symlinked to
-# ~/.config/rift/config.toml by the aspect.
-
 [settings]
 # Animations
 # - animate: master switch for all window animations

@@ -1,12 +1,12 @@
 { den, lib, ... }:
 {
   # Home Manager config that only applies on darwin hosts, and is silently
-  # dropped elsewhere. macOS-only config (all of `macos.*`, and the macOS parts
-  # of other aspects, e.g., apps.git) goes in it instead of `homeManager`, so it
-  # does nothing on Linux hosts.
+  # dropped elsewhere. macOS-only config should usually be declared in this
+  # instead of in the `homeManager` class.
   #
-  # NOTE: Option declarations must stay in `homeManager`, since other aspects
-  # may set them on every host (e.g., see macos.launchd-env).
+  # TIP: It's better to declare options in `homeManager` (even if only
+  # `homeDarwin` uses them) so that other aspects can set them without worrying
+  # about which class to use
   den.classes.homeDarwin.description = "Home Manager modules for darwin hosts";
 
   den.policies.homeDarwin-to-homeManager =

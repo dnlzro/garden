@@ -1,5 +1,3 @@
-# Installs a NixOS host over SSH, with nixos-anywhere; see default.nix.
-
 usage() {
 	cat <<EOF
 Usage: install-host [--identity <file>] <host> <destination> [nixos-anywhere options]

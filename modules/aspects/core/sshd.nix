@@ -5,10 +5,6 @@
   ...
 }:
 let
-  description = ''
-    Key-only SSH on NixOS hosts, with root login for every user's SSH key (see
-    secrets.ssh-keys).
-  '';
 
   # Every user's public SSH key
   userKeys = lib.pipe garden.users [
@@ -19,8 +15,6 @@ let
 in
 {
   den.aspects = lib.setAttrByPath aspectPath {
-    inherit description;
-
     nixos = {
       services.openssh = {
         enable = true;

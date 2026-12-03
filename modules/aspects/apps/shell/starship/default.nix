@@ -1,14 +1,6 @@
 { aspectPath, lib, ... }:
-let
-  description = ''
-    The Starship prompt, with a transient prompt, and its config symlinked from
-    ./starship.toml.
-  '';
-in
 {
   den.aspects = lib.setAttrByPath aspectPath {
-    inherit description;
-
     homeManager =
       { config, ... }:
       {

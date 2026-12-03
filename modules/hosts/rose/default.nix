@@ -15,8 +15,6 @@
         core.comin.nightly
         core.nixbuild
       ]
-      # macOS-only aspects. Their homeManager configs reach this host's users
-      # through `den.batteries.host-aspects` (see the users' aspects).
       ++ [
         (macos.file-handlers [
           apps.gram

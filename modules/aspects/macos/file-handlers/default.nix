@@ -23,7 +23,8 @@ let
       };
 
     `app` is an .app path, or a bundle ID (for apps installed outside Nix).
-    `utis` are uniform type identifiers (see https://developer.apple.com/documentation/uniformtypeidentifiers/system-declared-uniform-type-identifiers).
+    `utis` are uniform type identifiers (see
+    https://developer.apple.com/documentation/uniformtypeidentifiers/system-declared-uniform-type-identifiers).
 
     Then, point this aspect at the aspects that should become handlers:
 
@@ -36,14 +37,14 @@ let
 
     When two aspects declare the same file types, the earlier aspect wins.
 
-    macOS asks for confirmation once per changed type or scheme. Extensions
-    that no app declares a type for are set by extension, without a dialog.
-    Any unchanged associations are skipped.
+    macOS asks for confirmation once per changed type or scheme. Extensions that
+    no app declares a type for are set by extension, without a dialog. Any
+    unchanged associations are skipped.
 
     Other registered copies of each app (same bundle ID) are unregistered, so
     defaults open the copy specified.
 
-    Note: This aspect only selects; it does not include the app aspects
+    NOTE: This aspect only selects; it does not include the app aspects
     themselves.
 
     Associations are set using dutix (https://github.com/jackchuka/dutix).
@@ -66,7 +67,6 @@ let
     let
       inherit (checkEntry entry) app;
     in
-    # Forced first, so an entry whose only lists are misspelled still fails
     builtins.seq app (
       lib.concatMap (flag: map (value: { inherit app flag value; }) (entry.${flag} or [ ])) flags
     );
@@ -77,7 +77,7 @@ let
     "schemes"
   ];
 
-  # Check an entry's shape, so that a typo (e.g., `uti`) fails instead of being
+  # Check an entry's shape so that a typo (e.g., `uti`) fails instead of being
   # silently ignored.
   #
   # NOTE: Entries are checked here, after Den has resolved them, so the error

@@ -3,7 +3,7 @@
 {
   garden.ci.jobs.update = {
     description = "Update flake inputs and packages";
-    # Overnight, well before core.comin.nightly pulls at 03:30.
+    # Runs overnight, well before core.comin.nightly pulls at 03:30
     schedule = "0 0 * * *";
     pushes = true;
     run = "nix run .#update -- --push";

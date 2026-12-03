@@ -1,14 +1,6 @@
 { aspectPath, lib, ... }:
-let
-  description = ''
-    Git, with the user's identity, commits signed with their SSH key, and lazygit
-    (`lg`). On macOS, it also ignores Finder's metadata files.
-  '';
-in
 {
   den.aspects = lib.setAttrByPath aspectPath {
-    inherit description;
-
     homeManager =
       {
         config,
@@ -40,7 +32,9 @@ in
         home.shellAliases.lg = "lazygit";
       };
 
-    # Finder metadata files. jj reads these too, via git's global excludes file.
+    # Ignore Finder metadata files
+    #
+    # NOTE: jj reads these too, via git's global excludes file
     homeDarwin.programs.git.ignores = [
       ".DS_Store"
       "._*"

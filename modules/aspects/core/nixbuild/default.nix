@@ -1,17 +1,10 @@
 { aspectPath, lib, ... }:
 let
-  description = ''
-    Remote builds for aarch64-linux and x86_64-linux on nixbuild.net (see
-    https://docs.nixbuild.net/getting-started/). The nix-daemon logs in with
-    ./ssh-key.age, so ./ssh-key.pub must be added to the nixbuild.net account.
-  '';
 
   hostName = "eu.nixbuild.net";
 in
 {
   den.aspects = lib.setAttrByPath aspectPath {
-    inherit description;
-
     os =
       { config, ... }:
       {

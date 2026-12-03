@@ -42,7 +42,7 @@
     },
   },
 
-  // Hides non-essential UI. Toggled with cmd-k f (see keymap.jsonc), which
+  // Hide non-essential UI. Toggled with cmd-k f (see keymap.jsonc), which
   // relies on this being the only profile.
   "profiles": {
     "Focus": {

@@ -2,12 +2,12 @@
 let
   description = ''
     Set environment variables in the user's launchd session, so GUI apps
-    launched via Finder/Spotlight/Dock see them (shell environment doesn't
-    reach those).
+    launched via Finder/Spotlight/Dock see them (shell environment doesn't reach
+    those).
 
-    This is a per-user, Home Manager equivalent of nix-darwin's
-    `launchd.user.envVariables` (which requires `system.primaryUser`, an option
-    I'd like to avoid setting).
+    NOTE: This is really just a per-user, Home Manager equivalent of
+    nix-darwin's `launchd.user.envVariables` (which requires
+    `system.primaryUser`, an option I'd like to avoid setting).
 
     Configure in the `homeManager` block of an aspect:
 
@@ -27,7 +27,8 @@ in
   den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
 
-    # Declared on every host, so aspects can set variables unconditionally
+    # Declared on every host, so aspects can set variables without checking
+    # whether they're on a Darwin host
     homeManager =
       { lib, ... }:
       {

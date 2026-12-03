@@ -2,7 +2,7 @@
 #
 # Jobs are declared under `garden.ci.jobs` as little more than "run this shell
 # command on this schedule." The actual work should live in flake packages
-# (i.e., used via `nix run .#…`).
+# (i.e., so they can be invoked with `nix run .#<package-name>`).
 #
 # Currently, each job is rendered to a GitHub Actions workflow in
 # .github/workflows (written by `nix run .#write-files`, see ../files.nix). To
@@ -17,7 +17,7 @@
 let
   cfg = config.garden.ci;
 
-  # Renovate bumps these AND the pins in the the rendered workflows (in
+  # Renovate bumps these _and_ the pins in the the rendered workflows (in
   # .github/workflows), so the two stay in sync.
   #
   # See also: /renovate.json
@@ -81,13 +81,13 @@ in
     default = null;
     example = "DEPLOY_KEY";
     description = ''
-      Name of a CI secret holding an SSH private key, loaded into an SSH agent
-      before each job (e.g., a deploy key for fetching a private input).
+      Name of a CI secret holding an SSH private key, so it can be loaded into
+      an SSH agent before each job.
     '';
   };
 
   options.garden.ci.jobs = lib.mkOption {
-    description = "CI jobs, independent of the CI service that runs them.";
+    description = "Generic CI jobs, declared independently of any CI service that might run them.";
     default = { };
     type = lib.types.attrsOf (
       lib.types.submodule {
@@ -95,12 +95,12 @@ in
           description = lib.mkOption { type = lib.types.str; };
           run = lib.mkOption {
             type = lib.types.lines;
-            description = "Shell commands to run from the root of a fresh checkout, with Nix available.";
+            description = "Shell commands to run from the root of a fresh checkout. NOTE: Nix is available.";
           };
           schedule = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
             default = null;
-            description = "Cron expression, in `timezone`. The job can always be started by hand, too.";
+            description = "Cron expression (in `timezone`). NOTE: The job can always be started by hand too.";
           };
           timezone = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
@@ -116,7 +116,7 @@ in
           timeout = lib.mkOption {
             type = lib.types.ints.positive;
             default = 60;
-            description = "Minutes before the job is killed.";
+            description = "Minutes before the job times out and is killed.";
           };
         };
       }
@@ -152,9 +152,10 @@ in
       }
       // {
         # `nix flake check` doesn't evaluate darwinConfigurations by itself, so
-        # this does, for every host on every system.
+        # this forces it.
         #
-        # NOTE: It's evaluation only, so a Linux runner can check a darwin host.
+        # NOTE: It's evaluation only; Linux runners can still check a darwin
+        # host (even if they can't build one).
         checks.eval-configs = pkgs.writeText "eval-configs.json" (
           builtins.toJSON {
             darwin = drvPaths (self.darwinConfigurations or { });

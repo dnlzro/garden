@@ -5,9 +5,13 @@
 }:
 let
   description = ''
-    Agent skills, shared by every agent: each skill in the packs given with the
-    `agent-skills` quirk key is linked into ~/.agents/skills. Fails if two
-    skills have the same name.
+    Install agent skills globally.
+
+    Aspects can produce a pack (i.e., directory) of skills via the
+    `agent-skills` quirk key.
+
+    Skills are linked into the user's `~/.agents/skills` directory. Linking
+    fails if two skills have the same name.
   '';
 
   normalize =
@@ -44,8 +48,8 @@ in
 
       agent-skills = {
         path = "''${inputs.foo}/skills";
-        namespace = "foo";           # optional: prefixes each link name
-        exclude = [ "internal" ];    # optional: omit these skills entirely
+        namespace = "foo";           # Optional: Prefixes each skill name
+        exclude = [ "internal" ];    # Optional: Omit these skills entirely
       };
 
     NOTE: Skills must have unique names across all packs.

@@ -35,8 +35,6 @@ usage_error() {
 	exit 64
 }
 
-## Arguments
-
 scope=all
 commit=0
 push=0
@@ -80,8 +78,7 @@ if [[ $commit -eq 1 ]]; then
 	# working-copy commit
 	[[ ! -d .jj ]] || die "--commit resets the git tree, so it won't run in a jj repo; use a plain git clone"
 	[[ -z $(git status --porcelain) ]] || die "--commit needs a clean working tree"
-	# Fall back to a bot identity when none is configured, by git config or by
-	# the environment (as the CI workflow does)
+	# Fall back to a bot identity when none is configured
 	git config user.name >/dev/null ||
 		export GIT_AUTHOR_NAME="${GIT_AUTHOR_NAME:-update}" GIT_COMMITTER_NAME="${GIT_COMMITTER_NAME:-update}"
 	git config user.email >/dev/null ||
@@ -115,7 +112,6 @@ tree_state() {
 	} | cksum
 }
 
-# Stage everything (a git flake ignores untracked files) and run the checks
 verify() {
 	git add --all
 	if nix flake check --keep-going >"$tmp/check.log" 2>&1; then
@@ -126,9 +122,9 @@ verify() {
 	return 1
 }
 
-# flake-file's auto-follow derives flake.nix's `follows` from flake.lock, so a
-# lock update can leave them stale (an input dropping or gaining a dependency)
-# until flake.nix is regenerated, which relocks to match
+# flake-file's auto-follow feature derives flake.nix's `follows` from
+# flake.lock. Thus, a lock update can leave them stale (an input dropping or
+# gaining a dependency) until flake.nix is regenerated.
 has_write_flake() {
 	local system
 	system=$(nix eval --raw --impure --expr builtins.currentSystem)
@@ -149,10 +145,6 @@ commit_all() {
 	git commit --quiet --message "$1" ${2:+--message "$2"}
 }
 
-## Flake inputs
-
-# Every input, and the ones that can be fetched away from the machine that
-# locked them (not local git+file or path inputs)
 all_inputs() {
 	jq -r '.nodes.root.inputs | to_entries[] | select(.value | type == "string") | .key' flake.lock | sort
 }
@@ -168,7 +160,6 @@ remote_inputs() {
 	' flake.lock | sort
 }
 
-# Which inputs to update: the named ones (checked up front), or all remote ones
 select_inputs() {
 	mapfile -t remote < <(remote_inputs)
 	if [[ ${#names[@]} -eq 0 ]]; then
@@ -185,13 +176,10 @@ select_inputs() {
 	inputs=("${names[@]}")
 }
 
-# What `nix flake update` reported changing
 lock_changes() {
 	grep -E "^. Updated input|^ +('|→)" "$1" | sed -E 's/^. //' || true
 }
 
-# Root inputs whose locked revision differs between the lock file in $1 and the
-# current one, so only the inputs that actually moved get reported
 changed_inputs() {
 	jq -rn --slurpfile old "$1" --slurpfile new flake.lock '
 		def locked($lock; $name): ($lock.nodes[$lock.nodes.root.inputs[$name] // ""] // {}).locked;
@@ -240,9 +228,11 @@ update_inputs() {
 		return
 	}
 
-	# Something in the bulk update breaks the flake; find out what, one input
-	# at a time (nixpkgs first, since most others follow it). Inputs that only
-	# work when updated together get dropped here; bump those by hand.
+	# Something in the bulk update breaks the flake; find out which input it is,
+	# one input at a time.
+	#
+	# NOTE: Inputs that only work when updated together get dropped here. You must
+	# bump those by hand.
 	echo "   bulk update failed; retrying one input at a time"
 	reset_tree
 	local -a ordered=()
@@ -270,9 +260,6 @@ update_inputs() {
 	done
 }
 
-## Packages
-
-# Find the flake's updatable packages and build their update scripts
 discover_packages() {
 	echo ">> finding packages to update"
 	local system expr
@@ -341,8 +328,6 @@ update_packages() {
 	fi
 }
 
-## Main
-
 # Check every name before doing any work
 [[ $scope != pkgs ]] || discover_packages
 [[ $scope != inputs ]] || select_inputs
@@ -358,7 +343,6 @@ fi
 
 [[ $scope == pkgs ]] || update_inputs
 if [[ $scope != inputs ]]; then
-	# After an input update, find packages again against the new lock
 	[[ $scope == all ]] && discover_packages
 	update_packages
 fi

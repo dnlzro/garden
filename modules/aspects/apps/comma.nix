@@ -4,20 +4,12 @@
   inputs,
   ...
 }:
-let
-  description = ''
-    comma (`, <program>`), which runs any program from nixpkgs without installing
-    it, using a prebuilt nix-index database.
-  '';
-in
 {
   # Provide a prebuilt nix-index database, so `comma` doesn't need to index
   # nixpkgs locally before it can find programs
   flake-file.inputs.nix-index-database.url = "github:nix-community/nix-index-database";
 
   den.aspects = lib.setAttrByPath aspectPath {
-    inherit description;
-
     homeManager =
       { pkgs, ... }:
       let

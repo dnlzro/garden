@@ -1,6 +1,5 @@
-# Git hooks, run before pushing by `jj push` (see ../aspects/apps/jj.nix) or
-# `git push`. Entering the devshell links the generated config to
-# .pre-commit-config.yaml and installs the hooks.
+# Git hooks that run before pushing. Entering the devshell links the generated
+# config to .pre-commit-config.yaml and installs the hooks.
 { lib, inputs, ... }: {
   flake-file.inputs.git-hooks-nix.url = "github:cachix/git-hooks.nix";
 
@@ -10,10 +9,13 @@
     { config, ... }:
     lib.optionalAttrs (inputs ? git-hooks-nix) {
       pre-commit = {
+        # Option description:
+        #
         # > Whether to add a derivation to the flake checks. It will perform
         # > the pre-commit checks in nix flake check.
         #
-        # The hooks run `nix flake check`, not the other way around, so there's no reason to have this enabled.
+        # The hooks run `nix flake check`, not the other way around, so there's
+        # no reason to have this enabled.
         check.enable = false;
 
         settings = {

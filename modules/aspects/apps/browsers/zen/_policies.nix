@@ -49,9 +49,9 @@
     # Prevent the built-in VPN from being available
     IPProtectionAvailable = false;
     NewTabPage = false;
-    # NOTE: No `NoDefaultBookmarks`, since it would stop the declared bookmarks
-    # from being imported (Home Manager sets it to false when there are any).
-    # They replace the default bookmarks anyway.
+    # NOTE: We don't specify `NoDefaultBookmarks`, since that would stop the
+    # declared bookmarks from being imported. They replace the default bookmarks
+    # anyway.
     OfferToSaveLogins = false;
     PasswordManagerEnabled = false;
     SearchEngines = {
@@ -98,7 +98,7 @@
             "zen-workspaces-button"
           ];
         };
-        # Needs to be set high to apply correctly
+        # AFAIK, this needs to be set high to apply correctly
         currentVersion = 999;
       };
       # Ctrl+Tab in most-recently-used order

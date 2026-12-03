@@ -5,7 +5,7 @@ in
 {
   programs.zen-browser.profiles = {
     Default = {
-      # NOTE: id of 0 makes a profile the default
+      # NOTE: An id of 0 makes a profile the default
       id = 0;
 
       settings = {
@@ -27,7 +27,7 @@ in
         "devtools.chrome.enabled" = true;
         # Load chrome/userChrome.css (symlinked below)
         "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
-        # Container tabs jump to the space using that container (e.g., Work)
+        # Container tabs jump to the space using that container
         "zen.workspaces.force-container-workspace" = true;
       };
 
@@ -57,9 +57,7 @@ in
         };
       };
 
-      # URL -> space rules, set on each space (`spaces.<name>.routes`). Private
-      # ones are added by pleasance.
-      # NOTE: Routes are only written while Zen is closed
+      # URL-to-space routing rules, set on each space (`spaces.<name>.routes`)
       spaceRouting.force = true;
 
       pinsForce = true;
@@ -87,7 +85,6 @@ in
     };
   };
 
-  # Symlink, so changes apply without a rebuild (just restart Zen)
   home.file."${zen.profilesPath}/${zen.profiles.Default.path}/chrome/userChrome.css" =
     config.lib.file.mkSymlink ./userChrome.css;
 }

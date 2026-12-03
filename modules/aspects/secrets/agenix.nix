@@ -345,9 +345,9 @@ let
       checkAgenixTargets
     '';
 
-  # Fails activation if the host's identity is missing, or isn't the one its
+  # Fails activation if the host's identity is missing or isn't the one its
   # public key belongs to (e.g. it was regenerated). Otherwise, agenix would
-  # skip every secret, and only say so in its own logs.
+  # skip every secret.
   checkIdentity =
     {
       host,
@@ -424,7 +424,7 @@ in
             help = "Edit, generate, and rekey secrets";
           }
         ];
-        # Stage new and rekeyed secrets, so the flake can see them
+        # Stage new and rekeyed secrets so the flake can see them
         env = [
           {
             name = "AGENIX_REKEY_ADD_TO_GIT";

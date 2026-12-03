@@ -1,10 +1,8 @@
-# Allow declarative configuration of users as admins in nix-darwin
 { den, lib, ... }: {
   den.aspects.core.users.is-admin = {
     darwin =
       { config, ... }:
       let
-        # Ignore users that don't have isAdmin set at all
         users = lib.filterAttrs (_: user: user.isAdmin != null) config.users.users;
 
         grantAdmin =

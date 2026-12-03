@@ -25,7 +25,6 @@ in
     };
   };
 
-  # Define homebrew class for other aspects to contribute to (adding brews and casks)
   den.classes.homebrew = { };
 
   den.policies.homebrew-to-darwin = _: [

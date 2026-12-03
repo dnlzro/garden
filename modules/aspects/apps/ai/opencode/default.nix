@@ -4,18 +4,10 @@
   lib,
   ...
 }:
-let
-  description = ''
-    OpenCode (v2, from llm-agents), with Claude models through Claude Code, the
-    shared ../AGENTS.md, fish completions, and no background server.
-  '';
-in
 {
   flake-file.inputs.llm-agents.url = "github:numtide/llm-agents.nix";
 
   den.aspects = lib.setAttrByPath aspectPath {
-    inherit description;
-
     includes = [ den.aspects.integrations.gram-opencode ];
 
     homeManager =

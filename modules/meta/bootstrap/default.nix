@@ -1,14 +1,14 @@
 # Sets up a freshly installed host from this flake, on the host itself. Once
-# its OS is installed (and, on NixOS, once its users exist), run this as root,
+# its OS is installed (and, on NixOS, once its users exist), run this as root
 # with your security key plugged in:
 #
 #   sudo nix run github:dnlzro/garden#bootstrap \
 #     --override-input pleasance path:/var/empty -- <host>
 #
-# (The override is because evaluating this flake fetches pleasance, which the
-# host can't do yet.)
+# NOTE: The override is because evaluating this flake fetches pleasance, which
+# the host can't do yet if it hasn't been bootstrapped.
 #
-# It:
+# The script:
 #
 # 1. Installs the host's agenix identity (see secrets.agenix), decrypting it
 #    with your security key. Skipped if it's already in place.
@@ -20,18 +20,19 @@
 # Then, at sign-in, each user's checkouts (this flake and pleasance) are cloned
 # with their own SSH key (see core.checkouts).
 #
-# It's safe to run again if it stops partway, or to replace the host's identity.
+# It's safe to run again if it stops partway, or to replace the host's current
+# identity.
 #
 # NOTE: This is for hosts that run their own OS installer (macOS, Asahi). NixOS
-# hosts installed with `install-host` (see ../install-host) don't need it:
+# hosts installed with `install-host` (see ../install-host) don't need it, since
 # their identity is copied onto the new disk, and their configuration is built
 # where pleasance can be fetched.
 #
 # NOTE: Everything comes from the revision that `nix run` fetched (main, by
-# default), so push the host, its keys and its rekeyed secrets first.
+# default). You should push the host, its keys, and its rekeyed secrets first.
 #
-# NOTE: On macOS, it needs Nix installed, and runs `darwin-rebuild` from this
-# flake's nix-darwin, so it works before nix-darwin is installed.
+# NOTE: On macOS, it only needs Nix installed; it runs `darwin-rebuild` from
+# this flake's nix-darwin, so it works before nix-darwin is installed.
 {
   config,
   garden,
@@ -50,8 +51,8 @@ in
     default = [ ];
     description = ''
       Inputs a new host can't fetch until it has switched once (e.g., private
-      repos it fetches with credentials from agenix). The bootstrap's first
-      switch replaces each with an empty directory.
+      repos that are fetched with credentials from agenix). The bootstrap's
+      first switch replaces each with an empty directory.
     '';
   };
 
@@ -63,7 +64,6 @@ in
       ...
     }:
     let
-      # The bootstrap runs on the host itself, so only this system's hosts
       hosts = lib.filter (host: host.system == system) garden.hosts;
 
       rebuild =
@@ -77,11 +77,11 @@ in
       # password
       requiredUsers = host: lib.optionals (host.class == "nixos") (lib.attrNames host.users);
 
-      # Relative to the flake's root, and resolved at runtime, since a host's
+      # Relative to the flake's root and resolved at runtime, since a host's
       # identity may not exist yet
       relative = path: lib.removePrefix "${toString rootPath}/" (toString path);
 
-      # Sets `rebuild`, `users`, `secret` and `pub` for a host
+      # Sets `rebuild`, `users`, `secret`, and `pub` for a host
       selectHost = ''
         selectHost() {
           case "$1" in
@@ -106,7 +106,7 @@ in
           config.packages.age-plugin-fido2prf-fixed
         ];
         runtimeEnv = {
-          # This flake's source, at the revision `nix run` fetched
+          # This flake's source at the revision `nix run` fetched
           FLAKE = "${self}";
           HOST_NAMES = lib.concatMapStringsSep ", " (host: host.name) hosts;
           IDENTITY_PATH = garden.agenix.identityPath;

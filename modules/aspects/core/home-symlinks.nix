@@ -11,14 +11,16 @@ let
 
     ## Motivation
 
-    Home Manager's `lib.file.mkOutOfStoreSymlink` creates symlinks to files that are potentially outside of the Nix store. But when used with a relative path, for example
+    Home Manager's `lib.file.mkOutOfStoreSymlink` creates symlinks to files
+    that are potentially outside of the Nix store. But when used with a
+    relative path, for example...
 
-    xdg.configFile."my-app/settings.json" =
-      config.lib.file.mkOutOfStoreSymlink ./settings.json;
+      xdg.configFile."my-app/settings.json" =
+        config.lib.file.mkOutOfStoreSymlink ./settings.json;
 
-    the resulting symlink will point to a path in the Nix store. The Nix store
-    is read-only, so this leaves you with a file that can only be changed by a
-    rebuild.
+    ...the resulting symlink will point to a path in the Nix store. The Nix
+    store is read-only, so this leaves you with a file that can only be changed
+    by a rebuild.
 
     This aspect instead links to the file in your local flake checkout, so the
     symlink target stays editable without a rebuild, yet can still be version-
@@ -29,21 +31,22 @@ let
     Tell it where your flake is checked out (unless you've already set
     `programs.nh.flake`, see below):
 
-       homeManager = { config, ... }: {
-         home.flakeDirectory = "''${config.home.homeDirectory}/nix-config";
-       };
+      homeManager = { config, ... }: {
+        home.flakeDirectory = "''${config.home.homeDirectory}/nix-config";
+      };
 
     Then include it:
 
-       # for one user
-       den.aspects.my-user.includes = [ den.aspects.core.home-symlinks ];
+      # for one user
+      den.aspects.my-user.includes = [ den.aspects.core.home-symlinks ];
 
-       # or globally
-       den.default.includes = [ den.aspects.core.home-symlinks ];
+      # or globally
+      den.default.includes = [ den.aspects.core.home-symlinks ];
 
     Then, in the `homeManager` block of your aspect:
 
-       xdg.configFile."my-app/settings.json" = config.lib.file.mkSymlink ./settings.json;
+      xdg.configFile."my-app/settings.json" =
+        config.lib.file.mkSymlink ./settings.json;
 
     ## Private files
 
@@ -51,17 +54,17 @@ let
     font files, use `mkPrivateSymlink` instead. Note: "Private" (unpublished) is
     distinct from "secret" (encrypted).
 
-       xdg.configFile."my-app/contacts.json" =
-         config.lib.file.mkPrivateSymlink ./contacts.json;
+      xdg.configFile."my-app/contacts.json" =
+        config.lib.file.mkPrivateSymlink ./contacts.json;
 
     This needs `home.privateDirectory` to be set to a directory laid out like
     this flake. Usually, this is the checkout of a separate, unpublished repo:
 
-       home.privateDirectory = "''${config.home.homeDirectory}/nix-private";
+      home.privateDirectory = "''${config.home.homeDirectory}/nix-private";
 
-    The real file lives in `home.privateDirectory`, at the same relative path
-    it would have in this flake. So in the example above, the symlink target is
-    `nix-private/modules/aspects/my-app/contacts.json`.
+    The real file will live in in `home.privateDirectory`, at the same relative
+    path it would have in this flake. So in the example above, the symlink
+    target is `nix-private/modules/aspects/my-app/contacts.json`.
 
     On switch:
 
@@ -72,28 +75,31 @@ let
        link is also listed in a managed block in `.git/info/exclude`, so it
        won't be tracked.
     3. Links that are no longer used are removed. The private files they
-       pointed to are left alone.
+       used to point to are left alone.
 
     To give a newly created private file some starting content:
 
-       config.lib.file.mkPrivateSymlink {
-         path = ./contacts.json;
-         initial = "{}";
-       };
+      config.lib.file.mkPrivateSymlink {
+        path = ./contacts.json;
+        initial = "{}";
+      };
 
-    ## Options and checks
+    ## Options
 
-    1. `home.flakeDirectory` sets this flake's local checkout path. Required,
+    1. `home.flakeDirectory` sets this flake's local checkout path. Required
        unless `programs.nh.flake` is set to an absolute path, in which case
        that is used.
     2. `home.privateDirectory` sets where `mkPrivateSymlink` keeps private
        files, laid out like this flake (default: unset, which disables
        `mkPrivateSymlink`).
-    3. `mkSymlink` fails at eval time when its file isn't in this flake.
-    4. `checkSymlinkTargets` activation stops the switch when a link target
+
+    ## Checks
+
+    1. `mkSymlink` fails at eval time when its file isn't in this flake.
+    2. `checkSymlinkTargets` activation stops the switch when a link target
        does not exist.
 
-    ## New hosts
+    ## Installing new hosts
 
     If the flake or private directory is also in `home.checkouts` (see
     core.checkouts) and isn't cloned yet, that isn't an error: the switch
@@ -143,7 +149,7 @@ let
         # Bash associative array literal, `[key]=value ...`
         bashAssoc = f: lib.concatMapStringsSep " " (l: "[${q l.link}]=${q (f l)}") links;
 
-        # Every private link in the flake checkout, with absolute paths
+        # Every private link in the flake checkout
         links = map (f: {
           link = "${cfg.flakeDirectory}/${f.rel}";
           target = "${cfg.privateDirectory}/${f.rel}";
@@ -164,8 +170,6 @@ let
         # start working once it's cloned.
         checkoutPaths = map (c: c.path) (lib.attrValues (config.home.checkouts or { }));
 
-        # Prints the checkout that $1 is in, and succeeds, if that checkout
-        # isn't cloned yet
         pendingCheckoutFn = ''
           pendingCheckout() {
             local checkout
@@ -185,8 +189,6 @@ let
           flakeDir=${q cfg.flakeDirectory}
           declare -A wantedLinks=(${bashAssoc (l: l.target)})
 
-          # ownedLinks[link]=target for each private link in the previous
-          # generation
           declare -A ownedLinks=()
           oldManifest="''${oldGenPath:-}/${manifestName}"
           if [[ -n "''${oldGenPath:-}" && -f "$oldManifest" ]]; then
@@ -202,7 +204,6 @@ let
           }
         '';
 
-        # Escape gitignore glob characters, anchor at the repo root
         excludeLines = map (f: "/${lib.escape [ "\\" "*" "?" "[" ] f.rel}") privateFiles;
         excludeBlock = pkgs.writeText "home-symlinks-exclude" (
           lib.optionalString (privateFiles != [ ]) ''
@@ -254,11 +255,11 @@ let
         config = {
           # Make an out-of-store symlink from a path literal (inside this flake,
           # which evaluates to a store path), by pointing it at the same path in
-          # the _local checkout_ instead
+          # the _local checkout_ instead.
           #
           # Fails at eval time if the file isn't in this flake, so a typo (or a
           # file not yet added to the repo) is caught by `nix flake check`,
-          # rather than at switch time by checkSymlinkTargets
+          # rather than at switch time by checkSymlinkTargets.
           lib.file.mkSymlink =
             path:
             let
@@ -309,7 +310,7 @@ let
                   continue
                 fi
 
-                # Once it's cloned, the private file is either in it, or
+                # Once it's cloned, the private file is either in it, or it will
                 # created on the next switch
                 if checkout=$(pendingCheckout "$target"); then
                   warnEcho "preparePrivateFiles: $checkout isn't cloned yet, so $target isn't created"
@@ -331,7 +332,7 @@ let
             ln -s ${manifest} $out/${manifestName}
           '';
 
-          # Always runs, even with private files turned off, so links from the
+          # Always runs (even with private files turned off) so links from the
           # previous generation get cleaned up
           home.activation.linkPrivateFiles = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
             ${prelude}
@@ -441,7 +442,7 @@ let
                 exit $exitCode
               '';
             in
-            # NOTE: newGenPath points at the generation _about_ to be linked
+            # NOTE: newGenPath points at the generation that _will_ be linked
             ''
               bash ${check} "$(readlink -e "$newGenPath/home-files")" || exit 1
             ''

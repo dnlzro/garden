@@ -4,19 +4,11 @@
   lib,
   ...
 }:
-let
-  description = ''
-    The Gram editor (a Zed fork), as EDITOR and VISUAL, with its settings and
-    keymap symlinked. On macOS, its data lives in $XDG_DATA_HOME/gram, as on Linux.
-  '';
-in
 {
   den.aspects = lib.setAttrByPath aspectPath {
-    inherit description;
-
     includes = with den.aspects; [
       integrations.gram-opencode
-      # Named in ./settings.jsonc
+      # Fonts are named in ./settings.jsonc
       fonts.cultivar
       fonts.unifora
     ];
@@ -52,11 +44,11 @@ in
 
     # Gram keeps its data (database, extensions, etc.) in `$XDG_DATA_HOME/gram`
     # on Linux, but `~/Library/Application Support/Gram` on macOS. Link the
-    # latter to the former, so it's in the same place everywhere.
+    # latter to the former, so it's in the same place on all systems.
     #
     # NOTE: Gram's `--user-data-dir` flag would also move its config out of
     # `~/.config/gram`, and isn't passed when Gram is opened from the Dock or
-    # Finder, so a symlink is the only option
+    # Finder. Therefore, a symlink is the only viable option.
     homeDarwin =
       { config, lib, ... }:
       let
@@ -68,7 +60,7 @@ in
 
         # Runs before the checks, since the link's target must exist for
         # checkSymlinkTargets to pass, and Home Manager won't replace an
-        # existing directory with a link. Moves data from before the link, once.
+        # existing directory with a link
         home.activation.moveGramData =
           lib.hm.dag.entryBefore [ "checkSymlinkTargets" "checkLinkTargets" ]
             ''

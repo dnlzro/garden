@@ -15,8 +15,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
   sourceRoot = ".";
 
-  # Older releases tar the binary under the CI runner's full build path, so
-  # look it up by name instead of assuming where it sits
   installPhase = ''
     runHook preInstall
     install -Dm755 "$(find . -type f -name bennie)" $out/bin/bennie

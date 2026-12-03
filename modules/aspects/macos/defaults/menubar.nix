@@ -4,15 +4,8 @@
   lib,
   ...
 }:
-let
-  description = ''
-    The menu bar: auto-hidden, without the Spotlight or input menu icons.
-  '';
-in
 {
   den.aspects = lib.setAttrByPath aspectPath {
-    inherit description;
-
     includes = [ den.aspects.macos.defaults.apply ];
 
     homeDarwin = {

@@ -1,6 +1,6 @@
 { inputs, ... }: {
   imports = [
-    # Use flake-file with:
+    # Enables flake-file with:
     # - flake-parts, for modular configuration
     # - import-tree, for automatically importing all files under /modules
     inputs.flake-file.flakeModules.dendritic
@@ -8,7 +8,7 @@
     inputs.flake-file.flakeModules.auto-follow
   ];
 
-  # Separate outputs to keep flake.nix lean
+  # Separate outputs, keeping flake.nix lean
   flake-file.outputs = ''
     inputs: import ./outputs.nix inputs
   '';

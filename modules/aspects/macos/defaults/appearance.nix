@@ -4,17 +4,8 @@
   lib,
   ...
 }:
-let
-  description = ''
-    Appearance: automatic light and dark mode, a grey accent colour, tinted icons,
-    small sidebar icons, no wallpaper tinting, and scrollbars only while
-    scrolling.
-  '';
-in
 {
   den.aspects = lib.setAttrByPath aspectPath {
-    inherit description;
-
     includes = [ den.aspects.macos.defaults.apply ];
 
     homeDarwin = {

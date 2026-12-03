@@ -16,11 +16,10 @@ let
 
   hour = 3;
   minute = 30;
-  # On battery power, skip the night below this charge (%)
+  # Skip if on battery power and below this charge (%)
   minBattery = 50;
 
   pad = lib.fixedWidthNumber 2;
-  # Five minutes early, wrapping around midnight
   wakeAt =
     let
       total = lib.mod (hour * 60 + minute - 5 + 1440) 1440;
@@ -56,18 +55,14 @@ in
           runtimeEnv = {
             LABEL = label;
             MIN_BATTERY = toString minBattery;
-            # Idle for a poll period, plus some to fetch, rounded up to the
-            # script's 10-second checks
             IDLE_SECONDS = toString ((pollPeriod + 30 + 9) / 10 * 10);
-            # core.comin's notifier, which already sends build and deploy hooks
             NOTIFY = cfg.postBuildCommand;
           };
           text = builtins.readFile ./nightly.bash;
         };
       in
       lib.optionalAttrs (inputs ? comin) {
-        # Only started by the job below. Activation reloads comin when its plist
-        # changes; this also keeps that from starting it.
+        # Only start comin via the job below
         launchd.daemons.comin.serviceConfig = {
           KeepAlive = lib.mkForce false;
           RunAtLoad = lib.mkForce false;
@@ -76,8 +71,6 @@ in
         environment.systemPackages = [ nightly ];
 
         launchd.daemons.comin-nightly.serviceConfig = {
-          # Through the current system's profile, so the plist (and so the
-          # job, which activation would reload) only changes with the time
           ProgramArguments = [
             "/usr/bin/caffeinate"
             "-i"
@@ -94,16 +87,15 @@ in
           StandardErrorPath = "/var/log/comin.log";
         };
 
-        # Note this replaces any other `pmset repeat` schedule. When removing
+        # NOTE: This replaces any other `pmset repeat` schedule. When removing
         # this aspect, clear it with `sudo pmset repeat cancel`.
         system.activationScripts.postActivation.text = ''
           pmset repeat wakeorpoweron MTWRFSU ${wakeAt}
         '';
 
-        # newsyslog rotates by renaming, and comin keeps writing to the file it
-        # was started with. That's fine here, since comin only runs at night
-        # and starts afresh each time. Not compressed, so anything still
-        # written to the rotated file stays readable.
+        # NOTE: newsyslog rotates by renaming, and comin keeps writing to the
+        # file it was started with. That's fine here, since comin only runs at
+        # night and starts afresh each time.
         environment.etc."newsyslog.d/comin.conf".text = ''
           # logfilename      [owner:group] mode count size when flags
           /var/log/comin.log               644  7     1024 *    -

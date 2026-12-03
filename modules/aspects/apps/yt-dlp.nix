@@ -1,14 +1,6 @@
 { aspectPath, lib, ... }:
-let
-  description = ''
-    yt-dlp (`yt`), with the bgutil PO token provider so YouTube downloads keep
-    working, and defaults that embed metadata, chapters and thumbnails.
-  '';
-in
 {
   den.aspects = lib.setAttrByPath aspectPath {
-    inherit description;
-
     homeManager =
       { pkgs, ... }:
       let

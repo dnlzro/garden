@@ -26,7 +26,7 @@ in
     inputs ? pkgs-by-name-for-flake-parts
   ) inputs.pkgs-by-name-for-flake-parts.flakeModule;
 
-  # Overlays are also applied to every host's nixpkgs; see
+  # NOTE: Overlays are also applied to every host's nixpkgs; see
   # modules/aspects/core/nixpkgs.nix
   flake = { inherit overlays; };
 

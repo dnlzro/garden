@@ -5,9 +5,6 @@
   ...
 }:
 let
-  description = ''
-    The trackpad: tap to click, no Force Click, and silent clicking.
-  '';
 
   tapToClick = {
     name = "tap-to-click";
@@ -32,8 +29,6 @@ let
 in
 {
   den.aspects = lib.setAttrByPath aspectPath {
-    inherit description;
-
     includes = [
       den.aspects.macos.defaults.apply
       tapToClick

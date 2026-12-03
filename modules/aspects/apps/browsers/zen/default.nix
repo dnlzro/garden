@@ -5,11 +5,6 @@
   ...
 }:
 let
-  description = ''
-    The Zen browser (beta, renamed to plain "Zen"), with its add-ons, bookmarks,
-    policies and profiles set by Home Manager. Bookmarks added in Zen itself are
-    overwritten on each switch.
-  '';
 
   # Rename the app to "Zen", so it isn't "Zen Browser (Beta)"
   zenPackage =
@@ -22,25 +17,23 @@ let
 in
 {
   flake-file.inputs = {
-    # The beta branch only moves on beta releases (main also gets twilight bumps)
+    # The beta branch only moves on beta releases (whereas main also gets
+    # twilight bumps, so it churns more)
     zen-browser.url = "github:0xc000022070/zen-browser-flake/beta";
     firefox-addons.url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
   };
 
   den.aspects = lib.setAttrByPath aspectPath {
-    inherit description;
-
     homeManager =
       { config, inputs', ... }:
       {
         imports = [
           inputs.zen-browser.homeModules.beta
           ./_addons.nix
-          # NOTE: Nearly all profile options (bookmarks, settings, containers, etc.)
-          # come from Home Manager's Firefox module, which Zen's module imports.
-          # Zen-specific ones (spaces, pins, sessions) come from Zen's own module.
-          # `force = true` overwrites the browser's bookmarks on each rebuild, so
-          # bookmarks added in Zen are lost.
+          # NOTE: Nearly all profile options (bookmarks, settings, containers,
+          # etc.) come from Home Manager's Firefox module, which Zen's module
+          # imports. Zen-specific ones (spaces, pins, sessions) come from Zen's
+          # own module.
           ./_bookmarks.nix
           ./_policies.nix
           ./_profiles.nix

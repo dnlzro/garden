@@ -1,4 +1,4 @@
-# Inject nix-update-script's --flake option here so it applies to all local
+# Inject nix-update-script's --flake option here so it applies to _all_ local
 # packages. This allows packages stay nixpkgs-compatible, since they don't need
 # to specify --flake themselves.
 final: _prev: {

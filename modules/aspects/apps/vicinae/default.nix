@@ -4,18 +4,9 @@
   lib,
   ...
 }:
-let
-  description = ''
-    The Vicinae launcher, with its server running as a launchd agent. Its settings
-    and scripts are symlinked from here, and its snippets from pleasance's
-    checkout.
-  '';
-in
 {
   den.aspects = lib.setAttrByPath aspectPath {
-    inherit description;
-
-    # Named in ./settings.jsonc
+    # Font is named in ./settings.jsonc
     includes = [ den.aspects.fonts.unifora ];
 
     homeManager =
@@ -50,7 +41,6 @@ in
         xdg.configFile."vicinae/settings.json" = mkSymlink ./settings.jsonc;
         xdg.dataFile."vicinae/scripts" = mkSymlink ./scripts;
 
-        # Snippets include some personal info, so they're private
         xdg.dataFile."vicinae/snippets/snippets.json" = mkPrivateSymlink ./snippets.json;
       };
   };

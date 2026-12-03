@@ -2,12 +2,12 @@
   {
     "context": "Workspace",
     "bindings": {
-      // Toggles the "Focus" settings profile.
+      // Toggles the "Focus" settings profile
       //
-      // NOTE: Gram has no action to switch to a named profile, so open the
-      // profile picker, move off the active entry and confirm. The picker
-      // lists "Disabled" then each profile, opens on the active one, and wraps
-      // around, so with a single profile this flips it.
+      // NOTE: Gram has no action to switch to a named profile. The picker
+      // lists "Disabled" followed by each profile, opens on the active one,
+      // and wraps around. So when there's only one profile, this sequence
+      // toggles it.
       "cmd-k f": [
         "action::Sequence",
         [

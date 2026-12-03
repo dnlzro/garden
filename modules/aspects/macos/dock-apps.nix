@@ -25,7 +25,8 @@ let
         (den.aspects.macos.dock-apps [ den.aspects.apps.foo ])
       ];
 
-    This aspect only selects; it does not include the app aspects themselves. i.e., include them normally so they stay installed even when unpinned.
+    This aspect only selects; it does not include the app aspects themselves.
+    i.e., include them normally so they stay installed even when unpinned.
 
     Docked apps are set through Home Manager, so each user pins their own apps.
   '';

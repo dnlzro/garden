@@ -4,16 +4,8 @@
   lib,
   ...
 }:
-let
-  description = ''
-    Screenshots: copied to the clipboard instead of saved, without window
-    shadows.
-  '';
-in
 {
   den.aspects = lib.setAttrByPath aspectPath {
-    inherit description;
-
     includes = [ den.aspects.macos.defaults.apply ];
 
     homeDarwin = {

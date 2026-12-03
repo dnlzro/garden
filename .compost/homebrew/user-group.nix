@@ -31,9 +31,10 @@
 
         # Disable sudo prompt for Homebrew user
         #
-        # NOTE: I think this is fine because it's not possible to interactively login as the
-        # Homebrew user. i.e., the only way to use the account in the first place is via `sudo`, so
-        # there's no point in prompting for a password again.
+        # NOTE: I don't think this compromises on security because it's not
+        # possible to interactively login as the Homebrew user. i.e., the only
+        # way to use the account in the first place is via `sudo`, so there's no
+        # point in prompting for a password again.
         security.sudo.extraConfig = ''
           ${name}	ALL=(ALL) NOPASSWD:ALL
         '';

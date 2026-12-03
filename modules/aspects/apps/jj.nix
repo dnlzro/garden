@@ -1,15 +1,6 @@
 { aspectPath, lib, ... }:
-let
-  description = ''
-    Jujutsu (jj), with the user's identity, commits signed with their SSH key when
-    pushed, and a `jj push` alias that runs the repo's pre-push hooks first. Also
-    jjui, with `jj push` bound to `x p`.
-  '';
-in
 {
   den.aspects = lib.setAttrByPath aspectPath {
-    inherit description;
-
     homeManager =
       {
         config,
@@ -28,9 +19,10 @@ in
           settings = {
             user = { inherit name email; };
 
-            # Sign with the user's SSH key (see secrets.ssh-keys), only when
-            # pushing. jj rewrites commits often, so signing each rewrite
-            # would be wasted work.
+            # Sign with the user's SSH key (see secrets.ssh-keys) when pushing
+            #
+            # NOTE: jj rewrites commits often, so signing each rewrite would be
+            # wasted work
             signing = {
               behavior = "drop";
               backend = "ssh";
@@ -44,9 +36,9 @@ in
             };
             revsets.git-sign-on-push = "~signed() & mine()";
 
-            # jj has no hooks, so `jj push` stands in for `jj git push` with a
-            # pre-push hook. It runs the repo's pre-push hooks from
-            # .pre-commit-config.yaml first. Repos without one push as usual.
+            # jj has no hooks, so `jj push` is a shortcut for `jj git push` with
+            # a pre-push hook. It runs the repo's pre-push hooks from
+            # .pre-commit-config.yaml. Repos without that still push as usual.
             aliases.push = [
               "util"
               "exec"
@@ -60,7 +52,7 @@ in
         programs.jjui = {
           enable = true;
 
-          # Surface `jj push` (the alias defined above) in jjui
+          # Surface `jj push` (the alias defined above) in jjui too
           settings = {
             actions = [
               {

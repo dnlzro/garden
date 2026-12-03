@@ -1,8 +1,6 @@
 { den, ... }: {
   den.aspects.daniel = {
     includes = [
-      # Also brings in each host's homeManager configs (e.g., macOS-only
-      # aspects on rose)
       den.batteries.host-aspects
       (den.batteries.user-shell "fish")
     ]

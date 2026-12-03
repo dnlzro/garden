@@ -4,19 +4,11 @@
   lib,
   ...
 }:
-let
-  description = ''
-    Obsidian, with settings (hotkeys and appearance) shared by every vault in
-    ~/notes. Each vault's `.obsidian/` gets links to them on activation.
-  '';
-in
 {
   den.aspects = lib.setAttrByPath aspectPath {
-    inherit description;
-
     includes = with den.aspects; [
       (den.batteries.unfree [ "obsidian" ])
-      # Named in ./appearance.json
+      # Fonts are named in ./appearance.json
       fonts.cultivar
       fonts.unifora
     ];
@@ -55,7 +47,7 @@ in
 
               [[ "$(readlink "$link" 2>/dev/null)" == "$target" ]] && continue
 
-              # Don't clobber settings a vault already has as a real file
+              # Don't clobber an existing vault settings file
               if [[ -e "$link" && ! -L "$link" ]]; then
                 warnEcho "Not linking $link: it already exists. Move it aside to use the shared $name."
                 continue

@@ -49,7 +49,7 @@
           ".agents/**"
         ]
         ++ config.files.paths or [ ];
-        # Check formatting in `nix flake check`
+        # Check formatting during `nix flake check`
         flakeCheck = true;
       };
     };

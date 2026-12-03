@@ -1,11 +1,9 @@
-# GitHub's SSH host keys, shared by everything that fetches from GitHub over SSH
-# (e.g., core.github-known-hosts)
 { lib, ... }:
 {
   options.garden.githubHostKeys = lib.mkOption {
     type = lib.types.attrsOf lib.types.str;
     readOnly = true;
-    description = "GitHub's SSH host keys, by type (see https://api.github.com/meta).";
+    description = "GitHub's SSH host keys; see https://api.github.com/meta.";
     default = {
       ed25519 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
       ecdsa = "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=";

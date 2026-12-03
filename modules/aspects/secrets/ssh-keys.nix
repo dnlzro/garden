@@ -6,8 +6,7 @@
 }:
 let
   description = ''
-    SSH keys for hosts and users, generated and deployed with agenix. Builds
-    on secrets.agenix.
+    SSH keys for hosts and users, generated and deployed with agenix.
 
     Each host and user gets an ed25519 key, stored alongside its age identity:
 

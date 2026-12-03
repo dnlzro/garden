@@ -6,8 +6,10 @@
 }:
 let
   description = ''
-    Den's hostname battery, plus a pretty name (e.g., "Rose Linux") and, on NixOS,
-    a hostId derived from the hostname.
+    Den's hostname battery, plus:
+
+    1. A pretty name (with capitals and whitespace)
+    2. On NixOS, a hostId derived from the hostname
   '';
 
   # Set "pretty name" from hostname; see:

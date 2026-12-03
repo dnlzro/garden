@@ -28,14 +28,13 @@ let
     aurora.overlays.default
   ];
 
-  # Aurora's exact package set: their nixpkgs pin, plus their overlays
   auroraPkgs = import aurora.inputs.nixpkgs {
     system = "aarch64-linux";
     overlays = auroraOverlays;
   };
 
   # Packages that Aurora's overlays override, but that nothing else in nixpkgs
-  # depends on, so swapping them in rebuilds nothing else
+  # depends on; swapping them in rebuilds nothing else
   overriddenLeaves = [
     "alsa-ucm-conf-asahi"
     "asahi-audio"
@@ -47,8 +46,7 @@ in
 {
   flake-file.inputs.aurora = {
     url = "github:aurora-silicon/nixos-aurora/channel-testing";
-    # Keep Aurora's own nixpkgs pin (which their cache was built from), for
-    # both it and the apple-silicon input it builds on
+    # Keep Aurora's own nixpkgs pin (which their cache was built from)
     inputs.nixpkgs.autoFollow = false;
     inputs.apple-silicon.inputs.nixpkgs.autoFollow = false;
   };
@@ -63,7 +61,6 @@ in
       roles.base
       core.sshd
       core.mdns
-      # Adds this host's users to `wheel` (and `networkmanager`)
       den.batteries.primary-user
     ];
 
@@ -72,9 +69,10 @@ in
         apple-silicon.nixosModules.default
         aurora.nixosModules.default
         aurora.nixosModules.installed
-        # The installer's disk layout (filesystems, mounts and GRUB setup),
-        # with mutable users, so the account and password made at first boot
-        # are kept
+        # The aurora.nixosModules.image module includes:
+        #
+        # 1. The installer's disk layout (filesystems, mounts and GRUB setup)
+        # 2. Mutable users, so the account and password made at first boot are kept
         aurora.nixosModules.image
       ];
 
@@ -128,8 +126,6 @@ in
         efiUUID = "1F0F-7CA6";
       };
 
-      # Every Aurora NixOS image so far starts at 26.05 (see Aurora's
-      # scripts/build-image)
       system.stateVersion = "26.05";
     };
   };
