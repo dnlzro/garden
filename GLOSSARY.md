@@ -10,7 +10,7 @@ The flake that configures all my machines, built on Den. Terms here are either D
 
 **User**: A person with an account on one or more **Hosts**, configured through an **Aspect** of the same name. _Avoid_: account
 
-**Class**: The kind of configuration a piece of an **Aspect** is written for, such as `darwin`, `nixos` or `homeManager`. `homeDarwin` is Home Manager config that only applies on darwin hosts; macOS-only aspects use it so they're no-ops elsewhere. It isn't the same as host vs user. _Avoid_: platform, target
+**Class**: The kind of configuration a piece of an **Aspect** is written for, such as `darwin`, `nixos` or `homeManager`. `homeDarwin` is Home Manager config that only applies on darwin hosts; macOS-only config (all of `macos.*`, and the macOS parts of other aspects) goes in it, so it's a no-op elsewhere. It isn't the same as host vs user. _Avoid_: platform, target
 
 **Installer image**: The bootable `sapling` image used to install NixOS on a new machine. It's built outside Den, so it isn't a **Host**. _Avoid_: boot medium
 
