@@ -1,8 +1,7 @@
 { aspectPath, lib, ... }:
 let
   description = ''
-    The Helium browser. It can be made the default for web pages and links (see
-    macos.file-handlers).
+    The Helium browser.
   '';
 in
 {

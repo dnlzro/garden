@@ -8,7 +8,6 @@ let
   description = ''
     The Gram editor (a Zed fork), as EDITOR and VISUAL, with its settings and
     keymap symlinked. On macOS, its data lives in $XDG_DATA_HOME/gram, as on Linux.
-    It can be made the default for text files (see macos.file-handlers).
   '';
 in
 {

@@ -1,8 +1,7 @@
 { aspectPath, lib, ... }:
 let
   description = ''
-    The IINA media player. It can be made the default for audio and video files
-    (see macos.file-handlers).
+    The IINA media player.
   '';
 in
 {
