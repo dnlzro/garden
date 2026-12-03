@@ -2,7 +2,7 @@
 let
   description = ''
     Nix settings for every host: flakes, automatic garbage collection (anything
-    older than 30 days, nightly at 04:30), and store optimisation (at 05:00).
+    older than 30 days, nightly at 04:30), and store optimization (at 05:00).
   '';
 
   gc = {

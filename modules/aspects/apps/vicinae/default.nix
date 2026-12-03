@@ -7,8 +7,8 @@
 let
   description = ''
     The Vicinae launcher, with its server running as a launchd agent. Its settings
-    and scripts are symlinked from here, and its snippets from the private
-    directory.
+    and scripts are symlinked from here, and its snippets from pleasance's
+    checkout.
   '';
 in
 {

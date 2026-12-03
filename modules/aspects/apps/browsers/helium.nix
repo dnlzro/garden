@@ -1,8 +1,8 @@
 { aspectPath, lib, ... }:
 let
   description = ''
-    The Helium browser. It can be pinned to the dock, and made the default for web
-    pages and links (see macos.dock-apps and macos.file-handlers).
+    The Helium browser. It can be made the default for web pages and links (see
+    macos.file-handlers).
   '';
 in
 {

@@ -6,9 +6,8 @@
 }:
 let
   description = ''
-    nixpkgs for every host: this flake's shared overlays, unfree packages allowed
-    per aspect (with den.batteries.unfree), and Home Manager using the host's
-    nixpkgs.
+    nixpkgs for every host: this flake's shared overlays, and Home Manager using
+    the host's nixpkgs.
   '';
 
   # Shared with the flake's own package set (see modules/meta/pkgs.nix)
