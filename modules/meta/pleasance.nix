@@ -10,16 +10,10 @@
   # stubbed out (e.g., with `--override-input pleasance path:/var/empty`, as the
   # bootstrap does; see ./bootstrap)
   imports = lib.optionals (inputs ? pleasance && builtins.pathExists "${inputs.pleasance}/modules") (
-    import ./_import-modules.nix
-      {
-        inherit lib;
-        inherit (inputs) import-tree;
-      }
-      {
-        dir = "${inputs.pleasance}/modules";
-        # See the NOTE in ./_import-modules.nix
-        namespace = "pleasance";
-      }
+    import ./_import-modules.nix {
+      inherit lib;
+      inherit (inputs) import-tree;
+    } { dir = "${inputs.pleasance}/modules"; }
   );
 
   # CI needs a deploy key to fetch the private repo
