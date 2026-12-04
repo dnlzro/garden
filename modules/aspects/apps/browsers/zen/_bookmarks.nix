@@ -1,4 +1,5 @@
-# Declare bookmarks for the Default profile:
+# Declare the Default profile's bookmarks (other profiles can have their own, at
+# `programs.zen-browser.profiles.<name>.bookmarks`):
 #
 #   settings = [
 #     { name = "NixOS"; url = "https://nixos.org"; }
@@ -9,7 +10,7 @@
 #     }
 #   ];
 #
-# Home Manager fails unless `force` is true whenever there are bookmarks, to
+# Home Manager fails unless `force` is true whenever a profile has bookmarks, to
 # acknowledge that they replace all others each time Zen starts (i.e., any
 # bookmarks added in the browser are lost).
 #
