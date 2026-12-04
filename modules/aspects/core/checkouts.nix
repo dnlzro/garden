@@ -1,17 +1,19 @@
 { aspectPath, lib, ... }:
 let
   description = ''
-    Clone repos into place, if they aren't there yet:
+    Adds a `home.checkouts` option, for repos that should be cloned to a fixed
+    path:
 
       home.checkouts.notes = {
         path = "''${config.home.homeDirectory}/notes";
         url = "ssh://git@github.com/me/notes.git";
       };
 
-    Missing checkouts are cloned in the background, at sign-in (a systemd user
-    service on Linux, a launchd agent on macOS), after the user's agenix
-    secrets (e.g., their SSH key; see secrets.ssh-keys). A failed clone is
-    retried a few times, in case the network or the key isn't ready yet.
+    At sign-in, any that are missing are cloned in the background (by a systemd
+    user service on Linux, or a launchd agent on macOS). On Linux, this waits
+    for the user's agenix secrets (e.g., their SSH key; see secrets.ssh-keys).
+    A failed clone is retried a few times, in case the network or the key isn't
+    ready yet.
 
     A checkout that's already there is never touched, so this only matters on
     a new host (e.g., after the bootstrap; see modules/meta/bootstrap).
