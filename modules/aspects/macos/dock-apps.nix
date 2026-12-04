@@ -38,11 +38,6 @@ in
   # reads it from the aspects it's given.
   den.reservedKeys = [ "dock-apps" ];
 
-  den.quirks.pinned-apps.description = ''
-    The `dock-apps` of the aspects selected by macos.dock-apps, in order.
-    Emitted by macos.dock-apps itself; app aspects declare `dock-apps`.
-  '';
-
   den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
 
@@ -52,14 +47,18 @@ in
       # Restarts the Dock when the pinned apps change
       includes = [ den.aspects.macos.defaults.apply ];
 
-      pinned-apps = map (
-        app: app.dock-apps or (throw "dock-apps: ${nameOfAspect app} does not declare `dock-apps`")
-      ) apps;
-
       homeDarwin =
-        { pinned-apps, lib, ... }:
+        { pkgs, inputs', ... }:
+        let
+          # NOTE: An app's `dock-apps` can only take the arguments passed here
+          dockApps =
+            app:
+            (app.dock-apps or (throw "dock-apps: ${nameOfAspect app} does not declare `dock-apps`")) {
+              inherit pkgs inputs';
+            };
+        in
         {
-          targets.darwin.defaults."com.apple.dock".persistent-apps = lib.unique (lib.flatten pinned-apps);
+          targets.darwin.defaults."com.apple.dock".persistent-apps = lib.unique (lib.concatMap dockApps apps);
         };
     };
   };

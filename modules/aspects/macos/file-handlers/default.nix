@@ -64,12 +64,13 @@ let
   # i.e., an app can lose one type to another app, but still keep the rest.
   toHandlers =
     entry:
-    let
-      inherit (checkEntry entry) app;
-    in
-    builtins.seq app (
-      lib.concatMap (flag: map (value: { inherit app flag value; }) (entry.${flag} or [ ])) flags
-    );
+    lib.concatMap (
+      flag:
+      map (value: {
+        inherit (entry) app;
+        inherit flag value;
+      }) (entry.${flag} or [ ])
+    ) flags;
 
   flags = [
     "extensions"
@@ -78,22 +79,16 @@ let
   ];
 
   # Check an entry's shape so that a typo (e.g., `uti`) fails instead of being
-  # silently ignored.
-  #
-  # NOTE: Entries are checked here, after Den has resolved them, so the error
-  # names the app rather than its aspect. Den only resolves plain functions, so
-  # wrapping each aspect's `file-types` to check it earlier doesn't work.
+  # silently ignored
   checkEntry =
-    entry:
+    name: entry:
     let
       unknown = builtins.attrNames (removeAttrs entry ([ "app" ] ++ flags));
     in
     if !(entry ? app) then
-      throw "file-handlers: a file-types entry is missing `app`: ${
-        lib.generators.toPretty { multiline = false; } entry
-      }"
+      throw "file-handlers: the file-types of ${name} are missing `app`"
     else if unknown != [ ] then
-      throw "file-handlers: file-types for ${entry.app} has unknown keys: ${lib.concatStringsSep ", " unknown} (expected app, ${lib.concatStringsSep ", " flags})"
+      throw "file-handlers: the file-types of ${name} have unknown keys: ${lib.concatStringsSep ", " unknown} (expected app, ${lib.concatStringsSep ", " flags})"
     else
       entry;
 in
@@ -104,36 +99,40 @@ in
   # reads it from the aspects it's given.
   den.reservedKeys = [ "file-types" ];
 
-  den.quirks.handled-file-types.description = ''
-    The `file-types` of the aspects selected by macos.file-handlers, in order.
-  '';
-
   den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
 
     __functor = _self: apps: {
       name = "file-handlers(${lib.concatMapStringsSep "," nameOfAspect apps})";
 
-      handled-file-types = map (
-        app: app.file-types or (throw "file-handlers: ${nameOfAspect app} does not declare `file-types`")
-      ) apps;
-
       homeDarwin =
         {
-          handled-file-types,
           lib,
           pkgs,
+          inputs',
           self',
           ...
         }:
         let
-          entries = lib.flatten handled-file-types;
+          # NOTE: An app's `file-types` can only take the arguments passed here
+          fileTypes =
+            app:
+            let
+              name = nameOfAspect app;
+            in
+            checkEntry name (
+              (app.file-types or (throw "file-handlers: ${name} does not declare `file-types`")) {
+                inherit pkgs inputs';
+              }
+            );
 
           # NOTE: listToAttrs keeps only the first occurrence of a name, so
           # earlier aspects win
           handlers = builtins.attrValues (
             builtins.listToAttrs (
-              map (h: lib.nameValuePair "${h.flag}/${h.value}" h) (lib.concatMap toHandlers entries)
+              map (h: lib.nameValuePair "${h.flag}/${h.value}" h) (
+                lib.concatMap (app: toHandlers (fileTypes app)) apps
+              )
             )
           );
 
