@@ -20,6 +20,7 @@
 # one level deep (e.g., `apps.browsers.zen`) is defined in several files, the
 # same class key (e.g., `homeManager`) from each isn't merged, so only the last
 # one is kept. Lists like `includes` are concatenated, so they're unaffected.
+# See https://github.com/denful/den/issues/806.
 { lib, import-tree }:
 {
   dir,
