@@ -15,3 +15,5 @@ Adopt den's `strict` aspect flake module once it supports path-derived nested as
 Checked 2026-12-02 by temporarily adding `den.schema.aspect = den.lib.strict;` (what Den's `flakeModules.strict` adds over `modules/den/schema/strict.nix`). rose-linux fails to evaluate, and now earlier than nested aspects: `STRICT MODE: "nixos" is not declared on aspect (instance at den.aspects.aloe, …)`. So Den's strict aspects refuse class keys on host aspects here too.
 
 For a human: opening a Den issue with that error, and the nested-aspect conflict, is your call.
+
+Checked 2026-12-04, with Den at dc18e45 (includes denful/den#821, which lets strict aspects accept registered class and quirk keys): adding `den.schema.aspect = den.lib.strict;` gets past the class-key error, but rose and rose-linux now fail on nested aspects: `STRICT MODE: "agenix" is not declared on aspect (instance at den.aspects.secrets, …)`. #821 says this is expected ("A nested aspect written as a bare top-level key is still refused under strict"), so it's still blocked on Den supporting nested aspects under strict.

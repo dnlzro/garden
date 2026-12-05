@@ -7,6 +7,6 @@ The test: if one aspect just follows a standard the other already understands, t
 ## Considered Options
 
 - **In one of the two aspects, conditional on the other** (how gram used to do it): it reads as if it belongs to that aspect, and nobody looking at the other one finds it.
-- **A nested aspect, like `apps.ai.opencode.gram`, or adding to an existing nested aspect from another file:** Den keeps only one `homeManager` when an aspect nested more than one level deep is defined in several files (see `modules/meta/_import-modules.nix`). Integrations always live at their own path.
+- **A nested aspect, like `apps.ai.opencode.gram`:** nesting makes one aspect look like it owns the integration, with the other as its child. But the two aspects are equals, and the integration belongs to neither. Integrations always live at their own path.
 - **Including every integration from the default aspect:** it hides where an integration comes from, and the default aspect's parametric includes run again for each user on a host.
 - **Deciding `includes` with `hasAspect`:** this is infinite recursion, since `hasAspect` reads the very tree that `includes` builds.
