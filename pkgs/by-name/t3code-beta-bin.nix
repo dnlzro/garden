@@ -8,11 +8,11 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "t3code-beta-bin";
-  version = "0.1.14";
+  version = "0.1.15";
 
   src = fetchurl {
     url = "https://github.com/pingdotgg/t3code/releases/download/v${finalAttrs.version}/T3-Code-${finalAttrs.version}-arm64.dmg";
-    hash = "sha256-S4H7Q9ANlgzsLxhEC4ZbikoYzvs6I2AkLrMt+xLWGJM=";
+    hash = "sha256-ARjfududX97SIgYlaedm/9NzdJB/ugAVAP3nIsghfUo=";
   };
 
   nativeBuildInputs = [
