@@ -6,11 +6,11 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "rift-bin";
-  version = "0.8.10";
+  version = "0.8.11";
 
   src = fetchurl {
     url = "https://github.com/acsandmann/rift/releases/download/v${finalAttrs.version}/rift-universal-macos-${finalAttrs.version}.tar.gz";
-    hash = "sha256-qnhiU1Dja8SVC16lIYTJzMgM5NoDrPmeJNZPzsSIu3c=";
+    hash = "sha256-2OF73jthtr103QJWL8jf7Vxu67pIATB3+NK+GpWxsd8=";
   };
 
   sourceRoot = ".";
