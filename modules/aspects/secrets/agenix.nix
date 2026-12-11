@@ -407,8 +407,8 @@ in
   perSystem =
     { config, pkgs, ... }:
     lib.optionalAttrs (inputs ? agenix-rekey) {
-      # rage can't yet decrypt with post-quantum keys; see
-      # https://github.com/str4d/rage/issues/621
+      # Rekey with age rather than agenix-rekey's default (rage), so secrets are
+      # encrypted by the same tool that agenix decrypts them with on hosts
       agenix-rekey.agePackage = pkgs.age;
 
       devshells.default = {
