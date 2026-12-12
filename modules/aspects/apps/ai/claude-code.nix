@@ -1,0 +1,17 @@
+{ aspectPath, lib, ... }:
+{
+  flake-file.inputs.llm-agents.url = "github:numtide/llm-agents.nix";
+
+  den.aspects = lib.setAttrByPath aspectPath {
+    homeManager =
+      { inputs', ... }:
+      {
+        programs.claude-code = {
+          enable = true;
+          package = inputs'.llm-agents.packages.claude-code;
+          enableMcpIntegration = true;
+          context = ./AGENTS.md;
+        };
+      };
+  };
+}

@@ -5,6 +5,7 @@
       (den.batteries.user-shell "fish")
     ]
     ++ (with den.aspects; [
+      apps.ai.claude-code
       apps.ai.opencode
       apps.ai.skills.mattpocock
       apps.browsers.helium
