@@ -19,6 +19,12 @@
 {
   programs.zen-browser.profiles.Default.bookmarks = {
     force = true;
-    settings = [ ];
+    settings = [
+      {
+        name = "TickTick";
+        url = "https://ticktick.com/webapp";
+        keyword = "!tt";
+      }
+    ];
   };
 }
