@@ -90,6 +90,8 @@
     "model": "claude-agent/haiku"
   },
   "projectSettingsFolded": true,
+  "providerDisplayNamesMigrated": true,
+  "githubStarPromptDismissed": true,
   "idleCompaction": "onReturn",
   "providerInstances": {
     "claudeAgent": {

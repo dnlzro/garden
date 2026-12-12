@@ -45,7 +45,7 @@
       "key": "F"
     }
   ],
-  "omnisearch:show-modal-infile": [
+  "editor:open-search": [
     {
       "modifiers": [
         "Mod"
@@ -53,7 +53,6 @@
       "key": "F"
     }
   ],
-  "editor:open-search": [],
   "global-search:open": [],
   "editor:toggle-numbered-list": [
     {
