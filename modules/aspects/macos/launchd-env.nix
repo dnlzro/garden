@@ -16,6 +16,10 @@ let
          FOO_PATH = [ "/a" "/b" ]; # Lists are joined with ":"
        };
 
+    Every `home.sessionVariables` entry is copied here too, so GUI apps see the
+    same environment as shells. Entries that use shell syntax (i.e., contain
+    `$`) are skipped, since launchd doesn't expand them.
+
     A launchd agent runs `launchctl setenv` for each variable at login, and
     whenever Home Manager reloads it (i.e., when the variables change).
 
@@ -51,31 +55,41 @@ in
       { config, lib, ... }:
       let
         cfg = config.launchd.envVariables;
+
+        sessionVariables = lib.filterAttrs (_: v: !lib.hasInfix "$" v) (
+          lib.mapAttrs (_: toString) config.home.sessionVariables
+        );
       in
       {
-        config = lib.mkIf (cfg != { }) {
-          launchd.agents.setenv = {
-            enable = true;
-            config = {
-              ProgramArguments = [
-                "/bin/sh"
-                "-c"
-                (lib.concatStringsSep "\n" (
-                  lib.mapAttrsToList (
-                    name: value:
-                    "/bin/launchctl setenv ${
-                      lib.escapeShellArgs [
-                        name
-                        value
-                      ]
-                    }"
-                  ) cfg
-                ))
-              ];
-              RunAtLoad = true;
+        config = lib.mkMerge [
+          {
+            launchd.envVariables = lib.mapAttrs (_: lib.mkDefault) sessionVariables;
+          }
+
+          (lib.mkIf (cfg != { }) {
+            launchd.agents.setenv = {
+              enable = true;
+              config = {
+                ProgramArguments = [
+                  "/bin/sh"
+                  "-c"
+                  (lib.concatStringsSep "\n" (
+                    lib.mapAttrsToList (
+                      name: value:
+                      "/bin/launchctl setenv ${
+                        lib.escapeShellArgs [
+                          name
+                          value
+                        ]
+                      }"
+                    ) cfg
+                  ))
+                ];
+                RunAtLoad = true;
+              };
             };
-          };
-        };
+          })
+        ];
       };
   };
 }
