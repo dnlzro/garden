@@ -34,7 +34,7 @@ Checked 2026-12-12:
 **Desired behaviour:**
 
 - `apps.ai.skills.mattpocock` gives both `skills/productivity` and `skills/engineering` from the `mattpocock-skills` input as skill packs, so all 27 are linked into `~/.agents/skills/`. Nothing excluded, no namespace.
-- `.agents/skills/` and `skills-lock.json` are deleted from the repo.
+- `.agents/skills/` and `skills-lock.json` are deleted from the repo. That empties `.agents/`, so `".agents/**"` comes out of treefmt's `settings.excludes` in `modules/meta/treefmt.nix` (added by `331700f`, "exclude vendored agent skills from treefmt").
 - Nothing else changes: `AGENTS.md`'s "Agent skills" section, `docs/agents/`, `GLOSSARY.md`, `docs/adr/`, `.scratch/` and `.out-of-scope/` stay as they are.
 
 **Acceptance criteria:**

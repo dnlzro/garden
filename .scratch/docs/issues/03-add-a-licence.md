@@ -1,6 +1,6 @@
 # 03: Add a licence
 
-**Status:** needs-triage
+**Status:** ready-for-agent
 
 **Source:** the history check before garden went public (2026-12-10).
 
@@ -31,4 +31,47 @@ Recommended:
 - MIT for garden's own work, in a root `LICENSE` with only the MIT text, so GitHub shows the repo as MIT.
 - A root `NOTICE.md` listing what isn't garden's own (the rift and AeroSpace configs, and the patches): for each, where it came from, its copyright line, its licence, and whether it was changed. The full licence texts it refers to go in a `LICENSES/` folder.
 
-Waiting on the maintainer: the licence (MIT, or e.g. 0BSD, which drops the requirement to keep the notice) and the copyright line (e.g., "Copyright (c) 2026 Daniel Lazaro").
+Decided by the maintainer (2026-12-12): MIT, with the copyright line "Copyright (c) 2026 Daniel Lazaro".
+
+A `LICENSE` with SPDX's MIT text (from `reuse download MIT`) and that copyright line is detected as MIT at 100% confidence by licensee, the tool GitHub uses (`nix run nixpkgs#licensee -- detect <dir>`).
+
+### Agent Brief
+
+**Category:** enhancement
+
+**Summary:** License garden's own work under MIT, and add notices for the files that came from other projects.
+
+**Current behaviour:** Garden is public, but has no licence. Two config files began as other projects' default configs, and four patches change other projects' code. None of them say what licence they're under, and the repo has none of those projects' licence texts.
+
+**Desired behaviour:**
+
+- **`LICENSE`** at the root: SPDX's MIT text, with the copyright line "Copyright (c) 2026 Daniel Lazaro", and nothing else, so GitHub detects it as MIT.
+- **`LICENSES/`** at the root: each upstream project's licence file, copied word for word from its repo (copyright lines included), named after the project:
+  - `rift.txt`: https://github.com/acsandmann/rift `LICENSE` (Apache-2.0)
+  - `AeroSpace.txt`: https://github.com/nikitabobko/AeroSpace `LICENSE.txt` (MIT)
+  - `comin.txt`: https://github.com/nlewo/comin `LICENSE` (MIT)
+  - `typage.txt`: https://github.com/FiloSottile/typage `LICENSE` (BSD-3-Clause)
+- **`NOTICE.md`** at the root: says garden's own work is under the MIT licence in `LICENSE`, except for the files below, and lists each with: what it came from (with a link), its licence, the file in `LICENSES/`, and whether garden changed it.
+  - `modules/aspects/apps/rift/config.toml`: based on rift's `rift.default.toml`, changed.
+  - `modules/aspects/apps/aerospace/aerospace.toml`: based on AeroSpace's `docs/config-examples/default-config.toml`, changed.
+  - `modules/aspects/core/comin/patches/*.patch`: from nlewo/comin#239 and #232.
+  - `pkgs/by-name/age-plugin-fido2prf-fixed/*.patch`: written for garden, against typage.
+  - About patches in general, along the lines of nixpkgs' `COPYING`: garden's licence might not cover them, since they may be derivative works of the projects they patch.
+- **A header comment** at the top of `rift/config.toml` and `aerospace.toml`, saying which default config the file is based on, that garden changed it, and to see `NOTICE.md`. Apache-2.0 requires changed files to say they were changed. AeroSpace's MIT doesn't, but keep the two the same.
+- `NOTICE.md` follows the repo's Markdown style (`nix fmt`). Don't run the formatter on `LICENSE` or `LICENSES/`: they stay word for word.
+
+**Acceptance criteria:**
+
+- [ ] `nix run nixpkgs#licensee -- detect .` reports `License: MIT` for `LICENSE`, with the attribution "Copyright (c) 2026 Daniel Lazaro".
+- [ ] Each file in `LICENSES/` matches its upstream licence file exactly.
+- [ ] `NOTICE.md` lists all six files above (two configs and four patches), and nothing else.
+- [ ] Both config files still parse as TOML (e.g., `nix eval --impure --expr 'builtins.fromTOML (builtins.readFile ./modules/aspects/apps/rift/config.toml)'`), and their settings are unchanged apart from the new comments.
+- [ ] `nix flake check` passes.
+- [ ] For a human, after pushing: the repo's GitHub page shows "MIT license".
+
+**Out of scope:**
+
+- Matt Pocock's skills and `pr`'s humanlayer text: [app-layer/10](../../app-layer/issues/10-global-engineering-skills.md) removes them from the repo.
+- `pleasance/`: it's a separate, private repo.
+- Licence headers in every file, or full REUSE compliance.
+- Relicensing anything, or changing the configs' settings or the patches.
