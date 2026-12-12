@@ -1,6 +1,5 @@
 {
   aspectPath,
-  den,
   inputs,
   lib,
   ...
@@ -10,7 +9,8 @@ let
     Pull-based deploys with comin (https://github.com/nlewo/comin).
 
     A comin-enabled host watches this flake's main branch on GitHub, and builds
-    and switches to its own configuration whenever main moves.
+    and switches to its own configuration whenever main moves. It fetches over
+    HTTPS: the repo is public, so it needs no key.
 
     To deploy something that isn't on main yet, do it by hand, e.g.:
 
@@ -57,38 +57,18 @@ in
   den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
 
-    includes = [ den.aspects.core.github-known-hosts ];
-
-    os =
-      { config, ... }:
-      {
-        # Must be added to the repo as a (read-only) deploy key; e.g.,
-        #
-        #   gh repo deploy-key add modules/aspects/core/comin/ssh-key.pub \
-        #     --title comin
-        age.secrets.comin-ssh-key = {
-          rekeyFile = ./ssh-key.age;
-          generator.script = "ssh-key";
-          settings.comment = "garden-comin";
-        };
-      }
-      // lib.optionalAttrs (inputs ? comin) {
-        services.comin = {
-          enable = lib.mkDefault true;
-          remotes = [
-            {
-              name = "origin";
-              url = "ssh://git@github.com/dnlzro/garden.git";
-              branches.main.name = "main";
-              auth = {
-                # GitHub only accepts SSH as user `git`
-                username = "git";
-                ssh_deploy_key_path = config.age.secrets.comin-ssh-key.path;
-              };
-            }
-          ];
-        };
+    os = lib.optionalAttrs (inputs ? comin) {
+      services.comin = {
+        enable = lib.mkDefault true;
+        remotes = [
+          {
+            name = "origin";
+            url = "https://github.com/dnlzro/garden.git";
+            branches.main.name = "main";
+          }
+        ];
       };
+    };
 
     nixos.imports = lib.optional (inputs ? comin) inputs.comin.nixosModules.comin;
 

@@ -15,9 +15,6 @@ let
 
       gh repo deploy-key add modules/aspects/core/pleasance-key/ssh-key.pub \
         --repo dnlzro/pleasance --title hosts
-
-    NOTE: GitHub doesn't allow a deploy key on more than one repo, so this is a
-    separate key from core.comin's (which is for this repo).
   '';
 in
 {
