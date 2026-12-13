@@ -37,6 +37,7 @@ in
       _module.args.pkgs = import inputs.nixpkgs {
         inherit system;
         overlays = builtins.attrValues overlays;
+        config.allowUnfree = true;
       };
 
       pkgsDirectory = rootPath + /pkgs/by-name;
