@@ -3,7 +3,9 @@ usage() {
 Usage: install-host [--identity <file>] <host> <destination> [nixos-anywhere options]
 
 Installs a NixOS host onto a machine over SSH, with nixos-anywhere, along with
-its agenix identity. This wipes the machine's disks.
+its agenix identity. This wipes the machine's disks. First, it writes the
+machine's hardware report to the host's directory (to only do that, pass
+'--phases kexec').
 
   <host>               The host to install (one of: $HOST_NAMES)
   <destination>        Where to install it, over SSH (e.g. root@sapling.local)
@@ -67,10 +69,12 @@ chmod 700 "$(dirname "$identity")"
 )
 
 # Build here, so a host that can't be built (e.g., one without a disko layout)
-# fails before anything is wiped
+# fails before anything is wiped. nixos-anywhere writes the hardware report
+# first, and adds it to Git, so the build includes it.
 nixos-anywhere \
 	--flake "$flake_root#$host" \
 	--extra-files "$files" \
 	--build-on local \
+	--generate-hardware-config nixos-facter "$facter" \
 	"$@" \
 	--target-host "$destination"

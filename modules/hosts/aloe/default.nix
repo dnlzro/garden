@@ -20,9 +20,6 @@
     nixos = {
       imports = lib.optional (inputs ? disko) inputs.disko.nixosModules.disko;
 
-      # Hardware detection; generated with nixos-facter
-      hardware.facter.reportPath = lib.mkIf (builtins.pathExists ./facter.json) ./facter.json;
-
       boot.loader.systemd-boot.enable = true;
       boot.loader.efi.canTouchEfiVariables = true;
 

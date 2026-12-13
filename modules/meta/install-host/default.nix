@@ -15,8 +15,15 @@
 # doesn't need the bootstrap (see ../bootstrap). Extra arguments go to
 # nixos-anywhere.
 #
+# Before building, nixos-anywhere writes the machine's hardware report to
+# modules/hosts/<host>/facter.json (see core.facter), replacing any old one. To
+# only write the report, without wiping anything (e.g., to find the disk's ID
+# for disko), stop after booting the installer:
+#
+#   install-host <host> root@<address> --phases kexec
+#
 # NOTE: Once it's installed, the host follows main (see core.comin), so be sure
-# to push it, its keys, and its rekeyed secrets.
+# to push it, its hardware report, its keys, and its rekeyed secrets.
 {
   garden,
   lib,
@@ -33,7 +40,7 @@
       # generated identity works without reloading the devshell
       relative = path: lib.removePrefix "${toString rootPath}/" (toString path);
 
-      # Sets `secret` and `pub` for a host
+      # Sets `secret`, `pub`, and `facter` for a host
       selectHost = ''
         selectHost() {
           case "$1" in
@@ -41,6 +48,7 @@
               ${lib.escapeShellArg host.name})
                 secret="$flake_root/"${lib.escapeShellArg (relative host.keys.age.secret)}
                 pub="$flake_root/"${lib.escapeShellArg (relative host.keys.age.pub)}
+                facter="$flake_root/"${lib.escapeShellArg (relative host.facterReport)}
                 ;;
             '') hosts}
             *) die "can't install '$1'; pass one of: $HOST_NAMES" ;;
