@@ -24,7 +24,8 @@ let
     fingerprint across reinstalls.
 
     Every host trusts every other host's key (via `programs.ssh.knownHosts`),
-    as `<hostName>` and `<hostName>.local`.
+    as `<hostName>` and `<hostName>.local`. Hosts without any users only accept
+    root (see core.sshd), so SSH logs into them as root by default.
 
     ## User keys
 
@@ -63,6 +64,13 @@ let
     ) hostsWithKeys
   );
 
+  rootOnlyHosts = lib.filter (host: host.users == { }) hostsWithKeys;
+
+  sshConfig = lib.concatMapStrings (host: ''
+    Host ${host.hostName} ${host.hostName}.local
+      User root
+  '') rootOnlyHosts;
+
   hostAspect = { host, ... }: {
     name = "ssh-keys/${host.name}";
     ${host.class}.config = lib.mkMerge [
@@ -78,7 +86,10 @@ let
           symlink = false;
         };
 
-        programs.ssh = { inherit knownHosts; };
+        programs.ssh = {
+          inherit knownHosts;
+          extraConfig = sshConfig;
+        };
       }
       # Only serve the managed key; otherwise, NixOS also generates an RSA key
       (lib.optionalAttrs (host.class == "nixos") {
