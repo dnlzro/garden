@@ -139,5 +139,5 @@ if.window-title-regex-substring = '^Bitwarden( - .*)?$'
 run = 'layout floating'
 
 [[on-window-detected]]
-if.app-id = 'rocks.spotifast.Spotifast'
+if.app-id = 'dev.nolight.sonora'
 run = 'move-node-to-workspace S'

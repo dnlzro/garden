@@ -30,6 +30,7 @@
         apps.ai.t3code
         apps.iina
         apps.mole
+        apps.sonora
         apps.vicinae
         macos.bennie
         macos.defaults.appearance
