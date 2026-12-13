@@ -124,8 +124,8 @@
     }
   },
   "defaultModelSelection": {
-    "instanceId": "opencode",
-    "model": "claude-agent/haiku"
+    "instanceId": "claudeAgent",
+    "model": "claude-opus-5-5"
   },
   "projectSettingsFolded": true,
   "providerDisplayNamesMigrated": true,
@@ -135,7 +135,8 @@
   "providerInstances": {
     "claudeAgent": {
       "driver": "claudeAgent",
-      "enabled": true
+      "enabled": true,
+      "usageAccess": "allowed"
     },
     "codex": {
       "driver": "codex",
@@ -143,7 +144,8 @@
     },
     "opencode": {
       "driver": "opencode",
-      "enabled": true
+      "enabled": true,
+      "usageAccess": "allowed"
     }
   }
 }
