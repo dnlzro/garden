@@ -11,6 +11,12 @@
           package = inputs'.llm-agents.packages.claude-code;
           enableMcpIntegration = true;
           context = ./AGENTS.md;
+          settings = {
+            disableBundledSkills = true;
+            syncClaudeAiSkills = false;
+            # Survives disableBundledSkills; needs an explicit disable
+            skillOverrides.plugin-authoring = "off";
+          };
         };
       };
   };

@@ -10,7 +10,8 @@ let
     Aspects can produce a pack (i.e., directory) of skills via the
     `agent-skills` quirk key.
 
-    Skills are linked into the user's `~/.agents/skills` directory. Linking
+    Skills are linked into the user's `~/.agents/skills` directory and into
+    Claude Code's skills directory. Linking
     fails if two skills have the same name.
   '';
 
@@ -73,6 +74,10 @@ in
         {
           home.file = lib.listToAttrs (
             map (skill: lib.nameValuePair ".agents/skills/${skill.name}" { source = skill.src; }) skills
+          );
+
+          programs.claude-code.skills = lib.listToAttrs (
+            map (skill: lib.nameValuePair skill.name skill.src) skills
           );
         };
   };
