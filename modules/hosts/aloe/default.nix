@@ -25,7 +25,7 @@
 
       disko.devices.disk.main = {
         type = "disk";
-        device = "/dev/disk/by-id/nvme-CHANGE-ME";
+        device = "/dev/disk/by-id/nvme-256GB_SSD_CN052BH0301874";
         content = {
           type = "gpt";
           partitions = {
