@@ -47,12 +47,8 @@ in
 
       spacesForce = true;
       spaces = {
-        Primary = {
-          # Generated via `uuidgen`
-          id = "6F59FA81-EC4B-4F97-AE32-CC6E88C20C9A";
-        };
+        Primary = { };
         Work = {
-          id = "E3E7F15F-EFC4-40C6-BDBD-0496FE6732E9";
           container = 2;
         };
       };
