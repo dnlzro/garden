@@ -131,6 +131,7 @@
   "providerDisplayNamesMigrated": true,
   "githubStarPromptDismissed": true,
   "idleCompaction": "onReturn",
+  "backgroundCompactionEnabled": true,
   "providerInstances": {
     "claudeAgent": {
       "driver": "claudeAgent",
