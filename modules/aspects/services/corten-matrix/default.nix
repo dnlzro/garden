@@ -20,6 +20,7 @@ in
           enable = lib.mkDefault true;
           package = lib.mkDefault self'.packages.corten-matrix-bin;
           carddav.file = config.age.secrets.corten-matrix-carddav.path;
+          settings.network.ios_features = lib.mkDefault true;
         };
 
         age.secrets.corten-matrix-carddav.rekeyFile = ./carddav.age;

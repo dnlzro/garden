@@ -13,22 +13,25 @@
 
 3. Turn off Contact Key Verification on the Apple ID.
 
-4. Log in to iMessage and restart. The running bridge only loads a new login when it starts.
+4. Stop the bridge, log in to iMessage, and start it again.
 
    ```sh
+   systemctl stop corten-matrix
    corten-matrix login
-   systemctl restart corten-matrix
+   systemctl start corten-matrix
    ```
 
-   Choose "Apple ID (External Key)" and paste the hardware key extracted from the Mac.
+   Choose "Apple ID (External Key)" and paste the hardware key extracted from the Mac. The bridge registers under the handles that the Apple ID has at that moment. To bridge texts, your phone number needs to be one of them (see step 5).
 
    The bridge then creates its own management room and posts a welcome message there.
+
+5. To bridge texts (SMS and RCS) as well, go to Settings > Apps > Messages > Text Message Forwarding on the iPhone and turn on `Mac-<serial>`.
 
 Run only one `sh-imessage` bridge at a time. If another one starts, on another host or through `bbctl` somewhere else, Beeper disconnects this one and may reject its token.
 
 ## Setting up with your own homeserver
 
-Set `settings.homeserver.address`, `settings.homeserver.domain`, and `settings.bridge.permissions`. With Synapse on the same host, the service registers the bridge with Synapse. Then do steps 3 and 4 above.
+Set `settings.homeserver.address`, `settings.homeserver.domain`, and `settings.bridge.permissions`. With Synapse on the same host, the service registers the bridge with Synapse. Then do steps 3 to 5 above.
 
 ## Contacts from a CardDAV server
 
@@ -52,6 +55,14 @@ Be sure to quote the password so that YAML doesn't misinterpret special characte
 rm /var/lib/corten-matrix/beeper-config.yaml
 systemctl restart corten-matrix
 ```
+
+**iMessage works, but texts from the iPhone don't reach the bridge.** The iPhone only forwards texts to devices that use your phone number, so the bridge needs it as a handle. To see the handles the bridge uses, run:
+
+```sh
+journalctl -u corten-matrix -o cat -g 'our handles' -n 1
+```
+
+If no `tel:` handle is listed, go to Settings > Apps > Messages > Send & Receive on the iPhone and tick your phone number. Then log in again (step 4), and turn forwarding to the bridge off and back on.
 
 **The management room shows your name or a broken picture.** Beeper hides the bridge bot from the member list, so it names the room after you. These commands set the room's name and picture, acting as the bot:
 
