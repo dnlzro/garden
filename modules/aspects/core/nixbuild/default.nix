@@ -21,10 +21,16 @@ in
           publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPIQCZc54poJ8vqawd8TraNryQeJnvH1eLpIDgbiqymM";
         };
 
+        # Each remote build opens its own SSH connection, which costs a second
+        # or two to nixbuild.net. Share one connection instead, and keep it open
+        # for a while after the last build finishes.
         programs.ssh.extraConfig = ''
           Host ${hostName}
             ServerAliveInterval 60
             IdentityFile ${config.age.secrets.nixbuild-ssh-key.path}
+            ControlMaster auto
+            ControlPath ~/.ssh/nixbuild-%C
+            ControlPersist 10m
         '';
 
         nix = {
