@@ -48,13 +48,18 @@ in
       includes = [ den.aspects.macos.defaults.apply ];
 
       homeDarwin =
-        { pkgs, inputs', ... }:
+        {
+          pkgs,
+          inputs',
+          self',
+          ...
+        }:
         let
           # NOTE: An app's `dock-apps` only gets the arguments passed here
           dockApps =
             app:
             (app.dock-apps or (throw "dock-apps: ${nameOfAspect app} does not declare `dock-apps`")) {
-              inherit pkgs inputs';
+              inherit pkgs inputs' self';
             };
         in
         {

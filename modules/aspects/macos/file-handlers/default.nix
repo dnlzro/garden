@@ -122,7 +122,7 @@ in
             in
             checkEntry name (
               (app.file-types or (throw "file-handlers: ${name} does not declare `file-types`")) {
-                inherit pkgs inputs';
+                inherit pkgs inputs' self';
               }
             );
 
