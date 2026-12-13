@@ -16,6 +16,8 @@
             syncClaudeAiSkills = false;
             # Survives disableBundledSkills; needs an explicit disable
             skillOverrides.plugin-authoring = "off";
+            disableClaudeAiConnectors = true;
+            disableArtifact = true;
           };
         };
       };
