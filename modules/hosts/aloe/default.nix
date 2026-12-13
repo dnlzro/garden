@@ -15,10 +15,13 @@
       core.comin
       core.sshd
       core.mdns
+      services.corten-matrix
     ];
 
     nixos = {
       imports = lib.optional (inputs ? disko) inputs.disko.nixosModules.disko;
+
+      services.corten-matrix.beeper.enable = true;
 
       boot.loader.systemd-boot.enable = true;
       boot.loader.efi.canTouchEfiVariables = true;

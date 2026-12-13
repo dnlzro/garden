@@ -1,0 +1,7 @@
+{
+  "version": "2.2.2",
+  "sha256": {
+    "aarch64-linux": "7f39b582bb956b019ffe30df8853d918d1b479e861765b5c9200ddaed66c59fb",
+    "x86_64-linux": "f5188e66a0a483f313eddf42e886240edd0760a82860a882273055482846d11e"
+  }
+}
