@@ -8,7 +8,6 @@
       apps.ai.claude-code
       apps.ai.opencode
       apps.ai.skills.mattpocock
-      apps.browsers.helium
       apps.browsers.zen
       apps.comma
       apps.ghostty
