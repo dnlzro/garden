@@ -18,6 +18,10 @@
             skillOverrides.plugin-authoring = "off";
             disableClaudeAiConnectors = true;
             disableArtifact = true;
+            attribution = {
+              commit = "";
+              pr = "";
+            };
           };
         };
       };
