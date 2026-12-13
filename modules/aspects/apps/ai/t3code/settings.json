@@ -19,7 +19,29 @@
   ],
   "providerModelPreferences": {
     "opencode": {
-      "hiddenModels": [],
+      "hiddenModels": [
+        "opencode/big-pickle",
+        "claude-agent/claude-fable-5",
+        "claude-agent/claude-fable-5-1",
+        "claude-agent/fable",
+        "claude-agent/claude-haiku-4-5-20251001",
+        "opencode/iceman-free",
+        "opencode/mimo-v2.6-flash-free",
+        "opencode/nemotron-3.5-lightning-free",
+        "opencode/nemotron-3.5-super-vl-free",
+        "claude-agent/claude-opus-4-6",
+        "claude-agent/claude-opus-4-7",
+        "claude-agent/claude-opus-4-8",
+        "claude-agent/claude-opus-5",
+        "claude-agent/claude-sonnet-4-6",
+        "claude-agent/claude-fable-5-2[1m]",
+        "opencode/flint-v1.1-free",
+        "claude-agent/claude-sonnet-5",
+        "opencode/hy4-flash-free",
+        "opencode/muse-ember-1.1-free",
+        "opencode/subq-savant-1.4-free",
+        "opencode/tidepool-alpha-free"
+      ],
       "modelOrder": [
         "claude-agent/haiku",
         "claude-agent/sonnet",
@@ -83,6 +105,22 @@
         "claude-agent/claude-sonnet-4-6",
         "claude-agent/claude-sonnet-5"
       ]
+    },
+    "claudeAgent": {
+      "hiddenModels": [
+        "claude-fable-5-2",
+        "claude-fable-5-1",
+        "claude-fable-5",
+        "claude-opus-5",
+        "claude-opus-4-8",
+        "claude-opus-4-7",
+        "claude-opus-4-6",
+        "claude-opus-4-5",
+        "claude-sonnet-5",
+        "claude-sonnet-4-6",
+        "claude-haiku-4-5"
+      ],
+      "modelOrder": []
     }
   },
   "defaultModelSelection": {
@@ -96,7 +134,7 @@
   "providerInstances": {
     "claudeAgent": {
       "driver": "claudeAgent",
-      "enabled": false
+      "enabled": true
     },
     "codex": {
       "driver": "codex",
