@@ -132,6 +132,8 @@
   "githubStarPromptDismissed": true,
   "idleCompaction": "onReturn",
   "backgroundCompactionEnabled": true,
+  "addProjectBaseDirectory": "~/repos/",
+  "ghqCloneLayout": true,
   "providerInstances": {
     "claudeAgent": {
       "driver": "claudeAgent",
