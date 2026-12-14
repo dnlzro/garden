@@ -26,9 +26,6 @@
 
       services.corten-matrix.beeper.enable = true;
 
-      # Sign in to BookOrbit only through OIDC
-      services.bookorbit.environment.DISABLE_LOCAL_AUTH = "true";
-
       boot.loader.systemd-boot.enable = true;
       boot.loader.efi.canTouchEfiVariables = true;
 
