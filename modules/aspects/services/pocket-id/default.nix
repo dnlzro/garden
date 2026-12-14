@@ -62,6 +62,14 @@
             TRUST_PROXY = true;
             ANALYTICS_DISABLED = true;
             VERSION_CHECK_DISABLED = true;
+
+            REQUIRE_USER_EMAIL = false;
+            APPEARANCE = builtins.toJSON {
+              layout = "sidebar";
+              signInLayout = "card";
+              textSize = 15;
+              radius = 0.5;
+            };
           };
           credentials.ENCRYPTION_KEY = config.age.secrets.pocket-id-encryption-key.path;
         };
