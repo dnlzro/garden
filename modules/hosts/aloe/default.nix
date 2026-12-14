@@ -16,6 +16,7 @@
       core.sshd
       core.mdns
       services.bookorbit
+      services.caddy
       services.corten-matrix
     ];
 

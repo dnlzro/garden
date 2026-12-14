@@ -733,11 +733,11 @@
     "pleasance": {
       "flake": false,
       "locked": {
-        "lastModified": 1797198624,
-        "narHash": "sha256-xJHUBhX7YxdTTcAWqgW9RMBoC+5V4b+WA4ajtYZbh5A=",
+        "lastModified": 1797210730,
+        "narHash": "sha256-Il9VskICIiX4+cbg1BRSND9V+gX65lHpXE9+mHHiAKI=",
         "ref": "refs/heads/main",
-        "rev": "3fd2866f49437fc6320d4939b0716ced044f4d49",
-        "revCount": 8,
+        "rev": "86255e3a7d73c180e790e7cfa205deb10c0a246a",
+        "revCount": 12,
         "type": "git",
         "url": "ssh://git@github.com/dnlzro/pleasance"
       },
