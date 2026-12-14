@@ -5,6 +5,26 @@
   ...
 }:
 {
+  den.quirks.pocket-id-clients.description = ''
+    OIDC clients to add to Pocket ID on the same host. A service adds its own,
+    along with anything else it needs for Pocket ID, only on hosts that run it:
+
+      includes = [
+        (den.lib.policy.when ({ host, ... }: host.hasAspect den.aspects.services.pocket-id) {
+          nixos.age.secrets.my-app-oidc-secret = { ... };
+
+          pocket-id-clients = { config, ... }: {
+            id = "my-app";
+            name = "My App";
+            callbackURLs = [ "https://my-app.example.com/callback" ];
+            secretFile = config.age.secrets.my-app-oidc-secret.path;
+          };
+        })
+      ];
+
+    See ./_clients.nix for every field.
+  '';
+
   den.aspects = lib.setAttrByPath aspectPath {
     # Passkeys only work over HTTPS, which Caddy provides
     includes = [ den.aspects.services.caddy ];
@@ -13,6 +33,7 @@
       {
         config,
         pkgs,
+        pocket-id-clients,
         self',
         ...
       }:
@@ -21,12 +42,21 @@
         hostName = "auth.${config.services.caddy.domains.private}";
       in
       {
+        imports = [
+          ./_clients.nix
+          ./_clients-sync.nix
+        ];
+
+        services.pocket-id.clients = lib.mkMerge (
+          map (client: { ${client.id} = client; }) pocket-id-clients
+        );
+
         services.pocket-id = {
           enable = lib.mkDefault true;
           package = lib.mkDefault self'.packages.pocket-id-bin;
           settings = {
             APP_URL = "https://${hostName}";
-            # Only Caddy can reach it
+            # Only local services, like Caddy, can reach it
             HOST = "127.0.0.1";
             PORT = 1411;
             TRUST_PROXY = true;
