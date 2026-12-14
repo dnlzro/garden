@@ -39,6 +39,16 @@
     "action.copy": "control+C"
   },
   "providers": {
+    "applications": {
+      "entrypoints": {
+        "com.hegenberg.KeyboardCleanTool": {
+          "alias": "cl"
+        },
+        "dev.nolight.sonora": {
+          "alias": "s"
+        }
+      }
+    },
     "clipboard": {
       "entrypoints": {
         "history": {
