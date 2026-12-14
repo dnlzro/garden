@@ -1,4 +1,5 @@
 {
+  diffutils,
   jq,
   lib,
   nix-update-script,
@@ -59,6 +60,21 @@ in
                     { format_version: .format_version, source: $s, version: $v,
                       resource_schemas: (.provider_schemas | to_entries[0].value.resource_schemas) }' \
                 > "$out"
+            '';
+
+        # Fails if ./schema.json no longer matches what the provider says,
+        # e.g. after a change to a patch. (updateScript only refreshes it
+        # when the version changes.)
+        tests.schema-current =
+          runCommand "terraform-provider-pangolin-schema-current" { nativeBuildInputs = [ diffutils ]; }
+            ''
+              if ! diff -u ${./schema.json} ${finalAttrs.passthru.schemaDump}; then
+                echo >&2
+                echo "pkgs/by-name/terraform-provider-pangolin/schema.json is out of date; to refresh it, run:" >&2
+                echo "  install -m 644 \"\$(nix build --no-link --print-out-paths .#terraform-provider-pangolin.schemaDump)\" pkgs/by-name/terraform-provider-pangolin/schema.json" >&2
+                exit 1
+              fi
+              touch "$out"
             '';
 
         updateScript = writeShellScript "update-terraform-provider-pangolin" ''
