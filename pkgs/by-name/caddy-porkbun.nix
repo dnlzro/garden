@@ -2,52 +2,46 @@
 # for ACME DNS challenges.
 #
 # NOTE: The hash covers the Go modules of both Caddy and the plugin, so it goes
-# stale whenever nixpkgs bumps Caddy. The update script refreshes it (and bumps
-# the plugin).
+# stale whenever nixpkgs bumps Caddy. The update script bumps the plugin, then
+# has nix-update refresh the hash.
 {
   caddy,
   gitMinimal,
-  jq,
+  gnused,
   lib,
+  nix-update-script,
   writeShellApplication,
 }:
 let
-  sources = lib.importJSON ./sources.json;
+  porkbun = "v0.3.1";
 in
 (caddy.withPlugins {
-  plugins = [ "github.com/caddy-dns/porkbun@${sources.porkbun}" ];
-  inherit (sources) hash;
+  plugins = [ "github.com/caddy-dns/porkbun@${porkbun}" ];
+  hash = "sha256-YwOZ6e/k4kHk1b88MOejEr0Oa610ogeGPZc0QJxfek8=";
 }).overrideAttrs
   (prevAttrs: {
     pname = "caddy-porkbun";
+    # nix-update needs these set in this file to find it
+    inherit (prevAttrs) src version;
 
     passthru = prevAttrs.passthru // {
       updateScript = lib.getExe (writeShellApplication {
         name = "update-caddy-porkbun";
         runtimeInputs = [
           gitMinimal
-          jq
+          gnused
         ];
         text = ''
-          sources=$PWD/pkgs/by-name/caddy-porkbun/sources.json
-
-          set_source() {
-            jq --arg value "$2" ".$1 = \$value" "$sources" >"$sources.tmp"
-            mv "$sources.tmp" "$sources"
-          }
-
           tag=$(git ls-remote --tags --refs https://github.com/caddy-dns/porkbun 'v*' |
             sed 's|.*refs/tags/||' | sort -V | tail -n1)
-          set_source porkbun "$tag"
+          sed -i "s|^  porkbun = .*|  porkbun = \"$tag\";|" pkgs/by-name/caddy-porkbun.nix
 
-          if ! log=$(nix build --no-link ".#$UPDATE_NIX_ATTR_PATH.src" 2>&1); then
-            hash=$(sed -n 's/^ *got: *//p' <<<"$log")
-            if [[ -z $hash ]]; then
-              echo "$log" >&2
-              exit 1
-            fi
-            set_source hash "$hash"
-          fi
+          # The version is Caddy's (which nixpkgs sets), so only change the hash
+          exec ${
+            lib.escapeShellArgs (nix-update-script {
+              extraArgs = [ "--version=skip" ];
+            })
+          }
         '';
       });
     };
