@@ -6,15 +6,30 @@ in
   den.aspects = lib.setAttrByPath aspectPath {
     nixos =
       { config, ... }:
+      let
+        caddy = config.services.caddy;
+        hostName = "books.${caddy.domains.private}";
+      in
       {
         services.bookorbit = {
           enable = lib.mkDefault true;
-          openFirewall = lib.mkDefault true;
+          openFirewall = lib.mkDefault (!caddy.enable);
           environment = {
             PORT = port;
-            APP_URL = "http://${config.networking.hostName}.local:${toString port}";
+            HOST = lib.mkIf caddy.enable "127.0.0.1";
+            APP_URL =
+              if caddy.enable then
+                "https://${hostName}"
+              else
+                "http://${config.networking.hostName}.local:${toString port}";
           };
           environmentFile = config.age.secrets.bookorbit-env.path;
+        };
+
+        services.caddy.virtualHosts = lib.mkIf caddy.enable {
+          ${hostName}.extraConfig = ''
+            reverse_proxy 127.0.0.1:${toString port}
+          '';
         };
 
         # NOTE: On first visit, BookOrbit asks for the setup token
