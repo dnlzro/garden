@@ -18,6 +18,7 @@
       services.bookorbit
       services.caddy
       services.corten-matrix
+      services.pocket-id
     ];
 
     nixos = {

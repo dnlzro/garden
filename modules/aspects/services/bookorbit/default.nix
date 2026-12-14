@@ -22,6 +22,8 @@ in
                 "https://${hostName}"
               else
                 "http://${config.networking.hostName}.local:${toString port}";
+            # Otherwise, BookOrbit refuses Pocket ID (whose address is on LAN)
+            OIDC_ALLOW_LOCAL_ISSUERS = lib.mkIf config.services.pocket-id.enable "true";
           };
           environmentFile = config.age.secrets.bookorbit-env.path;
         };
