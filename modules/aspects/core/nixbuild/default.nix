@@ -58,5 +58,16 @@ in
           settings.builders-use-substitutes = true;
         };
       };
+
+    # The ControlPath socket above lives in root's ~/.ssh, and SSH won't
+    # create that folder itself, so make sure it exists
+    darwin.system.activationScripts.postActivation.text = ''
+      mkdir -p -m 700 /var/root/.ssh
+    '';
+    nixos.systemd.tmpfiles.settings.nixbuild."/root/.ssh".d = {
+      user = "root";
+      group = "root";
+      mode = "0700";
+    };
   };
 }
