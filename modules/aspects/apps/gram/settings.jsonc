@@ -1,6 +1,9 @@
 {
   // Appearance
 
+  "git_panel": {
+    "tree_view": true
+  },
   "theme": {
     "dark": "Nullish Dark",
     "light": "Nullish Light"
