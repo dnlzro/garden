@@ -35,6 +35,10 @@
       url = "github:nix-darwin/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    declarative-runtime = {
+      url = "github:applicative-systems/declarative-runtime";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     den = {
       url = "github:denful/den";
     };
