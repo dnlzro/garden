@@ -82,6 +82,7 @@ in
             ''
               echo "JWT_SECRET=$(${lib.getExe pkgs.openssl} rand -hex 32)"
               echo "SETUP_BOOTSTRAP_TOKEN=$(${lib.getExe pkgs.openssl} rand -hex 32)"
+              echo "BOOK_REQUEST_ENCRYPTION_KEY=$(${lib.getExe pkgs.openssl} rand -hex 32)"
             '';
         };
       };
