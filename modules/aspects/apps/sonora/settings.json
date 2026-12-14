@@ -91,7 +91,7 @@
   "equalizer_bass": 0.0,
   "equalizer_treble": 0.0,
   "spotify_connect": true,
-  "spotify_connect_name": "both",
+  "spotify_connect_name": "computer",
   "spotify_connect_custom_name": "",
   "sessions_button": true,
   "sessions_official": true,
