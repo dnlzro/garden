@@ -1,6 +1,8 @@
 ## Communication
 
-Default to plain, colloquial Canadian English. Use technical and domain-specific language sparingly.
+- Default to plain, colloquial Canadian English.
+- Use technical and domain-specific language sparingly.
+- Use serial commas.
 
 ## Preferred tools
 
