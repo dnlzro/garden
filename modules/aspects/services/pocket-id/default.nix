@@ -1,15 +1,20 @@
-{ aspectPath, lib, ... }:
-let
-  port = 1411;
-in
+{
+  aspectPath,
+  lib,
+  ...
+}:
 {
   den.aspects = lib.setAttrByPath aspectPath {
     nixos =
-      { config, pkgs, ... }:
+      {
+        config,
+        pkgs,
+        self',
+        ...
+      }:
       let
         cfg = config.services.pocket-id;
         hostName = "auth.${config.services.caddy.domains.private}";
-        keyPath = config.age.secrets.pocket-id-encryption-key.path;
       in
       {
         assertions = [
@@ -21,21 +26,21 @@ in
 
         services.pocket-id = {
           enable = lib.mkDefault true;
+          package = lib.mkDefault self'.packages.pocket-id-bin;
           settings = {
             APP_URL = "https://${hostName}";
             # Only Caddy can reach it
             HOST = "127.0.0.1";
-            PORT = port;
-            ACTORS_HOST = "127.0.0.1";
+            PORT = 1411;
             TRUST_PROXY = true;
             ANALYTICS_DISABLED = true;
             VERSION_CHECK_DISABLED = true;
           };
-          credentials.ENCRYPTION_KEY = keyPath;
+          credentials.ENCRYPTION_KEY = config.age.secrets.pocket-id-encryption-key.path;
         };
 
         services.caddy.virtualHosts.${hostName}.extraConfig = ''
-          reverse_proxy 127.0.0.1:${toString port}
+          reverse_proxy ${cfg.settings.HOST}:${toString cfg.settings.PORT}
         '';
 
         # Protects Pocket ID's signing keys and stored secrets
@@ -44,7 +49,7 @@ in
           # Readable by pocket-id-login-link (below), which runs as the service
           # user
           owner = cfg.user;
-          generator.script = { pkgs, ... }: "${lib.getExe pkgs.openssl} rand -base64 32";
+          generator.script = "base64";
         };
 
         # Pocket ID's own recovery command, with the settings it needs. See:
@@ -58,10 +63,11 @@ in
                 echo "usage: pocket-id-login-link <username or email>" >&2
                 exit 64
               fi
+              ENCRYPTION_KEY=$(<${cfg.credentials.ENCRYPTION_KEY})
+              export ENCRYPTION_KEY
               cd ${cfg.dataDir}
               exec runuser -u ${cfg.user} -- env \
                 APP_URL=${cfg.settings.APP_URL} \
-                ENCRYPTION_KEY_FILE=${keyPath} \
                 ${lib.getExe cfg.package} one-time-access-token "$1"
             '';
           })
