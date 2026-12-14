@@ -175,6 +175,20 @@
   "startup": "home",
   "scrobble_percent": 50,
   "scrobble_four_minutes": true,
+  "keybinds": {
+    "song-next": [
+      "cmd-right"
+    ],
+    "song-previous": [
+      "cmd-left"
+    ],
+    "volume-down": [
+      "cmd-down"
+    ],
+    "volume-up": [
+      "cmd-up"
+    ]
+  },
   "appearance": {
     "theme": "system",
     "adaptive_theme": false,
