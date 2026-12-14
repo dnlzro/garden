@@ -1,10 +1,14 @@
 {
   aspectPath,
+  den,
   lib,
   ...
 }:
 {
   den.aspects = lib.setAttrByPath aspectPath {
+    # Passkeys only work over HTTPS, which Caddy provides
+    includes = [ den.aspects.services.caddy ];
+
     nixos =
       {
         config,
@@ -17,13 +21,6 @@
         hostName = "auth.${config.services.caddy.domains.private}";
       in
       {
-        assertions = [
-          {
-            assertion = config.services.caddy.enable;
-            message = "services.pocket-id needs services.caddy, since passkeys only work over HTTPS.";
-          }
-        ];
-
         services.pocket-id = {
           enable = lib.mkDefault true;
           package = lib.mkDefault self'.packages.pocket-id-bin;
