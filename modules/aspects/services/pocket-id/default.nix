@@ -1,12 +1,14 @@
 {
   aspectPath,
   den,
+  garden,
   inputs,
   lib,
   ...
 }:
 let
   inherit (lib) mkOption types;
+  inherit (den.lib.policy) pipe;
 
   # What a service gives Pocket ID through the pocket-id-clients quirk
   clientModule =
@@ -30,21 +32,23 @@ let
           default = false;
           description = "Whether the client has no secret, like an app on a phone.";
         };
-        secretFile = mkOption {
+        secretRekeyFile = mkOption {
           type = types.nullOr types.path;
           default = null;
           description = ''
-            File with the client secret (at least 16 printable ASCII
-            characters). Every client needs one, unless it's public.
+            Secret file (as in age.secrets.<name>.rekeyFile) with the client
+            secret: at least 16 printable ASCII characters. Every client needs
+            one, unless it's public. Pocket ID's host decrypts its own copy, so
+            the service can run on another host.
           '';
           apply =
-            secretFile:
-            if config.public && secretFile != null then
-              throw "Pocket ID client ${config.id} is public, so it can't have a secretFile."
-            else if !config.public && secretFile == null then
-              throw "Pocket ID client ${config.id} needs a secretFile, unless it's public."
+            secretRekeyFile:
+            if config.public && secretRekeyFile != null then
+              throw "Pocket ID client ${config.id} is public, so it can't have a secretRekeyFile."
+            else if !config.public && secretRekeyFile == null then
+              throw "Pocket ID client ${config.id} needs a secretRekeyFile, unless it's public."
             else
-              secretFile;
+              secretRekeyFile;
         };
         pkce = mkOption {
           type = types.bool;
@@ -57,20 +61,28 @@ in
 {
   flake-file.inputs.declarative-runtime.url = "github:applicative-systems/declarative-runtime";
 
+  # Pocket ID's address, for services that sign in through it
+  garden.lib.pocket-id = {
+    url = "https://${garden.domains.anonymous.pocket-id}";
+    # Whether any host runs Pocket ID
+    enabled = lib.any (host: host.hasAspect den.aspects.services.pocket-id) garden.hosts;
+  };
+
   den.quirks.pocket-id-clients = {
     description = ''
-      OIDC clients to add to Pocket ID on the same host. A service adds its own,
-      along with anything else it needs for Pocket ID, only on hosts that run it:
+      OIDC clients to add to Pocket ID, from any host. A service adds its own,
+      along with anything else it needs for Pocket ID, only if some host runs
+      it:
 
         includes = [
-          (den.lib.policy.when ({ host, ... }: host.hasAspect den.aspects.services.pocket-id) {
-            nixos.age.secrets.my-app-oidc-secret = { ... };
+          (den.lib.policy.when (_: garden.lib.pocket-id.enabled) {
+            nixos.age.secrets.my-app-oidc-secret.rekeyFile = ./oidc-secret.age;
 
-            pocket-id-clients = { config, ... }: {
+            pocket-id-clients = {
               id = "my-app";
               name = "My App";
               callbackURLs = [ "https://my-app.example.com/callback" ];
-              secretFile = config.age.secrets.my-app-oidc-secret.path;
+              secretRekeyFile = ./oidc-secret.age;
             };
           })
         ];
@@ -81,9 +93,27 @@ in
     type = types.submodule clientModule;
   };
 
+  # Pocket ID's host gathers clients from every host, not just its own
+  den.policies.pocket-id-clients-from-fleet =
+    { host, ... }:
+    [
+      (pipe.from "pocket-id-clients" [
+        (pipe.collectAll ({ host, ... }: true))
+      ])
+    ];
+
   den.aspects = lib.setAttrByPath aspectPath {
-    # Passkeys only work over HTTPS, which Caddy provides
-    includes = [ den.aspects.services.caddy ];
+    includes = [ den.policies.pocket-id-clients-from-fleet ];
+
+    # Passkeys only work over HTTPS, which the host's reverse proxy provides
+    pangolin-resources =
+      { config, ... }:
+      {
+        name = "Pocket ID";
+        domain = garden.domains.anonymous.pocket-id;
+        port = config.services.pocket-id.settings.PORT;
+        public = true;
+      };
 
     nixos =
       {
@@ -95,8 +125,6 @@ in
       }:
       let
         cfg = config.services.pocket-id;
-        hostName = "auth.${config.services.caddy.domains.private}";
-
         duplicateIds = lib.attrNames (
           lib.filterAttrs (_: clients: lib.length clients > 1) (lib.groupBy (c: c.id) pocket-id-clients)
         );
@@ -110,12 +138,32 @@ in
           })
         ];
 
+        # One copy of each client secret, for the runtime to send to Pocket ID
+        age.secrets = lib.mkMerge [
+          (lib.listToAttrs (
+            map (
+              client: lib.nameValuePair "pocket-id-client-${client.id}" { rekeyFile = client.secretRekeyFile; }
+            ) (lib.filter (client: client.secretRekeyFile != null) pocket-id-clients)
+          ))
+          {
+            pocket-id-encryption-key = {
+              rekeyFile = ./encryption-key.age;
+              owner = cfg.user;
+              generator.script = "base64";
+            };
+            pocket-id-static-api-key = {
+              rekeyFile = ./static-api-key.age;
+              generator.script = "hex";
+            };
+          }
+        ];
+
         services.pocket-id = {
           enable = lib.mkDefault true;
           package = lib.mkDefault self'.packages.pocket-id-bin;
           settings = {
-            APP_URL = "https://${hostName}";
-            # Only local services, like Caddy, can reach it
+            APP_URL = garden.lib.pocket-id.url;
+            # Only local services, like the reverse proxy, can reach it
             HOST = "127.0.0.1";
             PORT = 1411;
             TRUST_PROXY = true;
@@ -151,27 +199,12 @@ in
                         callback_urls = client.callbackURLs;
                         is_public = client.public;
                         pkce_enabled = client.pkce;
-                        client_secretFile = if client.secretFile == null then null else toString client.secretFile;
+                        client_secretFile =
+                          if client.public then null else config.age.secrets."pocket-id-client-${client.id}".path;
                       }
                     ) pocket-id-clients
                   )
                 );
-          };
-        };
-
-        services.caddy.virtualHosts.${hostName}.extraConfig = ''
-          reverse_proxy ${cfg.settings.HOST}:${toString cfg.settings.PORT}
-        '';
-
-        age.secrets = {
-          pocket-id-encryption-key = {
-            rekeyFile = ./encryption-key.age;
-            owner = cfg.user;
-            generator.script = "base64";
-          };
-          pocket-id-static-api-key = {
-            rekeyFile = ./static-api-key.age;
-            generator.script = "hex";
           };
         };
 

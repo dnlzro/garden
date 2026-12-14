@@ -1,18 +1,21 @@
 {
   aspectPath,
   den,
+  garden,
   lib,
   ...
 }:
 let
+  port = 3001;
+  hostName = garden.domains.anonymous.dawarich;
+
   # Pocket ID's client for Dawarich (see pocket-id-clients below)
   client = {
     id = "dawarich";
     name = "Dawarich";
     pkce = true;
   };
-  callbackURL =
-    config: "https://${config.services.dawarich.localDomain}/users/auth/openid_connect/callback";
+  callbackURL = "https://${hostName}/users/auth/openid_connect/callback";
 in
 {
   den.aspects = lib.setAttrByPath aspectPath {
@@ -20,56 +23,48 @@ in
       { config, self', ... }:
       let
         cfg = config.services.dawarich;
-        caddy = config.services.caddy;
       in
       {
         services.dawarich = {
           enable = lib.mkDefault true;
           package = lib.mkDefault self'.packages.dawarich-unbranded;
-          localDomain = lib.mkDefault "location.${caddy.domains.private}";
-          # Caddy serves it instead, over a socket only Caddy can open
+          localDomain = hostName;
+          # The host's reverse proxy serves it instead (see pangolin-resources
+          # below). Dawarich serves its own static files.
           configureNginx = false;
-          unixSocket = "/run/dawarich/web.sock";
+          webPort = port;
         };
 
-        systemd.sockets.dawarich-web.socketConfig.SocketGroup = caddy.group;
-
-        # Serve static files directly and pass everything else to Dawarich. See:
-        # https://dawarich.app/docs/tutorials/reverse-proxy
-        services.caddy.virtualHosts.${cfg.localDomain}.extraConfig = ''
-          root * ${cfg.package}/public
-          @static file
-          handle @static {
-            file_server
-          }
-          handle {
-            reverse_proxy unix/${cfg.unixSocket}
-          }
-        '';
+        # Only local services, like the reverse proxy, can reach it
+        systemd.sockets.dawarich-web.listenStreams = lib.mkForce [
+          "127.0.0.1:${toString cfg.webPort}"
+        ];
       };
 
-    includes = [
-      den.aspects.services.caddy
+    pangolin-resources = {
+      name = "Dawarich";
+      domain = hostName;
+      inherit port;
+      public = true;
+    };
 
-      # Sign in with Pocket ID, if the host runs it
+    includes = [
+      # Sign in with Pocket ID, if any host runs it
       #
       # NOTE: People who sign in this way get a Dawarich account on their first
       # visit, but not as admins. Make one an admin with:
       #
       #   sudo dawarich-rails runner "User.find_by!(email: '$email').update!(admin: true)"
-      (den.lib.policy.when ({ host, ... }: host.hasAspect den.aspects.services.pocket-id) {
+      (den.lib.policy.when ({ host, ... }: garden.lib.pocket-id.enabled) {
         nixos =
           { config, ... }:
-          let
-            pocketId = config.services.pocket-id;
-          in
           {
             services.dawarich = {
               environment = {
-                OIDC_ISSUER = pocketId.settings.APP_URL;
+                OIDC_ISSUER = garden.lib.pocket-id.url;
                 OIDC_CLIENT_ID = client.id;
                 OIDC_PKCE_ENABLED = lib.boolToString client.pkce;
-                OIDC_REDIRECT_URI = callbackURL config;
+                OIDC_REDIRECT_URI = callbackURL;
                 OIDC_PROVIDER_NAME = "Pocket ID";
                 # Sign in only through Pocket ID. This also locks out the admin
                 # account Dawarich creates with a well-known password.
@@ -105,13 +100,10 @@ in
             };
           };
 
-        pocket-id-clients =
-          { config, ... }:
-          client
-          // {
-            callbackURLs = [ (callbackURL config) ];
-            secretFile = config.age.secrets.dawarich-oidc-secret.path;
-          };
+        pocket-id-clients = client // {
+          callbackURLs = [ callbackURL ];
+          secretRekeyFile = ./oidc-secret.age;
+        };
       })
     ];
   };

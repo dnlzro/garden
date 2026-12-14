@@ -16,10 +16,9 @@
       core.sshd
       core.mdns
       services.bookorbit
-      services.caddy
+      services.newt
       services.corten-matrix
       services.dawarich
-      services.pocket-id
     ];
 
     nixos = {

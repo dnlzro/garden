@@ -1,30 +1,32 @@
 {
   aspectPath,
   den,
+  garden,
   lib,
   ...
 }:
 let
   port = 3000;
   libraryRoot = "/srv/books";
+  hostName = garden.domains.anonymous.bookorbit;
 in
 {
   den.aspects = lib.setAttrByPath aspectPath {
     nixos =
       { config, ... }:
       let
-        caddy = config.services.caddy;
-        hostName = "books.${caddy.domains.private}";
+        # Whether a reverse proxy makes it public (see pangolin-resources below)
+        proxied = config.services.newt.enable || config.services.pangolin.enable;
       in
       {
         services.bookorbit = {
           enable = lib.mkDefault true;
-          openFirewall = lib.mkDefault (!caddy.enable);
+          openFirewall = lib.mkDefault (!proxied);
           environment = {
             PORT = port;
-            HOST = lib.mkIf caddy.enable "127.0.0.1";
+            HOST = lib.mkIf proxied "127.0.0.1";
             APP_URL =
-              if caddy.enable then
+              if proxied then
                 "https://${hostName}"
               else
                 "http://${config.networking.hostName}.local:${toString port}";
@@ -67,12 +69,6 @@ in
           mode = "0700";
         };
 
-        services.caddy.virtualHosts = lib.mkIf caddy.enable {
-          ${hostName}.extraConfig = ''
-            reverse_proxy 127.0.0.1:${toString port}
-          '';
-        };
-
         # NOTE: On first visit, BookOrbit asks for the setup token
         # (SETUP_BOOTSTRAP_TOKEN) to create the admin account
         age.secrets.bookorbit-env = {
@@ -87,8 +83,15 @@ in
         };
       };
 
+    pangolin-resources = {
+      name = "BookOrbit";
+      domain = hostName;
+      inherit port;
+      public = true;
+    };
+
     includes = [
-      # Sign in with Pocket ID, if enabled
+      # Sign in with Pocket ID, if any host runs it
       #
       # NOTE: BookOrbit cannot configure OIDC providers declaratively; you must
       # enter the issuer, client ID, and secret in its admin settings. The
@@ -96,24 +99,18 @@ in
       #
       # Once configured, link the admin account to Pocket ID and restart
       # BookOrbit, which turns off password sign-in (see above).
-      (den.lib.policy.when ({ host, ... }: host.hasAspect den.aspects.services.pocket-id) {
-        nixos = {
-          age.secrets.bookorbit-oidc-secret = {
-            rekeyFile = ./oidc-secret.age;
-            generator.script = "hex";
-          };
-
-          services.bookorbit.environment.OIDC_ALLOW_LOCAL_ISSUERS = "true";
+      (den.lib.policy.when ({ host, ... }: garden.lib.pocket-id.enabled) {
+        nixos.age.secrets.bookorbit-oidc-secret = {
+          rekeyFile = ./oidc-secret.age;
+          generator.script = "hex";
         };
 
-        pocket-id-clients =
-          { config, ... }:
-          {
-            id = "bookorbit";
-            name = "BookOrbit";
-            callbackURLs = [ "${config.services.bookorbit.environment.APP_URL}/oauth2-callback" ];
-            secretFile = config.age.secrets.bookorbit-oidc-secret.path;
-          };
+        pocket-id-clients = {
+          id = "bookorbit";
+          name = "BookOrbit";
+          callbackURLs = [ "https://${hostName}/oauth2-callback" ];
+          secretRekeyFile = ./oidc-secret.age;
+        };
       })
     ];
   };

@@ -8,6 +8,8 @@
       core.comin
       core.oracle-cloud
       core.sshd
+      services.pangolin
+      services.pocket-id
     ];
 
     nixos = {
