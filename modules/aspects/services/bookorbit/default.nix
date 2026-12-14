@@ -1,4 +1,9 @@
-{ aspectPath, lib, ... }:
+{
+  aspectPath,
+  den,
+  lib,
+  ...
+}:
 let
   port = 3000;
   libraryRoot = "/srv/books";
@@ -23,8 +28,6 @@ in
                 "https://${hostName}"
               else
                 "http://${config.networking.hostName}.local:${toString port}";
-            # Otherwise, BookOrbit refuses Pocket ID (whose address is on LAN)
-            OIDC_ALLOW_LOCAL_ISSUERS = lib.mkIf config.services.pocket-id.enable "true";
             LIBRARY_BROWSE_ROOT = libraryRoot;
           };
           environmentFile = config.age.secrets.bookorbit-env.path;
@@ -53,5 +56,32 @@ in
             '';
         };
       };
+
+    includes = [
+      # Sign in with Pocket ID, if enabled
+      #
+      # NOTE: BookOrbit cannot configure OIDC providers declaratively; you must
+      # enter the issuer, client ID, and secret in its admin settings. The
+      # secret is in /run/agenix/bookorbit-oidc-secret on the host.
+      (den.lib.policy.when ({ host, ... }: host.hasAspect den.aspects.services.pocket-id) {
+        nixos = {
+          age.secrets.bookorbit-oidc-secret = {
+            rekeyFile = ./oidc-secret.age;
+            generator.script = "hex";
+          };
+
+          services.bookorbit.environment.OIDC_ALLOW_LOCAL_ISSUERS = "true";
+        };
+
+        pocket-id-clients =
+          { config, ... }:
+          {
+            id = "bookorbit";
+            name = "BookOrbit";
+            callbackURLs = [ "${config.services.bookorbit.environment.APP_URL}/oauth2-callback" ];
+            secretFile = config.age.secrets.bookorbit-oidc-secret.path;
+          };
+      })
+    ];
   };
 }
