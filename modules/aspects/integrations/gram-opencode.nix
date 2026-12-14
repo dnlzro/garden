@@ -27,8 +27,9 @@ in
         # NOTE: Gram only saves selections when `restore_on_startup` isn't set
         # to "empty_tab"
         #
-        # NOTE: `hasAspect` must only be used inside class config like this,
-        # never to decide `includes` (that's infinite recursion)
+        # NOTE: `hasAspect` must only be used inside class config like this, or
+        # through `den.lib.policy.when`. Never use it to decide plain
+        # `includes`, as that would cause infinite recursion.
         config =
           lib.mkIf (user.hasAspect den.aspects.apps.gram && user.hasAspect den.aspects.apps.ai.opencode)
             {
