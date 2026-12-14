@@ -1,6 +1,7 @@
 { aspectPath, lib, ... }:
 let
   port = 3000;
+  libraryRoot = "/srv/books";
 in
 {
   den.aspects = lib.setAttrByPath aspectPath {
@@ -24,8 +25,14 @@ in
                 "http://${config.networking.hostName}.local:${toString port}";
             # Otherwise, BookOrbit refuses Pocket ID (whose address is on LAN)
             OIDC_ALLOW_LOCAL_ISSUERS = lib.mkIf config.services.pocket-id.enable "true";
+            LIBRARY_BROWSE_ROOT = libraryRoot;
           };
           environmentFile = config.age.secrets.bookorbit-env.path;
+        };
+
+        systemd.tmpfiles.settings.bookorbit.${libraryRoot}.d = {
+          inherit (config.services.bookorbit) user group;
+          mode = "0700";
         };
 
         services.caddy.virtualHosts = lib.mkIf caddy.enable {
