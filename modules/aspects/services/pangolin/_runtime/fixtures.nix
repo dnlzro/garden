@@ -1,0 +1,62 @@
+# services.pangolin.runtime settings that the VM test in ./checks.nix applies
+{
+  org = {
+    org_id = "default";
+    name = "Default";
+    subnet = "100.90.128.0/24";
+    utility_subnet = "100.96.128.0/24";
+  };
+
+  # A site; i.e., a machine that runs Newt to connect to Pangolin
+  site.home = {
+    nice_id = "home";
+    # Pangolin wants exactly 15 lowercase letters and digits
+    #
+    # NOTE: We pick its Newt ID and secret ourselves (rather than letting
+    # Pangolin make them up) so the machine running Newt can be set up with them
+    # ahead of time.
+    newt_id = "homenewtid00000";
+    newt_secretFile = "/etc/pangolin-site-home-secret";
+  };
+
+  # Web services Pangolin makes public
+  resource = {
+    wiki = {
+      name = "Wiki";
+      subdomain = "wiki";
+      # Which domain the subdomain goes under
+      #
+      # NOTE: NixOS's Pangolin module lists baseDomain in Pangolin's config under
+      # the name "domain1", and Pangolin uses that name as the domain's ID; i.e.,
+      # this resource ends up at wiki.<baseDomain>
+      domain_id = "domain1";
+      # Disable Pangolin's login page; i.e., the app handles its own
+      # authentication
+      sso = false;
+    };
+    photos = {
+      name = "Photos";
+      subdomain = "photos";
+      domain_id = "domain1";
+      sso = false;
+    };
+  };
+
+  # Where Pangolin sends each service's traffic; i.e., a port on the site
+  target = {
+    wiki = {
+      resource_id = "wiki";
+      site_id = "home";
+      method = "http";
+      ip = "127.0.0.1";
+      port = 3000;
+    };
+    photos = {
+      resource_id = "photos";
+      site_id = "home";
+      method = "http";
+      ip = "127.0.0.1";
+      port = 3001;
+    };
+  };
+}
