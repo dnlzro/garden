@@ -1,0 +1,113 @@
+diff --git a/app/views/layouts/shared.html.erb b/app/views/layouts/shared.html.erb
+index fef6b3b..f5dabc3 100644
+--- a/app/views/layouts/shared.html.erb
++++ b/app/views/layouts/shared.html.erb
+@@ -4,11 +4,10 @@
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <meta name="robots" content="noindex, nofollow">
+-  <title><%= content_for?(:title) ? yield(:title) : t('.shared_on_dawarich') %></title>
++  <title><%= yield(:title) %></title>
+   <%= csrf_meta_tags %>
+   <%= csp_meta_tag %>
+-  <%= render 'application/favicon' %>
+-  <%= render 'layouts/pwa_meta' %>
++  <link rel="icon" href="data:,">
+   <%= stylesheet_link_tag "tailwind", "inter-font", "data-turbo-track": "reload" %>
+   <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+   <%= javascript_translations %>
+@@ -16,44 +15,6 @@
+   <%= yield :head %>
+ </head>
+ <body class="bg-base-100">
+-  <header class="sticky top-0 z-30 border-b border-base-300 bg-base-100/85 backdrop-blur">
+-    <div class="container mx-auto px-4 flex items-center justify-between h-16">
+-      <%= link_to root_url, class: "btn btn-ghost normal-case text-xl px-2 gap-2" do %>
+-        <%= image_tag 'logo.svg', alt: t('.dawarich_logo'), class: 'h-8 w-8 rounded-[20%]' %>
+-        <span><%= t('.dawarich') %></span>
+-      <% end %>
+-      <%= link_to public_share_cta_url('header'),
+-                  class: "inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-[#3A66E8] to-[#2A56D8] px-4 py-2 text-sm font-bold text-white shadow-[0_6px_16px_rgba(45,91,227,0.30)] transition hover:brightness-105" do %>
+-        <%= t('.try_dawarich_cloud') %> <span aria-hidden="true">→</span>
+-      <% end %>
+-    </div>
+-  </header>
+   <main><%= yield %></main>
+-  <footer class="relative mt-11 overflow-hidden bg-[#0E1320] text-white">
+-    <div class="pointer-events-none absolute -right-[8%] -top-[40%] h-[540px] w-[540px]"
+-         style="background: radial-gradient(circle, rgba(58,102,232,0.40) 0%, rgba(58,102,232,0) 68%);"></div>
+-    <div class="pointer-events-none absolute -bottom-[50%] -left-[6%] h-[460px] w-[460px]"
+-         style="background: radial-gradient(circle, rgba(43,182,196,0.16) 0%, rgba(43,182,196,0) 70%);"></div>
+-    <div class="relative container mx-auto px-4 py-14 sm:py-16 flex flex-wrap items-center justify-between gap-x-12 gap-y-8">
+-      <div class="max-w-xl">
+-        <div class="mb-3 text-xs font-bold uppercase tracking-[0.1em] text-[#7f87a3]"><%= t('.shared_with_dawarich') %></div>
+-        <h2 class="mb-3 text-3xl sm:text-[40px] font-extrabold leading-[1.05] tracking-tight"><%= t('.map_your_own_journeys') %></h2>
+-        <p class="mb-6 max-w-lg text-lg leading-relaxed text-[#aab2c5]"><%= t('.dawarich_turns_your_own_location_history_into_maps_worth_sharing') %></p>
+-        <div class="flex flex-wrap gap-2.5">
+-          <% [t('.open_source'), t('.self_hostable'), t('.managed_cloud_no_setup')].each do |chip| %>
+-            <span class="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-sm font-semibold text-[#c6cdda]"><%= chip %></span>
+-          <% end %>
+-        </div>
+-      </div>
+-      <div class="flex flex-col items-start gap-4">
+-        <%= link_to public_share_cta_url('footer_cta'),
+-                    class: "inline-flex items-center gap-2.5 rounded-xl bg-gradient-to-b from-[#3A66E8] to-[#2A56D8] px-7 py-4 text-lg font-bold text-white shadow-[0_14px_34px_rgba(45,91,227,0.48)] transition hover:-translate-y-0.5 hover:brightness-110" do %>
+-          <%= t('.try_dawarich_cloud') %> <span aria-hidden="true">→</span>
+-        <% end %>
+-        <%= link_to t('.see_how_it_works'), public_share_cta_url('footer_docs', path: '/docs/'),
+-                    class: "border-b border-white/25 pb-0.5 text-[15px] text-[#cbd2e0] transition hover:text-white" %>
+-      </div>
+-    </div>
+-  </footer>
+ </body>
+ </html>
+diff --git a/app/views/shared/links/_timeline.html.erb b/app/views/shared/links/_timeline.html.erb
+index 154490c..0c46c3f 100644
+--- a/app/views/shared/links/_timeline.html.erb
++++ b/app/views/shared/links/_timeline.html.erb
+@@ -10,7 +10,7 @@
+       <%= formatted_date_range(start_date, end_date) %>
+     </h1>
+     <p class="text-sm text-base-content/60 mt-1">
+-      <%= t('.days_shared_on_dawarich', count: days) %>
++      <%= t('trips.trip.day_count', count: days) %>
+     </p>
+   </header>
+ 
+diff --git a/app/views/shared/links/not_found.html.erb b/app/views/shared/links/not_found.html.erb
+index c7a729c..72ceddb 100644
+--- a/app/views/shared/links/not_found.html.erb
++++ b/app/views/shared/links/not_found.html.erb
+@@ -1,4 +1,4 @@
+-<% content_for(:title, t('.not_found_dawarich')) %>
++<% content_for(:title, t('.this_shared_link_is_no_longer_available')) %>
+ <section class="hero min-h-[60vh]">
+   <div class="hero-content text-center">
+     <div class="max-w-md">
+diff --git a/app/views/shared/links/phrase_prompt.html.erb b/app/views/shared/links/phrase_prompt.html.erb
+index 9dbd32d..442001e 100644
+--- a/app/views/shared/links/phrase_prompt.html.erb
++++ b/app/views/shared/links/phrase_prompt.html.erb
+@@ -1,4 +1,4 @@
+-<% content_for(:title, t('.enter_phrase_dawarich')) %>
++<% content_for(:title, t('.enter_the_magic_phrase')) %>
+ <section class="hero min-h-[60vh]">
+   <div class="hero-content text-center">
+     <div class="max-w-md">
+diff --git a/app/views/shared/links/show.html.erb b/app/views/shared/links/show.html.erb
+index d785798..be36a68 100644
+--- a/app/views/shared/links/show.html.erb
++++ b/app/views/shared/links/show.html.erb
+@@ -1,11 +1,8 @@
+-<% content_for(:title, t('.name_shared_on_dawarich', name: @link.name)) %>
++<% content_for(:title, @link.name) %>
+ 
+ <% content_for :head do %>
+   <meta property="og:type" content="article">
+   <meta property="og:title" content="<%= @link.name %>">
+-  <meta property="og:description" content="<%= t('.shared_from_dawarich') %>">
+-  <meta property="og:image" content="<%= image_url('og_default.png') %>">
+-  <meta name="twitter:card" content="summary_large_image">
+ <% end %>
+ 
+ <% if @resource.nil? && SharedLink::RESOURCE_TYPES_REQUIRING_ID.include?(@link.resource_type) %>

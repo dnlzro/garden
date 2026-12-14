@@ -17,7 +17,7 @@ in
 {
   den.aspects = lib.setAttrByPath aspectPath {
     nixos =
-      { config, ... }:
+      { config, self', ... }:
       let
         cfg = config.services.dawarich;
         caddy = config.services.caddy;
@@ -25,6 +25,7 @@ in
       {
         services.dawarich = {
           enable = lib.mkDefault true;
+          package = lib.mkDefault self'.packages.dawarich-unbranded;
           localDomain = lib.mkDefault "location.${caddy.domains.private}";
           # Caddy serves it instead, over a socket only Caddy can open
           configureNginx = false;
