@@ -7,16 +7,16 @@
 }:
 (buildGoModule.override { go = go_1_27; }) (finalAttrs: {
   pname = "dutix";
-  version = "0.5.2";
+  version = "0.5.3";
 
   src = fetchFromGitHub {
     owner = "jackchuka";
     repo = "dutix";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-Sgf5+zlVT37FpZpsiRUSsTx0WvBD2BI4zdF07pR+vkU=";
+    hash = "sha256-Jc/o9yDfpdPS1SttbVA3qSVRvAAuaickYWJ0l+8lnUo=";
   };
 
-  vendorHash = "sha256-fLe3UzsN7uM5GKdoGY5ag9+H+Fav51ZcK1J/h5hYDes=";
+  vendorHash = "sha256-dKC3++D44jYECKVXa4bxPTwOmxnbnVE/tu0Yu84E2cg=";
 
   subPackages = [ "cmd/dutix" ];
 
