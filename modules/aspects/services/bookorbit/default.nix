@@ -108,7 +108,10 @@ in
         pocket-id-clients = {
           id = "bookorbit";
           name = "BookOrbit";
-          callbackURLs = [ "https://${hostName}/oauth2-callback" ];
+          callbackURLs = [
+            "https://${hostName}/oauth2-callback"
+            "bookorbit://oauth2-callback"
+          ];
           secretRekeyFile = ./oidc-secret.age;
         };
       })
