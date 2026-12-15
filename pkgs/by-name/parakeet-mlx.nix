@@ -7,12 +7,12 @@
 }:
 python3Packages.buildPythonApplication (finalAttrs: {
   pname = "parakeet-mlx";
-  version = "0.8.1";
+  version = "0.8.2";
 
   src = fetchPypi {
     pname = "parakeet_mlx";
     inherit (finalAttrs) version;
-    hash = "sha256-p1GKfGecXFDF8V0877AkSXv14lA8Kla1qOAU9Ysb8WM=";
+    hash = "sha256-/kfJWlIsyGvQAONsTMLORdDOe0syNhmsDrp0yOO0DfM=";
   };
 
   pyproject = true;
