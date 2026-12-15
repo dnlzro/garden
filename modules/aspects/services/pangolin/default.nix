@@ -54,19 +54,18 @@ in
   den.quirks.pangolin-resources = {
     description = ''
       HTTP services on this host for Pangolin to serve, each at its own domain
-      under garden.domains.anonymous. A public resource is open to the
-      internet. A private one is open only to clients on Pangolin's mesh, but
-      isn't supported yet.
+      under garden.domains.anonymous.
 
-      Pangolin (services.pangolin) serves its own host's directly. For a host
-      that runs Newt (services.newt), Pangolin's host gathers them and serves
-      them through Newt's tunnel.
+      Pangolin (services.pangolin) serves its own host's directly, which can
+      only be public. For a host that runs Newt (services.newt), Pangolin's
+      host gathers them and serves them through Newt's tunnel.
 
         pangolin-resources = {
           name = "My App";
           domain = garden.domains.anonymous.my-app;
           port = 8080;
-          public = true;
+          # Private, but anyone can open links under /share
+          pathAccess."/share/*" = "public";
         };
 
       The service should listen only on 127.0.0.1.
@@ -89,10 +88,46 @@ in
           type = types.port;
           description = "Port it listens on, on 127.0.0.1.";
         };
-        public = mkOption {
-          type = types.bool;
-          default = false;
-          description = "Whether it's open to the internet, not just the mesh.";
+        # TODO: Add "protected": public, but behind Pangolin's sign-in page,
+        # with Pocket ID as Pangolin's identity provider. pathAccess could
+        # then make paths of a protected service public, or paths of a public
+        # service protected (Pangolin's PASS rule).
+        access = mkOption {
+          type = types.enum [
+            "private"
+            "public"
+          ];
+          default = "private";
+          description = ''
+            Who can reach it:
+
+            - private: only devices running one of Pangolin's clients,
+              signed in to a Pangolin account with access to it. The org's
+              admins have access to every private service. On those devices,
+              the domain goes through the tunnel to the service, over HTTPS.
+            - public: anyone on the internet.
+          '';
+        };
+        pathAccess = mkOption {
+          type = types.attrsOf (types.enum [ "public" ]);
+          default = { };
+          example = {
+            "/share/*" = "public";
+            "/assets/*" = "public";
+          };
+          description = ''
+            Access for some paths that differs from `access`. For now, only
+            a private service's paths can be made public: anyone on the
+            internet can reach them, at the same domain, and Pangolin refuses
+            everything else.
+
+            A path can't be made private, since private access is a route
+            through the tunnel to the whole service, not a rule about paths.
+
+            In a path, "*" stands for any number of segments ("/share/*"
+            matches /share, /share/a and /share/a/b), or for part of one
+            ("/*.png"). The query string isn't matched.
+          '';
         };
       };
     };
@@ -136,10 +171,16 @@ in
         host,
         pangolin-sites,
         pangolin-resources,
+        pkgs,
         self',
         ...
       }:
       let
+        inherit (config.services.pangolin) dataDir;
+        # Where Traefik keeps its certificates (set by NixOS's Pangolin
+        # module), and Pangolin's copy (see pangolin-acme-sync below)
+        traefikAcme = "${dataDir}/config/letsencrypt/acme.json";
+        acmeCopy = "${dataDir}/config/acme-sync/acme.json";
         sites = lib.listToAttrs (map (site: lib.nameValuePair site.name site) pangolin-sites);
         # Every service from every host, with `site` set to the host it's on
         all = map ({ value, source }: value // { site = source.host.name; }) pangolin-resources;
@@ -149,13 +190,23 @@ in
         hasSite = resource: sites ? ${resource.site};
         # Pangolin wants just the subdomain ("wiki"), not the whole domain
         # ("wiki.example.com")
-        withSubdomain = service: service // { subdomain = lib.removeSuffix ".${apex}" service.domain; };
-        resources = map withSubdomain (lib.filter hasSite remote);
+        withSubdomain =
+          service:
+          service
+          // {
+            subdomain = lib.removeSuffix ".${apex}" service.domain;
+            publicPaths = lib.attrNames (lib.filterAttrs (_: access: access == "public") service.pathAccess);
+          };
+        reachable = map withSubdomain (lib.filter hasSite remote);
         local = map withSubdomain (lib.filter (resource: resource.site == host.name) all);
+        private = lib.filter (resource: resource.access == "private") reachable;
+        public = lib.filter (
+          resource: resource.access == "public" || resource.publicPaths != [ ]
+        ) reachable;
         unreachable = lib.filter (resource: !hasSite resource) remote;
         duplicateDomains = lib.attrNames (
           lib.filterAttrs (_: services: lib.length services > 1) (
-            lib.groupBy (service: service.domain) (resources ++ local)
+            lib.groupBy (service: service.domain) (reachable ++ local)
           )
         );
       in
@@ -186,11 +237,18 @@ in
           dnsProvider = "porkbun";
           settings.domains.${domain}.prefer_wildcard_cert = true;
 
-          # This lets Pangolin copy Traefik's certificates and hand them to
-          # sites, which only private resources need. It doesn't work here
-          # anyway: Traefik keeps its certificates where only Traefik can
-          # read them.
-          settings.flags.enable_acme_cert_sync = false;
+          # Private services need a certificate on their site, which serves
+          # them over HTTPS. Pangolin reads Traefik's wildcard certificate and
+          # sends it to sites; this is where to read it from. Traefik keeps
+          # its own copy where only Traefik can read it, so
+          # pangolin-acme-sync (below) makes one for Pangolin.
+          settings.flags.enable_acme_cert_sync = true;
+          settings.acme.acme_json_path = acmeCopy;
+          settings.flags.disable_private_http_placeholder = true;
+          # Have the placeholder routes use the wildcard certificate, not one
+          # of their own: a certificate of their own would put their domains
+          # in public certificate logs
+          settings.traefik.prefer_wildcard_cert = true;
 
           # Hide paid-only features from the dashboard
           settings.flags.disable_enterprise_features = true;
@@ -236,17 +294,69 @@ in
                   lib.listToAttrs (
                     map (
                       resource:
-                      lib.nameValuePair resource.subdomain {
-                        inherit (resource) name subdomain;
-                        domain_id = domain;
-                        # Turn off Pangolin's login page in front of the
-                        # service. Each service has its own login, and a second
-                        # one would get in the way of their apps.
-                        sso = false;
-                      }
-                    ) resources
+                      lib.nameValuePair resource.subdomain (
+                        {
+                          inherit (resource) name subdomain;
+                          domain_id = domain;
+                          # Turn off Pangolin's login page in front of the
+                          # service. Each service has its own login, and a
+                          # second one would get in the way of their apps.
+                          sso = false;
+                        }
+                        // lib.optionalAttrs (resource.access == "private") {
+                          # Check the rules below, which let through just the
+                          # public paths
+                          apply_rules = true;
+                        }
+                      )
+                    ) public
                   )
                 );
+
+            # For a private service's public resource, let anyone reach its
+            # public paths, then refuse everything else. Pangolin checks the
+            # rules from the lowest priority up, and stops at the first that
+            # matches.
+            resource_rule = lib.listToAttrs (
+              lib.concatMap (
+                resource:
+                lib.imap1 (
+                  priority: path:
+                  lib.nameValuePair "${resource.subdomain}-${toString priority}" {
+                    resource_id = resource.subdomain;
+                    action = "ACCEPT";
+                    match = "PATH";
+                    value = path;
+                    inherit priority;
+                  }
+                ) resource.publicPaths
+                ++ [
+                  (lib.nameValuePair "${resource.subdomain}-rest" {
+                    resource_id = resource.subdomain;
+                    action = "DROP";
+                    match = "PATH";
+                    value = "/*";
+                    priority = lib.length resource.publicPaths + 1;
+                  })
+                ]
+              ) (lib.filter (resource: resource.access == "private") public)
+            );
+
+            site_resource = lib.listToAttrs (
+              map (
+                resource:
+                lib.nameValuePair resource.subdomain {
+                  inherit (resource) name subdomain;
+                  site_id = resource.site;
+                  mode = "http";
+                  domain_id = domain;
+                  ssl = true;
+                  scheme = "http";
+                  destination = "127.0.0.1";
+                  destination_port = resource.port;
+                }
+              ) private
+            );
 
             target = lib.listToAttrs (
               map (
@@ -258,7 +368,7 @@ in
                   ip = "127.0.0.1";
                   inherit (resource) port;
                 }
-              ) resources
+              ) public
             );
           };
         };
@@ -309,6 +419,50 @@ in
           }) local
         );
 
+        # Copies Traefik's wildcard certificate for Pangolin, at boot and
+        # whenever Traefik changes its file (e.g., when it renews the
+        # certificate). Pangolin reads the copy every few seconds.
+        #
+        # The copy has just the wildcard certificate, under its wildcard name
+        # only (*.<domain>). It leaves out the Let's Encrypt account key, which
+        # Traefik's file holds too. Listing the certificate under one name
+        # also avoids a Pangolin bug: with two names, Pangolin may send sites
+        # the old certificate again after a renewal, until it restarts.
+        systemd.paths.pangolin-acme-sync = {
+          wantedBy = [ "multi-user.target" ];
+          pathConfig.PathChanged = traefikAcme;
+        };
+        systemd.services.pangolin-acme-sync = {
+          description = "Copy Traefik's wildcard certificate for Pangolin";
+          wantedBy = [ "multi-user.target" ];
+          after = [ "traefik.service" ];
+          path = [ pkgs.jq ];
+          serviceConfig.Type = "oneshot";
+          script = ''
+            if [[ ! -f ${traefikAcme} ]]; then
+              echo "Traefik has no certificates yet"
+              exit 0
+            fi
+            install -d -m 700 -o pangolin -g fossorial ${dirOf acmeCopy}
+            tmp=$(mktemp ${acmeCopy}.XXXXXX)
+            trap 'rm -f "$tmp"' EXIT
+            # Fails if the file is mid-write; Traefik's next write to it
+            # triggers this again
+            if ! jq -e --arg main ${apex} --arg wildcard '*.${apex}' '
+              [.[].Certificates[]? | select(.domain.main == $main and ((.domain.sans // []) | index($wildcard)))]
+              | first
+              | if . == null then error("no wildcard certificate yet") else . end
+              | {letsencrypt: {Certificates: [{domain: {main: $wildcard}, certificate, key}]}}
+            ' ${traefikAcme} >"$tmp"; then
+              echo "No wildcard certificate in ${traefikAcme} yet"
+              exit 0
+            fi
+            chown pangolin:fossorial "$tmp"
+            mv "$tmp" ${acmeCopy}
+            trap - EXIT
+          '';
+        };
+
         # NixOS's Pangolin module gives Gerbil (Pangolin's tunnel server)
         # pangolin-env too. Gerbil doesn't need anything in it, and the file
         # holds the root API key, so take it away.
@@ -340,11 +494,20 @@ in
             # A service must be on a subdomain, not on the anonymous domain
             # itself
             services = lib.filter (name: !lib.hasSuffix ".${apex}" name) (
-              map (service: service.domain) (resources ++ local)
+              map (service: service.domain) (reachable ++ local)
             );
             others =
               lib.filter (name: !isAnonymous name) (ruleHosts ++ certHosts ++ pangolinDomains) ++ services;
-            private = lib.filter (service: !service.public) (resources ++ local);
+            # Only Pangolin's sites can serve private services or public
+            # paths, and this host isn't one
+            localPrivate = lib.filter (service: service.access == "private" || service.pathAccess != { }) local;
+            publicWithPaths = lib.filter (service: service.access == "public" && service.pathAccess != { }) (
+              reachable ++ local
+            );
+            badPaths = lib.concatMap (
+              service: lib.filter (path: !lib.hasPrefix "/" path) (lib.attrNames service.pathAccess)
+            ) (reachable ++ local);
+            names = lib.concatMapStringsSep ", " (service: service.name);
           in
           [
             {
@@ -352,15 +515,22 @@ in
               message = "Pangolin's host should serve only garden.domains.anonymous, but also serves: ${lib.concatStringsSep ", " (lib.unique others)}";
             }
             {
-              assertion = private == [ ];
-              message = "Private resources aren't supported yet: ${
-                lib.concatMapStringsSep ", " (service: service.name) private
-              }. Set public = true to open them to the internet.";
+              assertion = localPrivate == [ ];
+              message = "Services on ${host.name}, which runs Pangolin itself, can only be public, without pathAccess: ${names localPrivate}. Set access = \"public\".";
+            }
+            {
+              assertion = publicWithPaths == [ ];
+              message = "pathAccess can only make a private service's paths public, but these are public already: ${names publicWithPaths}.";
+            }
+            {
+              assertion = badPaths == [ ];
+              message = "Paths in pathAccess should start with /: ${lib.concatStringsSep ", " badPaths}";
             }
           ];
 
         warnings = map (
-          service: "${service.name} (${service.domain}) won't be public: ${service.site} doesn't run Newt."
+          service:
+          "Pangolin won't serve ${service.name} (${service.domain}): ${service.site} doesn't run Newt."
         ) unreachable;
 
         age.secrets = lib.mkMerge [

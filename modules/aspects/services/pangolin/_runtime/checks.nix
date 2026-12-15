@@ -7,10 +7,10 @@
 # - pangolin-runtime-options-doc: the options made from the provider's schema,
 #   as options.json. Build it before and after a change and diff the two, to
 #   see what options were added, removed or changed.
-# - pangolin-runtime: starts Pangolin with the org, sites and services in
-#   ./fixtures.nix, and waits for declarative-pangolin to create them. Then
-#   asks Pangolin's API what actually exists, rather than trusting what
-#   OpenTofu thinks it did. Only on x86_64-linux; see below.
+# - pangolin-runtime: starts Pangolin with the org, sites, services, rules
+#   and private services in ./fixtures.nix, and waits for declarative-pangolin
+#   to create them. Then asks Pangolin's API what actually exists, rather than
+#   trusting what OpenTofu thinks it did. Only on x86_64-linux; see below.
 #
 # Based on declarative-runtime's lldap checks; see:
 # https://github.com/applicative-systems/declarative-runtime/blob/9b4b91bbf468115feb9685b9ba53808da1e5d019/services/lldap/checks.nix
@@ -207,6 +207,16 @@ in
       def targets(resource):
           return api(f"/resource/{resource['resourceId']}/targets")["targets"]
 
+      def rules(resource):
+          found = api(f"/resource/{resource['resourceId']}/rules")["rules"]
+          return sorted(
+              [(r["priority"], r["action"], r["match"], r["value"]) for r in found]
+          )
+
+      def private_resources():
+          found = api("/org/${org}/site-resources")["siteResources"]
+          return {r["name"]: r for r in found}
+
       def last_apply():
           lines = machine.succeed(
               "journalctl -u declarative-pangolin.service --no-pager --output=cat "
@@ -269,6 +279,26 @@ in
               assert target["siteId"] == home["siteId"], target
               assert (target["method"], target["ip"], target["port"]) == ("http", "127.0.0.1", port), target
 
+      with subtest("Wiki lets anyone see /public, and drops everything else"):
+          detail = api(f"/resource/{wiki['resourceId']}")
+          assert detail["applyRules"], detail
+          found = rules(wiki)
+          assert found == [
+              (1, "ACCEPT", "PATH", "/public/*"),
+              (2, "DROP", "PATH", "/*"),
+          ], found
+          assert rules(photos) == [], rules(photos)
+
+      with subtest("the private service exists, served over HTTPS by its site"):
+          found = private_resources()
+          assert list(found) == ["Notes"], list(found)
+          notes = found["Notes"]
+          assert notes["mode"] == "http", notes
+          assert notes["ssl"], notes
+          assert notes["fullDomain"] == "notes.example.test", notes
+          assert (notes["destination"], notes["destinationPort"]) == ("127.0.0.1", 3003), notes
+          assert notes["siteIds"] == [home["siteId"]], notes
+
       with subtest("no secrets in the generated config"):
           tfjson = machine.succeed("cat /var/lib/pangolin/declarative-terraform/main.tf.json")
           for secret in ["${apiKeySecret}", "${newtSecret}"]:
@@ -314,6 +344,8 @@ in
           assert status != "200", status
           found = targets(resources()["Wiki"])
           assert [(t["siteId"], t["port"]) for t in found] == [(sites[0]["siteId"], 3002)], found
+          found = private_resources()
+          assert [r["siteIds"] for r in found.values()] == [[sites[0]["siteId"]]], found
 
       with subtest("OpenTofu refuses to replace the org, and the deploy doesn't wait forever"):
           # The switch reports declarative-pangolin as failed, rather than

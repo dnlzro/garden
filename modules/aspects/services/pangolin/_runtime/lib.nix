@@ -2,8 +2,8 @@
 # OpenTofu config and applies it. This file says:
 #
 # - Which kinds of things in Pangolin we manage (the organization, sites,
-#   resources and targets)
-# - How a target points at its site and resource
+#   resources, targets, resource rules and private resources)
+# - How targets, rules and private resources point at their site or resource
 # - How OpenTofu connects and signs in to Pangolin
 #
 # NOTE: The Nix options themselves are made from the OpenTofu provider's own
@@ -91,6 +91,10 @@ let
         resource_id = refTo "resource";
         site_id = refTo "site";
       };
+      # A rule on a resource, e.g. letting anyone reach one path
+      resource_rule.refs.resource_id = refTo "resource";
+      # A private resource, which only Pangolin's clients can reach
+      site_resource.refs.site_id = refTo "site";
     };
     unsupported = {
       api_key = "Would manage the API keys that OpenTofu itself signs in with.";
@@ -105,12 +109,10 @@ let
       resource_password = notTried;
       resource_pincode = notTried;
       resource_role = notTried;
-      resource_rule = notTried;
       resource_user = notTried;
       resource_whitelist = notTried;
       role = notTried;
       role_user = notTried;
-      site_resource = notTried;
       site_resource_client = notTried;
       site_resource_role = notTried;
       site_resource_user = notTried;

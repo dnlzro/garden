@@ -45,7 +45,15 @@ in
       name = "Dawarich";
       domain = hostName;
       inherit port;
-      public = true;
+      # Private, except for shared location links
+      pathAccess = lib.genAttrs [
+        "/s/*"
+        "/api/v1/shared/*"
+        "/cable"
+        "/assets/*"
+        "/maplibre/*"
+        "/maps_maplibre/*"
+      ] (_: "public");
     };
 
     includes = [

@@ -33,6 +33,9 @@ in
         # Let a site's nice_id, newt_id, and newt_secret come from the config,
         # so Newt can have its credentials before the site exists
         ./site-credentials.patch
+        # Let a private HTTP resource turn on HTTPS (ssl), which Pangolin
+        # takes but the provider only reads
+        ./site-resource-ssl.patch
       ];
 
       passthru = prevAttrs.passthru // {

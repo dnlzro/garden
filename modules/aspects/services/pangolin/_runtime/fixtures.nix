@@ -33,6 +33,8 @@
       # Disable Pangolin's login page; i.e., the app handles its own
       # authentication
       sso = false;
+      # Check the rules below for each request
+      apply_rules = true;
     };
     photos = {
       name = "Photos";
@@ -40,6 +42,39 @@
       domain_id = "domain1";
       sso = false;
     };
+  };
+
+  # Wiki lets anyone see /public and what's under it, and nothing else. Rules
+  # are checked in order of priority, lowest first.
+  resource_rule = {
+    wiki-public = {
+      resource_id = "wiki";
+      action = "ACCEPT";
+      match = "PATH";
+      value = "/public/*";
+      priority = 1;
+    };
+    wiki-rest = {
+      resource_id = "wiki";
+      action = "DROP";
+      match = "PATH";
+      value = "/*";
+      priority = 2;
+    };
+  };
+
+  # A private service, only for devices running Pangolin's clients. Its site
+  # serves it over HTTPS, with a certificate it gets from Pangolin.
+  site_resource.notes = {
+    name = "Notes";
+    site_id = "home";
+    mode = "http";
+    domain_id = "domain1";
+    subdomain = "notes";
+    ssl = true;
+    scheme = "http";
+    destination = "127.0.0.1";
+    destination_port = 3003;
   };
 
   # Where Pangolin sends each service's traffic; i.e., a port on the site

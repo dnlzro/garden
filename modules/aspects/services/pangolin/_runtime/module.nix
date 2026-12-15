@@ -1,5 +1,5 @@
 # Adds services.pangolin.runtime, for declaring Pangolin's organization, sites,
-# resources and targets in Nix.
+# resources, targets, rules and private resources in Nix.
 #
 # Once Pangolin is running, a systemd service (declarative-pangolin) uses
 # OpenTofu to make Pangolin match.
@@ -32,7 +32,7 @@ let
 in
 {
   options.services.pangolin.runtime = {
-    enable = mkEnableOption "declarative Pangolin organization, sites, resources, and targets, applied with OpenTofu";
+    enable = mkEnableOption "declarative Pangolin organization, sites, resources, targets, rules, and private resources, applied with OpenTofu";
 
     baseUrl = mkOption {
       type = types.str;
@@ -208,6 +208,17 @@ in
           workDir=${pangolin.dataDir}/declarative-terraform
           mkdir -p "$workDir"
           rm -f "$workDir/import.tf.json"
+
+          # Forget the provider that tofu init installed last time, so it
+          # installs the one Nix gives it now. Otherwise it keeps the old one
+          # whenever the version number is the same, e.g. after a change to
+          # one of the provider's patches. The lock file only records that
+          # old provider's checksum.
+          #
+          # TODO: Remove when
+          # https://github.com/applicative-systems/declarative-runtime/issues/18
+          # is resolved
+          rm -rf "$workDir/.terraform/providers" "$workDir/.terraform.lock.hcl"
 
           state=$workDir/terraform.tfstate
           if ! { [[ -f $state ]] && jq -e \

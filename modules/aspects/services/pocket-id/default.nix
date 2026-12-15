@@ -126,7 +126,8 @@ in
         name = "Pocket ID";
         domain = garden.domains.anonymous.pocket-id;
         port = config.services.pocket-id.settings.PORT;
-        public = true;
+        # Services and Pangolin's clients sign in through it from anywhere
+        access = "public";
       };
 
     nixos =

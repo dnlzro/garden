@@ -15,7 +15,7 @@ in
     nixos =
       { config, ... }:
       let
-        # Whether a reverse proxy makes it public (see pangolin-resources below)
+        # Whether a reverse proxy serves it (see pangolin-resources below)
         proxied = config.services.newt.enable || config.services.pangolin.enable;
       in
       {
@@ -87,7 +87,6 @@ in
       name = "BookOrbit";
       domain = hostName;
       inherit port;
-      public = true;
     };
 
     includes = [

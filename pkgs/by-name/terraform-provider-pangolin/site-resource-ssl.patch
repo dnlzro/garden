@@ -1,0 +1,68 @@
+diff --git a/internal/client/client.go b/internal/client/client.go
+index 162304e..946a301 100644
+--- a/internal/client/client.go
++++ b/internal/client/client.go
+@@ -1169,6 +1169,7 @@ type CreateSiteResourceRequest struct {
+ 	ClientIDs      []int    `json:"clientIds"`
+ 
+ 	// HTTP-mode-only fields.
++	SSL             *bool  `json:"ssl,omitempty"`
+ 	DomainID        string `json:"domainId,omitempty"`
+ 	Subdomain       string `json:"subdomain,omitempty"`
+ 	Scheme          string `json:"scheme,omitempty"`
+@@ -1650,6 +1651,7 @@ type UpdateSiteResourceRequest struct {
+ 
+ 	// HTTP-mode-only fields. Required when the underlying resource
+ 	// is in `http` mode; ignored for `cidr` / `host`.
++	SSL             *bool  `json:"ssl,omitempty"`
+ 	DomainID        string `json:"domainId,omitempty"`
+ 	Subdomain       string `json:"subdomain,omitempty"`
+ 	Scheme          string `json:"scheme,omitempty"`
+diff --git a/internal/resources/site_resource.go b/internal/resources/site_resource.go
+index 39d0ea5..2427268 100644
+--- a/internal/resources/site_resource.go
++++ b/internal/resources/site_resource.go
+@@ -187,7 +187,8 @@ func (r *SitePrivateResource) Schema(_ context.Context, _ resource.SchemaRequest
+ 				},
+ 			},
+ 			"ssl": schema.BoolAttribute{
+-				Description: "Whether SSL is terminated by the proxy in front of this resource.",
++				Description: "Whether the site serves this resource over HTTPS, with a certificate from Pangolin. Only for `mode = http`. Pangolin picks if unset.",
++				Optional:    true,
+ 				Computed:    true,
+ 				PlanModifiers: []planmodifier.Bool{
+ 					boolplanmodifier.UseStateForUnknown(),
+@@ -301,6 +302,7 @@ func (r *SitePrivateResource) Create(ctx context.Context, req resource.CreateReq
+ 		Subdomain:       plan.Subdomain.ValueString(),
+ 		Scheme:          plan.Scheme.ValueString(),
+ 		DestinationPort: int(plan.DestinationPort.ValueInt64()),
++		SSL:             tfconv.PtrFromKnownBool(plan.SSL),
+ 		RoleIDs:         []int{},
+ 		UserIDs:         []string{},
+ 		ClientIDs:       []int{},
+@@ -367,6 +369,7 @@ func (r *SitePrivateResource) Update(ctx context.Context, req resource.UpdateReq
+ 		Subdomain:       plan.Subdomain.ValueString(),
+ 		Scheme:          plan.Scheme.ValueString(),
+ 		DestinationPort: int(plan.DestinationPort.ValueInt64()),
++		SSL:             tfconv.PtrFromKnownBool(plan.SSL),
+ 		RoleIDs:         access.RoleIDs,
+ 		UserIDs:         access.UserIDs,
+ 		ClientIDs:       access.ClientIDs,
+diff --git a/internal/tfconv/tfconv.go b/internal/tfconv/tfconv.go
+index e421281..8b5b068 100644
+--- a/internal/tfconv/tfconv.go
++++ b/internal/tfconv/tfconv.go
+@@ -71,3 +71,13 @@ func PtrFromKnownString(v types.String) *string {
+ 	s := v.ValueString()
+ 	return &s
+ }
++
++// PtrFromKnownBool returns a pointer to v's value, or nil when v is null or
++// unknown, so the field is left out of the request.
++func PtrFromKnownBool(v types.Bool) *bool {
++	if v.IsNull() || v.IsUnknown() {
++		return nil
++	}
++	b := v.ValueBool()
++	return &b
++}
