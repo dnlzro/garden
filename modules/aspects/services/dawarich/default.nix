@@ -102,6 +102,8 @@ in
 
         pocket-id-clients = client // {
           callbackURLs = [ callbackURL ];
+          logoURL = "https://dawarich.app/img/logo.svg";
+          darkLogoURL = "https://dawarich.app/img/press-kit/dawarich-logo-darkmode.svg";
           secretRekeyFile = ./oidc-secret.age;
         };
       })

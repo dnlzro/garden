@@ -27,6 +27,20 @@ let
           type = types.listOf types.str;
           description = "URLs that Pocket ID may send users back to after they sign in.";
         };
+        logoURL = mkOption {
+          type = types.nullOr types.str;
+          default = null;
+          example = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/immich.svg";
+          description = ''
+            Icon shown to users, downloaded by Pocket ID. Removing it deletes
+            the icon; leaving it unset keeps one added by hand.
+          '';
+        };
+        darkLogoURL = mkOption {
+          type = types.nullOr types.str;
+          default = null;
+          description = "Like logoURL, but for dark mode.";
+        };
         public = mkOption {
           type = types.bool;
           default = false;
@@ -199,6 +213,8 @@ in
                         callback_urls = client.callbackURLs;
                         is_public = client.public;
                         pkce_enabled = client.pkce;
+                        logo_url = client.logoURL;
+                        dark_logo_url = client.darkLogoURL;
                         client_secretFile =
                           if client.public then null else config.age.secrets."pocket-id-client-${client.id}".path;
                       }

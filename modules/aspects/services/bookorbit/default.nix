@@ -112,6 +112,7 @@ in
             "https://${hostName}/oauth2-callback"
             "bookorbit://oauth2-callback"
           ];
+          logoURL = "https://raw.githubusercontent.com/bookorbit/bookorbit/refs/heads/main/docs/images/bookorbit-icon.png";
           secretRekeyFile = ./oidc-secret.age;
         };
       })
