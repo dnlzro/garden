@@ -28,28 +28,6 @@ let
     - `journalctl -u comin` on NixOS
     - `less /var/log/comin.log` on nix-darwin
   '';
-
-  # Fixes for comin on nix-darwin that aren't merged yet (see each file's header
-  # for details). Each is skipped once upstream has it. If upstream merges
-  # something different instead, the build fails.
-  darwinPatches = [
-    ./patches/darwin-activate-user.patch
-    ./patches/darwin-system-profile.patch
-  ];
-
-  patchedComin =
-    pkgs:
-    inputs.comin.packages.${pkgs.stdenv.hostPlatform.system}.comin.overrideAttrs (old: {
-      postPatch =
-        (old.postPatch or "")
-        + lib.concatMapStrings (patch: ''
-          if patch -p1 --reverse --dry-run --force --silent < ${patch} >/dev/null; then
-            echo "comin: ${baseNameOf patch} is already applied upstream; skipping it"
-          else
-            patch -p1 --forward < ${patch}
-          fi
-        '') darwinPatches;
-    });
 in
 {
   flake-file.inputs.comin.url = "github:nlewo/comin";
@@ -118,7 +96,6 @@ in
       }
       // lib.optionalAttrs (inputs ? comin) {
         services.comin = {
-          package = patchedComin pkgs;
           # comin defaults to the `users` group, which macOS doesn't have
           grpc.unix_socket_group = "staff";
           postDeploymentCommand = lib.getExe notify;
