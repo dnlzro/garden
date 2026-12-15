@@ -172,7 +172,7 @@ let
 
 in
 {
-  inherit pangolinTfConfig tokenVar;
+  inherit orgLabel pangolinTfConfig tokenVar;
   inherit (generated) resourceTypes checks coverage;
   resourceOptions = genlib.resourceOptions generated.resourceTypes;
   mkReconcileService = args: genlib.mkReconcileService (args // { inherit executor tokenVar; });

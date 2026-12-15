@@ -195,6 +195,45 @@ in
         '';
       })
 
+      {
+        path = [
+          pkgs.curl
+          pkgs.gnused
+          pkgs.jq
+        ];
+        # If Pangolin already has the org but OpenTofu doesn't, import it
+        # instead of creating it. Runs last, so the key will already have
+        # actions granted to it.
+        preStart = lib.mkAfter ''
+          workDir=${pangolin.dataDir}/declarative-terraform
+          mkdir -p "$workDir"
+          rm -f "$workDir/import.tf.json"
+
+          state=$workDir/terraform.tfstate
+          if ! { [[ -f $state ]] && jq -e \
+            'any(.resources[]?; .type == "pangolin_org" and .name == "${tflib.orgLabel}")' \
+            "$state" >/dev/null; }; then
+            keyFile=$CREDENTIALS_DIRECTORY/${tflib.tokenVar}
+            key=$(sed -n 's/^PANGOLIN_ROOT_API_KEY=//p' "$keyFile")
+            if [[ -z $key ]]; then
+              key=$(<"$keyFile")
+            fi
+
+            curl --fail --silent --show-error --output /dev/null \
+              --retry 60 --retry-connrefused --retry-delay 2 ${healthUrl}
+
+            status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+              --header "Authorization: Bearer $key" \
+              ${cfg.baseUrl}/v1/org/${cfg.org.org_id})
+            if [[ $status == 200 ]]; then
+              echo "Org ${cfg.org.org_id} already exists in Pangolin; importing it"
+              jq -n '{import: [{to: "pangolin_org.${tflib.orgLabel}", id: "${cfg.org.org_id}"}]}' \
+                > "$workDir/import.tf.json"
+            fi
+          fi
+        '';
+      }
+
       (mkIf cfg.grantTokenActions {
         path = [
           pkgs.gnused

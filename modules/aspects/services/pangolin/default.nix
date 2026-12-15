@@ -216,11 +216,9 @@ in
             org = {
               org_id = org;
               name = "Default";
-              # What the dashboard picks for the first org: the first /24 of
-              # each of Pangolin's default subnet groups (orgs.subnet_group
-              # and orgs.utility_subnet_group in Pangolin's config)
-              subnet = "100.90.128.0/24";
-              utility_subnet = "100.96.128.0/24";
+              # Pangolin's dashboard chooses these defaults for the first org
+              subnet = "100.90.128.0/20";
+              utility_subnet = "100.96.128.0/20";
             };
 
             site = lib.mapAttrs (name: site: {
