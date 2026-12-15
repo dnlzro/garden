@@ -14,6 +14,7 @@
       roles.base
       core.comin
       core.sshd
+      apps.dix
       core.mdns
       services.bookorbit
       services.newt

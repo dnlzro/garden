@@ -8,6 +8,7 @@
       core.comin
       core.oracle-cloud
       core.sshd
+      apps.dix
       services.pangolin
       services.pocket-id
     ];
