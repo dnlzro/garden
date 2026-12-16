@@ -584,6 +584,21 @@ in
               assertion = badPaths == [ ];
               message = "Paths in pathAccess should start with /: ${lib.concatStringsSep ", " badPaths}";
             }
+            {
+              # Pangolin's main branch has both fixes, so any release after
+              # 1.28.3 should too
+              assertion =
+                !(
+                  config.services.pangolin.runtime.grantTokenActions
+                  && lib.versionOlder "1.28.3" config.services.pangolin.package.version
+                );
+              message = ''
+                Pangolin ${config.services.pangolin.package.version} should include the fixes for:
+                - https://github.com/fosrl/pangolin/issues/4341: drop runtime.grantTokenActions (and the option itself from _runtime/module.nix)
+                - https://github.com/fosrl/pangolin/issues/4343: disable_private_http_placeholder now works; check whether settings.traefik.prefer_wildcard_cert is still needed
+                Then remove this assertion.
+              '';
+            }
           ];
 
         warnings = map (
