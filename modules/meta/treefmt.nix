@@ -43,8 +43,12 @@
           };
           statix.enable = true;
         };
-        # Generated files belong to their generators; see files.nix
-        settings.excludes = [ "flake.nix" ] ++ config.files.paths or [ ];
+        settings.excludes = [
+          ".agents/**"
+          # Generated files belong to their generators; see files.nix
+          "flake.nix"
+        ]
+        ++ config.files.paths or [ ];
         # Check formatting during `nix flake check`
         flakeCheck = true;
       };
