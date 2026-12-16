@@ -32,11 +32,10 @@ let
   tokenVar = "pangolin_api_key";
   executor = pkgs.opentofu.withPlugins (_: [ provider ]);
 
-  # A target has to say which site and which resource it belongs to. Pangolin
-  # gives each site and resource a number when it creates it, so we can't know
-  # those numbers in Nix. Instead, a target uses the name the site or resource
-  # has in Nix (like site_id = "home"), and OpenTofu swaps in Pangolin's number
-  # when it applies. Only sites and resources declared in Nix can be named.
+  # Pangolin refers to sites, resources, and clients by numbers it picks when
+  # it creates them, so Nix can't know them. Instead, a reference uses the name
+  # in Nix (like `site_id = "home"`), and OpenTofu swaps in Pangolin's number
+  # when it applies. Only things declared in Nix can be named.
   refTo = type: {
     targets = [
       {
@@ -51,15 +50,17 @@ let
 
   # OpenTofu's name for the org
   #
-  # NOTE: It's always the same, whatever the org's ID, so changing the ID counts
-  # as replacing the org, which prevent_destroy (see pangolinTfConfig) refuses
+  # NOTE: It stays the same whatever the org's ID, so changing the ID counts as
+  # replacing the org, which `prevent_destroy` (see pangolinTfConfig) refuses.
+  # If the name changed with the ID, OpenTofu would delete the old org:
+  # `prevent_destroy` doesn't guard a resource that's gone from the config.
   orgLabel = "this";
 
   # Makes an OpenTofu expression that reads one setting out of a file held in
   # the OpenTofu variable `var`. If the file has a line like NAME=value, it
-  # gives the value. If not, it gives the whole file. That way, OpenTofu can
-  # take the API key straight from Pangolin's own environment file, and a Newt
-  # secret from Newt's. This avoids needing extra copies of those secrets.
+  # gives the value. If not, it gives the whole file. That way, OpenTofu takes
+  # the API key straight from Pangolin's environment file, and a Newt secret
+  # from Newt's, with no extra copies of those secrets.
   fromEnvFile = name: var: ''trimspace(try(regex("(?m)^${name}=(.*)$", ${var})[0], ${var}))'';
 
   # For a setting given as a file (like newt_secretFile), declarative-runtime
@@ -78,19 +79,18 @@ let
     inherit provider runtimePrefix;
     source = providerSource;
     resources = {
+      org.nameAttr = null;
       # NOTE: Don't set docker_socket_enabled (default = true). Pangolin only
       # accepts it when updating a site, not when creating one, so the provider
-      # leaves it out when it creates a site. If Nix were to ask for anything
-      # other than the default, the new site doesn't match, and OpenTofu stops
-      # with an error.
-      org.nameAttr = null;
+      # leaves it out when it creates a site. If Nix asks for anything other
+      # than the default, the new site doesn't match, and OpenTofu stops with an
+      # error.
       site = { };
       resource = { };
       target.refs = {
         resource_id = refTo "resource";
         site_id = refTo "site";
       };
-      # A rule on a resource, e.g. letting anyone reach one path
       resource_rule.refs.resource_id = refTo "resource";
       # A private resource, which only Pangolin's clients can reach
       site_resource.refs.site_id = refTo "site";

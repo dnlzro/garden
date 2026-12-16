@@ -42,7 +42,6 @@ in
       home.flakeDirectory = lib.mkDefault "${config.home.homeDirectory}/garden";
       home.privateDirectory = lib.mkDefault "${config.home.flakeDirectory}/pleasance";
 
-      # Clone both on a new host (see core.checkouts)
       home.checkouts = {
         garden = {
           path = config.home.flakeDirectory;

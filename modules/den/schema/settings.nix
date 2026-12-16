@@ -18,6 +18,9 @@ let
   };
 in
 {
+  # Den passes reserved keys through untouched, instead of reading them as
+  # class content or nested aspects, so `_settings-type.nix` can read
+  # `settings` back.
   den.reservedKeys = [ "settings" ];
 
   den.schema.host.imports = [ (settingsOption "host") ];

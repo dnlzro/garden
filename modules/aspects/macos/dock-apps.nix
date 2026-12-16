@@ -19,23 +19,24 @@ let
         ];
       };
 
+    `dock-apps` is called with only `pkgs`, `inputs'`, and `self'`.
+
     Then point this aspect at the aspects whose apps you want pinned:
 
       den.aspects.my-user.includes = [
         (den.aspects.macos.dock-apps [ den.aspects.apps.foo ])
       ];
 
-    This aspect only selects; it does not include the app aspects themselves.
-    i.e., include them normally so they stay installed even when unpinned.
+    This aspect only selects; it doesn't include the app aspects themselves.
+    Include them as usual, so their apps stay installed when unpinned.
 
     Docked apps are set through Home Manager, so each user pins their own apps.
   '';
 in
 {
-  # App aspects carry `dock-apps` as plain metadata
-  #
-  # NOTE: Den doesn't process it automatically. Instead, the selector below
-  # reads it from the aspects it's given.
+  # App aspects carry `dock-apps` as plain metadata. Reserving it stops Den
+  # from dispatching it as a class or nested aspect; the selector below reads
+  # it instead.
   den.reservedKeys = [ "dock-apps" ];
 
   den.aspects = lib.setAttrByPath aspectPath {
@@ -55,7 +56,6 @@ in
           ...
         }:
         let
-          # NOTE: An app's `dock-apps` only gets the arguments passed here
           dockApps =
             app:
             (app.dock-apps or (throw "dock-apps: ${nameOfAspect app} does not declare `dock-apps`")) {

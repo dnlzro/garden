@@ -1,5 +1,3 @@
-# Update the flake's inputs and packages (by running each package's
-# passthru.updateScript). See also: `update --help`.
 {
   coreutils,
   git,

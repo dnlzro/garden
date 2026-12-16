@@ -19,10 +19,9 @@
           settings = {
             user = { inherit name email; };
 
-            # Sign with the user's SSH key (see secrets.ssh-keys) when pushing
-            #
-            # NOTE: jj rewrites commits often, so signing each rewrite would be
-            # wasted work
+            # Sign commits when pushing them, not each time jj rewrites them.
+            # jj rewrites commits often, so signing each rewrite would be
+            # wasted work.
             signing = {
               behavior = "drop";
               backend = "ssh";
@@ -36,9 +35,9 @@
             };
             revsets.git-sign-on-push = "~signed() & mine()";
 
-            # jj has no hooks, so `jj push` is a shortcut for `jj git push` with
-            # a pre-push hook. It runs the repo's pre-push hooks from
-            # .pre-commit-config.yaml. Repos without that still push as usual.
+            # jj has no hooks, so `jj push` runs the repo's pre-push hooks from
+            # `.pre-commit-config.yaml`, then `jj git push`. Repos without that
+            # file push as usual.
             aliases.push = [
               "util"
               "exec"
@@ -52,7 +51,6 @@
         programs.jjui = {
           enable = true;
 
-          # Surface `jj push` (the alias defined above) in jjui too
           settings = {
             actions = [
               {

@@ -20,8 +20,8 @@
       let
         llm = inputs'.llm-agents.packages;
 
-        # llm-agents ships OpenCode v2 as `opencode2`, not `opencode` (as
-        # upstream); re-expose to match
+        # llm-agents installs OpenCode v2 as `opencode2`, so link it as
+        # `opencode`, the name upstream uses
         opencode = pkgs.symlinkJoin {
           name = "opencode-${lib.getVersion llm.opencode2}";
           paths = [ llm.opencode2 ];
@@ -35,7 +35,8 @@
         programs.opencode = {
           enable = true;
           package = opencode;
-          # Provide Anthropic models via Claude Code
+          # The `claude-agent` provider (see `model`) runs Anthropic models
+          # through Claude Code
           extraPackages = lib.optional (inputs' ? llm-agents) llm.claude-code;
           enableMcpIntegration = true;
           settings = {
@@ -52,14 +53,11 @@
           };
         };
 
-        # Don't run a background server.
-        #
-        # By default, the first app that starts OpenCode (e.g., a terminal in
-        # Ghostty or Gram) spawns a server that outlives it, so macOS treats
-        # that app as running in the background after it quits.
-        #
-        # With the service disabled, each client runs a private server that
-        # quits along with it.
+        # Turn off OpenCode's background service. Otherwise the first app that
+        # starts OpenCode (e.g., Ghostty or Gram) spawns a server that outlives
+        # it, so macOS shows that app as running in the background after it
+        # quits. With the service off, each client runs its own server, which
+        # quits with it.
         xdg.configFile."opencode/service.json" = {
           text = builtins.toJSON { disabled = true; };
           force = true;
@@ -71,14 +69,12 @@
 
         xdg.configFile."opencode/AGENTS.md" = config.lib.file.mkSymlink ../AGENTS.md;
 
-        # Add Fish shell completions
+        # `programs.fish.completions` only takes text, not a file, so this
+        # writes the generated completions with `xdg.configFile`
         #
-        # NOTE: `programs.fish.completions` only accepts text, not a derivation
-        # source, so `xdg.configFile` with `runCommand` is the right approach
-        # here
-        #
-        # NOTE: OpenCode crashes on startup if HOME is read-only, which it is in
-        # the Nix sandbox (HOME=/homeless-shelter), so point it at $TMPDIR
+        # NOTE: OpenCode crashes on startup when it can't create its log
+        # directory under `$HOME`. In the Nix sandbox, `HOME` is
+        # `/homeless-shelter`, which can't be created, so point it at `$TMPDIR`.
         xdg.configFile."fish/completions/opencode.fish" = lib.mkIf config.programs.fish.enable {
           source = pkgs.runCommand "opencode.fish" { } ''
             export HOME=$TMPDIR
@@ -86,12 +82,9 @@
           '';
         };
 
-        # Fish ships with built-in completions for Red Hat OpenShift (`oc`).
-        # With `oc` aliased to opencode, that runs `opencode completion fish`,
-        # which fails and dumps help text.
-        #
-        # Instead, shadow the built-in completions with a shim that reuses
-        # opencode's completions.
+        # Fish ships completions for Red Hat OpenShift's `oc`, which run
+        # `oc completion fish`. With `oc` aliased to `opencode`, that fails and
+        # prints OpenCode's help. This file shadows them with OpenCode's own.
         programs.fish.completions."oc" = ''
           complete -c oc --wraps opencode
         '';

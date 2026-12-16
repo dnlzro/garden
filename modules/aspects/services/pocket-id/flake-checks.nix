@@ -17,8 +17,9 @@
       in
       {
         checks = removeAttrs all [ vmTest ];
-        # NOTE: The VM test isn't in checks, so `nix flake check` (and with
-        # it, the nightly update job) doesn't run it; it's slow. Run it with
+        # NOTE: The VM test is slow, so it's in `legacyPackages`, not in
+        # `checks`, which `nix flake check` and the nightly update job run.
+        # Build it with
         # `nix build .#legacyPackages.x86_64-linux.pocket-id-runtime`.
         legacyPackages = lib.optionalAttrs (all ? ${vmTest}) { ${vmTest} = all.${vmTest}; };
       }

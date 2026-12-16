@@ -16,8 +16,7 @@ let
 
   hour = 3;
   minute = 30;
-  # Skip if on battery power and below this charge (%)
-  minBattery = 50;
+  minBatteryPercent = 50;
 
   pad = lib.fixedWidthNumber 2;
   wakeAt =
@@ -44,7 +43,6 @@ in
       let
         cfg = config.services.comin;
         label = config.launchd.daemons.comin.serviceConfig.Label;
-        # Longest of the remotes' poll periods (seconds)
         pollPeriod = lib.foldl' lib.max 0 (map (remote: remote.poller.period) cfg.remotes);
         nightly = pkgs.writeShellApplication {
           name = "comin-nightly";
@@ -54,7 +52,7 @@ in
           ];
           runtimeEnv = {
             LABEL = label;
-            MIN_BATTERY = toString minBattery;
+            MIN_BATTERY = toString minBatteryPercent;
             IDLE_SECONDS = toString ((pollPeriod + 30 + 9) / 10 * 10);
             NOTIFY = cfg.postBuildCommand;
           };
@@ -62,7 +60,6 @@ in
         };
       in
       lib.optionalAttrs (inputs ? comin) {
-        # Only start comin via the job below
         launchd.daemons.comin.serviceConfig = {
           KeepAlive = lib.mkForce false;
           RunAtLoad = lib.mkForce false;
@@ -87,8 +84,9 @@ in
           StandardErrorPath = "/var/log/comin.log";
         };
 
-        # NOTE: This replaces any other `pmset repeat` schedule. When removing
-        # this aspect, clear it with `sudo pmset repeat cancel`.
+        # NOTE: macOS keeps only one repeating wake or power-on event, so this
+        # replaces any other. When removing this aspect, clear it with
+        # `sudo pmset repeat cancel`.
         system.activationScripts.postActivation.text = ''
           pmset repeat wakeorpoweron MTWRFSU ${wakeAt}
         '';

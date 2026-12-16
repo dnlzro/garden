@@ -11,14 +11,12 @@
         "public.audio"
       ];
       extensions = [
-        # Video
         "mp4"
         "mov"
         "mkv"
         "webm"
         "avi"
         "wmv"
-        # Audio
         "mp3"
         "m4a"
         "m4b"

@@ -1,18 +1,3 @@
-# Adds an `addons` option to each profile, so an extension and its settings
-# are declared together, in one entry:
-#
-#   programs.zen-browser.profiles.Default.addons = with firefox-addons; [
-#     { package = bitwarden; privateBrowsing = true; }
-#     { package = ublock-origin; area = "nav-bar"; }
-#   ];
-#
-# Otherwise, each extension is spread over three options: the profile's
-# `extensions.packages` and `extensionButtons`, and the `ExtensionSettings`
-# policy (keyed by addon ID).
-#
-# NOTE: The policy applies to the whole app. It doesn't install anything, so
-# other profiles are unaffected, but every profile must agree on an
-# extension's settings.
 { config, lib, ... }:
 let
   inherit (lib) mkOption types;
@@ -46,7 +31,23 @@ let
       options.addons = mkOption {
         type = types.listOf (types.submodule addonModule);
         default = [ ];
-        description = "Extensions to install in this profile.";
+        description = ''
+          Extensions to install in this profile, each declared with its
+          settings in one entry:
+
+            addons = with firefox-addons; [
+              { package = bitwarden; privateBrowsing = true; }
+              { package = ublock-origin; area = "nav-bar"; }
+            ];
+
+          Each entry fills the profile's `extensions.packages` and
+          `extensionButtons`, and the `ExtensionSettings` policy (keyed by
+          addon ID).
+
+          NOTE: The policy applies to the whole app. It doesn't install
+          anything, so other profiles are unaffected, but every profile must
+          agree on an extension's settings.
+        '';
       };
 
       config = {

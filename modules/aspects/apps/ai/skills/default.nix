@@ -7,12 +7,12 @@ let
   description = ''
     Install agent skills globally.
 
-    Aspects can produce a pack (i.e., directory) of skills via the
+    Aspects can produce a pack (a directory of skills) under the
     `agent-skills` quirk key.
 
     Skills are linked into the user's `~/.agents/skills` directory and into
-    Claude Code's skills directory. Linking
-    fails if two skills have the same name.
+    Claude Code's skills directory. Evaluation fails if two skills have the
+    same name.
   '';
 
   normalize =

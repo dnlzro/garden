@@ -1,29 +1,29 @@
-# Git hooks that run before pushing. Entering the devshell links the generated
-# config to .pre-commit-config.yaml and installs the hooks.
+# Entering the devshell links the generated config to .pre-commit-config.yaml
+# and installs the hooks.
 { lib, inputs, ... }: {
   flake-file.inputs.git-hooks-nix.url = "github:cachix/git-hooks.nix";
 
   imports = lib.optional (inputs ? git-hooks-nix) inputs.git-hooks-nix.flakeModule;
 
   perSystem =
-    { config, ... }:
+    { config, pkgs, ... }:
     lib.optionalAttrs (inputs ? git-hooks-nix) {
+      checks.only-flake-check-hook =
+        let
+          enabled = lib.attrNames (lib.filterAttrs (_: hook: hook.enable) config.pre-commit.settings.hooks);
+        in
+        lib.throwIf (enabled != [ "flake-check" ])
+          "git-hooks: enable only the flake-check hook, and put other checks in `nix flake check` (enabled: ${lib.concatStringsSep ", " enabled})"
+          pkgs.emptyFile;
+
       pre-commit = {
-        # Option description:
-        #
-        # > Whether to add a derivation to the flake checks. It will perform
-        # > the pre-commit checks in nix flake check.
-        #
-        # The hooks run `nix flake check`, not the other way around, so there's
-        # no reason to have this enabled.
+        # The only hook runs `nix flake check`, so adding the hooks to the
+        # flake's checks would make `nix flake check` run itself.
         check.enable = false;
 
         settings = {
           default_stages = [ "pre-push" ];
 
-          # NOTE: This should be the only Git hook configured; i.e., anything
-          # that you'd want to run during pre-push should probably also run
-          # during `nix flake check`
           hooks.flake-check = {
             enable = true;
             name = "nix flake check";

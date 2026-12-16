@@ -48,7 +48,6 @@ let
 
   hostKeyPath = "/etc/ssh/ssh_host_ed25519_key";
 
-  # Every host with a generated key
   hostsWithKeys = lib.filter (host: builtins.pathExists host.keys.ssh.pub) garden.hosts;
 
   knownHosts = lib.listToAttrs (
@@ -77,12 +76,11 @@ let
       {
         age.secrets.ssh-host-key = {
           rekeyFile = host.keys.ssh.secret;
-          # Defined by secrets.agenix
           generator.script = "ssh-key";
           settings.comment = "root@${host.hostName}";
           path = hostKeyPath;
-          # Copy (rather than link) into /run/agenix, so sshd still finds a key
-          # even if agenix hasn't run yet
+          # Decrypt straight to `hostKeyPath` instead of linking it into
+          # `/run/agenix`, so sshd still finds a key if agenix hasn't run yet
           symlink = false;
         };
 
@@ -91,7 +89,8 @@ let
           extraConfig = sshConfig;
         };
       }
-      # Only serve the managed key; otherwise, NixOS also generates an RSA key
+      # Only serve the managed key; otherwise, NixOS also generates RSA and
+      # `mldsa44-ed25519` keys
       (lib.optionalAttrs (host.class == "nixos") {
         services.openssh.hostKeys = [
           {

@@ -1,6 +1,3 @@
-# Adds services.pocket-id.runtime for declaring Pocket ID's clients, groups,
-# and users in Nix. Once Pocket ID is up, a service applies them with OpenTofu.
-#
 # Based on declarative-runtime's lldap setup; see:
 # https://github.com/applicative-systems/declarative-runtime/blob/9b4b91bbf468115feb9685b9ba53808da1e5d019/services/lldap/module.nix
 sources:

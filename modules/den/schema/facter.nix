@@ -1,5 +1,3 @@
-# Define where each host's nixos-facter report lives. `install-host` writes it,
-# and core.facter loads it.
 { lib, rootPath, ... }:
 {
   den.schema.host.imports = [

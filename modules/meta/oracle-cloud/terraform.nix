@@ -19,8 +19,8 @@ let
 
   compartment_id = required "tenancy";
 
-  # Every user's public SSH key; enables sign in to Ubuntu as `ubuntu`, so that
-  # nixos-anywhere can replace it
+  # Every user's public SSH key. Oracle's Ubuntu image authorizes them for
+  # `ubuntu`, so nixos-anywhere can sign in and replace it.
   userKeys = lib.pipe garden.users [
     (map (user: user.keys.ssh.pub))
     lib.unique
@@ -110,8 +110,8 @@ let
           boot_volume_size_in_gbs = settings.bootVolumeGBs;
         };
         metadata.ssh_authorized_keys = lib.concatLines userKeys;
-        # Ubuntu is only there to be replaced with NixOS, so a newer image (or
-        # new SSH keys) mustn't replace/wipe the VM
+        # Ubuntu is only there until install-host replaces it, so a newer image
+        # or new SSH keys mustn't make OpenTofu replace the VM
         lifecycle.ignore_changes = [
           "source_details"
           "metadata"
@@ -123,7 +123,7 @@ in
   flake.terraform.oracle-cloud = {
     terraform = {
       required_providers.oci.source = "oracle/oci";
-      # provision-oracle-cloud keeps the state in pleasance
+      # provision-oracle-cloud points this at a state file in Pleasance
       backend.local = { };
     };
 
@@ -181,8 +181,9 @@ in
         ];
       };
 
-      # Ports are opened per host (above), so this only lets traffic out, and
-      # lets in what's needed to find the path's MTU
+      # Ports are opened per host (above). This lets all traffic out, and only
+      # lets in ICMP "fragmentation needed" (type 3, code 4), which path MTU
+      # discovery needs.
       oci_core_default_security_list.garden = {
         manage_default_resource_id = ref "oci_core_vcn.garden.default_security_list_id";
         egress_security_rules = [

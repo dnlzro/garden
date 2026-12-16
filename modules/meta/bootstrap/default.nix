@@ -5,8 +5,8 @@
 #   sudo nix run github:dnlzro/garden#bootstrap \
 #     --override-input pleasance path:/var/empty -- <host>
 #
-# NOTE: The override is because evaluating this flake fetches pleasance, which
-# the host can't do yet if it hasn't been bootstrapped.
+# NOTE: Evaluating this flake fetches Pleasance, which the host can't do until
+# it's bootstrapped. The override stubs Pleasance out.
 #
 # The script:
 #
@@ -17,7 +17,7 @@
 #    own credentials for them (e.g., core.pleasance-key).
 # 3. Switches again, with everything.
 #
-# Then, at sign-in, each user's checkouts (this flake and pleasance) are cloned
+# Then, at sign-in, each user's checkouts (this flake and Pleasance) are cloned
 # with their own SSH key (see core.checkouts).
 #
 # It's safe to run again if it stops partway, or to replace the host's current
@@ -26,7 +26,7 @@
 # NOTE: This is for hosts that run their own OS installer (macOS, Asahi). NixOS
 # hosts installed with `install-host` (see ../install-host) don't need it, since
 # their identity is copied onto the new disk, and their configuration is built
-# where pleasance can be fetched.
+# where Pleasance can be fetched.
 #
 # NOTE: Everything comes from the revision that `nix run` fetched (main, by
 # default). You should push the host, its keys, and its rekeyed secrets first.
@@ -81,7 +81,6 @@ in
       # identity may not exist yet
       relative = path: lib.removePrefix "${toString rootPath}/" (toString path);
 
-      # Sets `rebuild`, `users`, `secret`, and `pub` for a host
       selectHost = ''
         selectHost() {
           case "$1" in
@@ -106,7 +105,6 @@ in
           config.packages.age-plugin-fido2prf-fixed
         ];
         runtimeEnv = {
-          # This flake's source at the revision `nix run` fetched
           FLAKE = "${self}";
           HOST_NAMES = lib.concatMapStringsSep ", " (host: host.name) hosts;
           IDENTITY_PATH = garden.agenix.identityPath;

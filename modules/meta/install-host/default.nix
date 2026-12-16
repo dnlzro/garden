@@ -11,7 +11,7 @@
 #
 # It decrypts the host's agenix identity (see secrets.agenix), then has
 # nixos-anywhere copy it onto the new disk before installing. The configuration
-# is evaluated and built here, where pleasance can be fetched, so the host
+# is evaluated and built here, where Pleasance can be fetched, so the host
 # doesn't need the bootstrap (see ../bootstrap). Extra arguments go to
 # nixos-anywhere.
 #
@@ -22,8 +22,8 @@
 #
 #   install-host <host> root@<address> --phases kexec
 #
-# NOTE: Once it's installed, the host follows main (see core.comin), so be sure
-# to push it, its hardware report, its keys, and its rekeyed secrets.
+# NOTE: A host that includes core.comin follows main once it's installed, so
+# push the host, its hardware report, its keys, and its rekeyed secrets.
 {
   garden,
   lib,
@@ -40,7 +40,6 @@
       # generated identity works without reloading the devshell
       relative = path: lib.removePrefix "${toString rootPath}/" (toString path);
 
-      # Sets `secret`, `pub`, and `facter` for a host
       selectHost = ''
         selectHost() {
           case "$1" in

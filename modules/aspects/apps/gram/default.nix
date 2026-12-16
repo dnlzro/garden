@@ -21,14 +21,9 @@
         VISUAL = "${lib.getExe pkgs.gram} --wait";
       };
 
-      # Set Gram's global settings
-      #
-      # NOTE: Gram layers settings in the order...
-      #
-      #   built-in defaults < global_settings.jsonc < settings.jsonc
-      #
-      # Since Gram only *reads* global_settings.jsonc, Nix can own it while
-      # settings.jsonc still stays editable.
+      # Gram layers `settings.jsonc` over `global_settings.jsonc`, over its
+      # defaults. It never writes `global_settings.jsonc`, so Nix owns that
+      # file, and `settings.jsonc` stays editable.
       xdg.configFile."gram/global_settings.jsonc".text = builtins.toJSON {
         lsp = {
           json-language-server.binary = {
@@ -47,8 +42,8 @@
     # latter to the former, so it's in the same place on all systems.
     #
     # NOTE: Gram's `--user-data-dir` flag would also move its config out of
-    # `~/.config/gram`, and isn't passed when Gram is opened from the Dock or
-    # Finder. Therefore, a symlink is the only viable option.
+    # `~/.config/gram`, and Gram doesn't get it when opened from the Dock or
+    # Finder. So a symlink is the only option.
     homeDarwin =
       { config, lib, ... }:
       let
@@ -58,9 +53,9 @@
       {
         home.file."Library/Application Support/Gram".source = config.lib.file.mkOutOfStoreSymlink data;
 
-        # Runs before the checks, since the link's target must exist for
-        # checkSymlinkTargets to pass, and Home Manager won't replace an
-        # existing directory with a link
+        # Runs before the checks, because `checkSymlinkTargets` (from
+        # `core.home-symlinks`) fails if the link's target is missing, and
+        # Home Manager won't replace an existing directory with a link
         home.activation.moveGramData =
           lib.hm.dag.entryBefore [ "checkSymlinkTargets" "checkLinkTargets" ]
             ''

@@ -10,11 +10,9 @@
 
     homeDarwin = {
       targets.darwin.defaults = {
-        # Always show file extensions
         NSGlobalDomain.AppleShowAllExtensions = true;
 
         "com.apple.finder" = {
-          # Don't warn when changing a file extension
           FXEnableExtensionChangeWarning = false;
           # List view
           FXPreferredViewStyle = "Nlsv";
@@ -22,7 +20,6 @@
           _FXSortFoldersFirst = true;
           # Search the current folder by default
           FXDefaultSearchScope = "SCcf";
-          # Show the path bar
           ShowPathbar = true;
         };
 

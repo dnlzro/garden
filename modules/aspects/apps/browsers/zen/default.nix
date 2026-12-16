@@ -45,7 +45,6 @@ in
           unwrappedPackage = zenPackage inputs';
         };
 
-        # Don't warn about overwriting profiles.ini
         home.file."${config.programs.zen-browser.configPath}/profiles.ini".force = true;
       };
 

@@ -1,19 +1,18 @@
-# Headless NixOS installer ISO with SSH access (key-only) and mDNS, so it can
-# be reached upon boot via `ssh root@sapling.local`. To build the ISO, run:
+# Headless NixOS installer ISO, reachable once it boots with
+# `ssh root@sapling.local` (keys only). Build it with:
 #
 #   nix build .#nixosConfigurations.sapling.config.system.build.isoImage
 #
 # Then boot a machine from it, and install a host onto it with `install-host`
 # (see modules/meta/install-host).
 #
-# It's kept small (see https://natkr.com/2026-06-19-nixos-but-smol), since
-# nixos-anywhere copies everything a host needs onto it anyway. So rather than
-# the stock minimal installer (with its rescue tools, manuals, git,
-# NetworkManager, and ~800 MB of firmware), it's built up from the ISO module
-# itself.
+# It's built up from nixpkgs' ISO module, not the stock minimal installer, which
+# adds rescue tools, manuals, git, NetworkManager, and ~800 MB of firmware.
+# nixos-anywhere copies everything a host needs anyway. See
+# https://natkr.com/2026-06-19-nixos-but-smol.
 #
-# NOTE: This is configured outside of Den on purpose, since it's a throwaway
-# installer image, not a host.
+# NOTE: This is configured outside Den on purpose: it's a throwaway installer
+# image, not a host.
 {
   garden,
   inputs,
@@ -53,10 +52,8 @@ in
 
           boot.loader.timeout = lib.mkForce 1;
 
-          # Drivers for booting off most disks and controllers
           hardware.enableAllHardware = true;
 
-          # Only include firmware for wired network cards
           hardware.enableRedistributableFirmware = lib.mkForce false;
           hardware.firmware = [
             (pkgs.runCommand "linux-firmware-ethernet" { } ''

@@ -10,7 +10,6 @@ let
   inherit (lib) mkOption types;
   inherit (den.lib.policy) pipe;
 
-  # What a service gives Pocket ID through the pocket-id-clients quirk
   clientModule =
     { config, ... }:
     {
@@ -75,10 +74,8 @@ in
 {
   flake-file.inputs.declarative-runtime.url = "github:applicative-systems/declarative-runtime";
 
-  # Pocket ID's address, for services that sign in through it
   garden.lib.pocket-id = {
     url = "https://${garden.domains.anonymous.pocket-id}";
-    # Whether any host runs Pocket ID
     enabled = lib.any (host: host.hasAspect den.aspects.services.pocket-id) garden.hosts;
   };
 
@@ -153,7 +150,6 @@ in
           })
         ];
 
-        # One copy of each client secret, for the runtime to send to Pocket ID
         age.secrets = lib.mkMerge [
           (lib.listToAttrs (
             map (

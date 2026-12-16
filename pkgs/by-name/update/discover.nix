@@ -1,12 +1,14 @@
-# Finds the flake's own packages that have a passthru.updateScript (skipping
-# overrides of nixpkgs packages, whose source actually lives in nixpkgs), and
-# wraps each update script in an executable. This replicates the way nixpkgs'
-# maintainers/scripts/update.nix runs them.
+# Finds the flake's own packages that have a `passthru.updateScript`, and wraps
+# each script in an executable, the way nixpkgs'
+# `maintainers/scripts/update.nix` runs them. It skips overrides of nixpkgs
+# packages, since their `meta.position` and source are in nixpkgs.
 #
-# This gets evaluated by `update` at runtime against the flake being updated.
+# `update` evaluates this at runtime, against the flake it's updating.
 #
-# NOTE: legacyPackages is preferred to packages since it's not filtered by
-# platform. This allows a Linux machine to update darwin-only packages.
+# NOTE: This reads `legacyPackages` over `packages`, because
+# `pkgsFilterByPlatforms` (in modules/meta/pkgs.nix) drops packages that don't
+# build on the current platform from `packages` only. So a Linux machine can
+# still update darwin-only packages.
 { flakeRef, system }:
 let
   flake = builtins.getFlake flakeRef;

@@ -26,8 +26,6 @@ in
         imports = [ inputs.pared.homeManagerModules.default ];
         programs.pared = {
           enable = true;
-          # Disable all AI features by default (can still be overridden by
-          # specific options)
           defaultState = false;
           package = inputs'.pared.packages.default;
         };

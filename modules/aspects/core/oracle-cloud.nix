@@ -21,14 +21,10 @@ in
     # The defaults are the smallest Ampere A1 VM that nixos-anywhere can install
     # onto (its kexec installer needs at least 1.5 GB of RAM).
     #
-    # NOTE: "Each paid tenancy gets the first 3,000 OCPU hours and 18,000 GB
-    # hours per month for free to create Ampere A1 Compute instances" (see
-    # https://www.oracle.com/ca-en/cloud/price-list/). This translates to:
-    #
-    # - 4 OCPUs
-    # - 24 GB of RAM
-    # - 200 GB of storage
-    #
+    # NOTE: Oracle gives each paid tenancy 3,000 OCPU hours and 18,000 GB hours
+    # of Ampere A1 a month for free, which is 4 OCPUs and 24 GB of RAM running
+    # all month (see https://www.oracle.com/ca-en/cloud/price-list/). The first
+    # 200 GB of block and boot volumes are also free.
     settings = {
       ocpus = mkOption {
         type = types.ints.positive;

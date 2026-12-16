@@ -1,6 +1,5 @@
-# Inject nix-update-script's --flake option here so it applies to _all_ local
-# packages. This allows packages stay nixpkgs-compatible, since they don't need
-# to specify --flake themselves.
+# Adds `--flake` to every `nix-update-script` call, so the packages here can
+# call it without `--flake`, the same way nixpkgs packages do.
 final: _prev: {
   nix-update-script =
     {

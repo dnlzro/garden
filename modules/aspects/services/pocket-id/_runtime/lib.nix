@@ -1,11 +1,5 @@
-# Pocket ID's setup for declarative-runtime, including:
-#
-# - Which resources we manage
-# - How they refer to each other
-# - How OpenTofu reaches Pocket ID
-#
-# NOTE: The options come from the provider's schema, so this only covers what
-# the schema doesn't.
+# NOTE: declarative-runtime makes the options from the provider's schema, so
+# this file only covers what the schema can't say.
 #
 # Based on declarative-runtime's lldap setup; see:
 # https://github.com/applicative-systems/declarative-runtime/blob/9b4b91bbf468115feb9685b9ba53808da1e5d019/services/lldap/lib.nix
@@ -24,12 +18,12 @@ let
   providerSource = "pocket-id/pocketid";
   providerVersion = provider.version;
   runtimePrefix = "services.pocket-id.runtime";
-  # Pocket ID's static API key, which the provider sends as its API token
   tokenVar = "pocketid_api_token";
   executor = pkgs.opentofu.withPlugins (_: [ provider ]);
 
-  # Pocket ID makes up group IDs, so a client or user names a group by its key
-  # here, which becomes the group's ID once it exists
+  # Pocket ID picks each group's ID, so a client or user names a group by its
+  # key in `group`. declarative-runtime turns the key into a reference to the
+  # group's `id`, which OpenTofu fills in once Pocket ID has made the group.
   groupRef = {
     targets = [
       {

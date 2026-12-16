@@ -4,8 +4,18 @@
   lib,
   ...
 }:
+let
+  description = ''
+    Install Obsidian, with settings shared by every vault directly under
+    `~/notes`. Home Manager manages the shared settings in
+    `~/.config/obsidian-shared`, and links each vault's `.obsidian/` files to
+    them. Vaults are found at activation time.
+  '';
+in
 {
   den.aspects = lib.setAttrByPath aspectPath {
+    inherit description;
+
     includes = with den.aspects; [
       (den.batteries.unfree [ "obsidian" ])
       # Fonts are named in ./appearance.json
@@ -18,12 +28,7 @@
       let
         inherit (config.lib.file) mkSymlink;
 
-        # Every vault directly under this directory gets the shared settings.
-        # Vaults are discovered at activation time.
         vaultsDir = "${config.home.homeDirectory}/notes";
-
-        # Shared settings live in one Home Manager-managed place, and each
-        # vault's `.obsidian/` links to it
         sharedDir = "${config.xdg.configHome}/obsidian-shared";
 
         shared = [
@@ -47,7 +52,6 @@
 
               [[ "$(readlink "$link" 2>/dev/null)" == "$target" ]] && continue
 
-              # Don't clobber an existing vault settings file
               if [[ -e "$link" && ! -L "$link" ]]; then
                 warnEcho "Not linking $link: it already exists. Move it aside to use the shared $name."
                 continue

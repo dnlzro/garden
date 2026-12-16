@@ -4,7 +4,6 @@
     family.friendly_name = "Family";
   };
 
-  # A confidential client limited to one group, with its secret from a file
   client.web-app = {
     name = "Web App";
     callback_urls = [ "https://web-app.example.com/auth/callback" ];
@@ -12,7 +11,6 @@
     client_secretFile = "/etc/pocket-id-web-app-secret";
   };
 
-  # A public client, open to everyone
   client.phone-app = {
     name = "Phone App";
     callback_urls = [ "phoneapp://callback" ];

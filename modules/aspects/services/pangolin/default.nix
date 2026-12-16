@@ -10,7 +10,6 @@ let
   inherit (lib) mkOption types;
   inherit (den.lib.policy) pipe;
 
-  # ID of the Pangolin organization that all sites and resources go in
   org = "default";
   # Pangolin's ID for garden.domains.anonymous. NixOS's Pangolin module lists
   # baseDomain in Pangolin's config under the name "domain1", and Pangolin uses
@@ -25,9 +24,9 @@ in
 
   den.quirks.pangolin-sites = {
     description = ''
-      Sites to create in Pangolin, from any host. Newt sends its host's site.
-      Sites made in Pangolin itself are left alone, but ones removed from here
-      are deleted.
+      Sites to create in Pangolin, from any host. The newt aspect emits its
+      host's site. Pangolin's host leaves sites made in Pangolin's dashboard
+      alone, but deletes ones removed from here.
     '';
     type = types.submodule {
       options = {
@@ -42,9 +41,9 @@ in
         secretRekeyFile = mkOption {
           type = types.path;
           description = ''
-            Secret file (as in age.secrets.<name>.rekeyFile) with Newt's
-            environment file, with NEWT_SECRET. Pangolin's host decrypts its own
-            copy, and takes the secret out of it.
+            Newt's environment file, with NEWT_SECRET, as a secret file (like
+            age.secrets.<name>.rekeyFile). Pangolin's host decrypts its own
+            copy and takes the secret out of it.
           '';
         };
       };
@@ -56,7 +55,8 @@ in
       Machine clients to create in Pangolin, from any host: devices running
       Pangolin's CLI with their own ID and secret, rather than someone's
       account. Each one can reach every private service. The pangolin-cli
-      aspect sends its host's client. Clients removed from here are deleted.
+      aspect emits its host's client. Pangolin's host deletes clients removed
+      from here.
     '';
     type = types.submodule {
       options = {
@@ -71,9 +71,9 @@ in
         secretRekeyFile = mkOption {
           type = types.path;
           description = ''
-            Secret file (as in age.secrets.<name>.rekeyFile) with the CLI's
-            environment file, with PANGOLIN_CLIENT_SECRET. Pangolin's host
-            decrypts its own copy, and takes the secret out of it.
+            The CLI's environment file, with PANGOLIN_CLIENT_SECRET, as a secret
+            file (like age.secrets.<name>.rekeyFile). Pangolin's host decrypts
+            its own copy and takes the secret out of it.
           '';
         };
       };
@@ -164,7 +164,6 @@ in
     };
   };
 
-  # Pangolin's host collects the pangolin-sites quirks from every host
   den.policies.pangolin-sites-from-fleet =
     { host, ... }:
     [
@@ -181,14 +180,12 @@ in
       ])
     ];
 
-  # ...and the pangolin-resources quirks from every host, each wrapped as
-  # { value; source; } so we know which host it came from (that's what
-  # pipe.withProvenance does). This host's own come along too, but they don't
-  # go into Pangolin; Traefik serves them directly (see below).
+  # `pipe.withProvenance` wraps each quirk as `{ value; source; }`, so we know
+  # which host emitted it.
   #
-  # NOTE: A quirk from another host can't depend on that host's config; that
-  # causes infinite recursion. Also, pipe.withProvenance has to be the last
-  # pipe: pipes after it don't understand the { value; source; } wrapping.
+  # NOTE: `pipe.withProvenance` has to be the last pipe. Pipes after it expect
+  # Den's internal tagging, which it replaces with `{ value; source; }`, so
+  # they fail.
   den.policies.pangolin-resources-from-fleet =
     { host, ... }:
     [
@@ -275,46 +272,40 @@ in
           enable = lib.mkDefault true;
           baseDomain = apex;
           dashboardDomain = garden.domains.anonymous.pangolin;
-          # Opens ports 80 and 443 for Traefik, and 51820 and 21820 (UDP) for
-          # the tunnels from sites
           openFirewall = lib.mkDefault true;
           # Let's Encrypt doesn't send emails anymore, so no address is needed
           letsEncryptEmail = lib.mkDefault "";
           environmentFile = config.age.secrets.pangolin-env.path;
 
-          # Get one wildcard certificate (*.baseDomain) that covers every
-          # subdomain, rather than one certificate per subdomain. Let's
-          # Encrypt only gives out wildcards if we prove we own the domain by
-          # adding a DNS record, which Traefik does through Porkbun's API.
+          # Get one wildcard certificate (`*.baseDomain`) for every subdomain.
+          # A certificate per subdomain would put each one in public
+          # certificate logs. Let's Encrypt only issues a wildcard after a DNS
+          # challenge, which Traefik answers through Porkbun's API.
           dnsProvider = "porkbun";
           settings.domains.${domain}.prefer_wildcard_cert = true;
 
-          # Private services need a certificate on their site, which serves
-          # them over HTTPS. Pangolin reads Traefik's wildcard certificate and
-          # sends it to sites; this is where to read it from. Traefik keeps
-          # its own copy where only Traefik can read it, so
-          # pangolin-acme-sync (below) makes one for Pangolin.
+          # Pangolin reads Traefik's wildcard certificate and sends it to sites,
+          # which serve private services over HTTPS with it. Only Traefik can
+          # read Traefik's file, so pangolin-acme-sync (below) makes Pangolin a
+          # copy.
           settings.flags.enable_acme_cert_sync = true;
           settings.acme.acme_json_path = acmeCopy;
           settings.flags.disable_private_http_placeholder = true;
-          # Have the placeholder routes use the wildcard certificate, not one
-          # of their own: a certificate of their own would put their domains
-          # in public certificate logs
+          # Pangolin adds a placeholder Traefik route for each private
+          # service's domain. Have those use the wildcard certificate: a
+          # certificate of their own would put their domains in public
+          # certificate logs.
           settings.traefik.prefer_wildcard_cert = true;
 
-          # Hide paid-only features from the dashboard
           settings.flags.disable_enterprise_features = true;
 
-          # The runtime below needs Pangolin's integration API, the part of
-          # Pangolin meant for scripts
+          # The runtime below uses Pangolin's integration API
           settings.flags.enable_integration_api = true;
 
           settings.app = {
             # Don't announce new releases; Nix decides which version we run
             notifications.new_releases = false;
-            # Don't show Pangolin's news about features and announcements
             notifications.product_updates = false;
-            # Don't send anonymous usage stats to Pangolin's developers
             telemetry.anonymous_usage = false;
           };
 
@@ -326,7 +317,7 @@ in
             org = {
               org_id = org;
               name = "Default";
-              # Pangolin's dashboard chooses these defaults for the first org
+              # Pangolin's dashboard picks these for every new org
               subnet = "100.90.128.0/20";
               utility_subnet = "100.96.128.0/20";
             };
@@ -347,7 +338,6 @@ in
               secretFile = config.age.secrets."pangolin-client-${name}".path;
             }) clients;
 
-            # Every client can reach every private service
             site_resource_client = lib.listToAttrs (
               lib.concatMap (
                 client:
@@ -447,19 +437,17 @@ in
           };
         };
 
-        # Secrets for Traefik, from pangolin-traefik-env (below): the Porkbun
-        # API keys it needs for the wildcard certificate (PORKBUN_API_KEY and
-        # PORKBUN_SECRET_API_KEY)
+        # Porkbun API keys (`PORKBUN_API_KEY` and `PORKBUN_SECRET_API_KEY`),
+        # which Traefik uses for the wildcard certificate's DNS challenge
         services.traefik.environmentFiles = [ config.age.secrets.pangolin-traefik-env.path ];
 
         services.traefik.dynamicConfigOptions.http = lib.mkMerge (
           [
             {
-              # Fix how the wildcard certificate is requested. NixOS's Pangolin
-              # module lists the base domain and the wildcard as two separate
-              # certificates, and the wildcard one has no main domain, which
-              # Traefik rejects. Instead, ask for one certificate for the base
-              # domain that also covers the wildcard.
+              # NixOS's Pangolin module asks for the base domain and the
+              # wildcard as two certificates, and the wildcard one has no
+              # `main`, which Traefik rejects. Ask for one certificate for the
+              # base domain that also covers the wildcard.
               routers.next-router.tls.domains = lib.mkForce [
                 {
                   main = apex;
@@ -467,10 +455,10 @@ in
                 }
               ];
 
-              # Traefik also makes Pangolin's integration API public, at
-              # api.<baseDomain>. Anyone with an API key could do anything
-              # there. The runtime doesn't go through Traefik (it talks to
-              # Pangolin directly), so block everyone except this host itself.
+              # NixOS's Pangolin module has Traefik serve Pangolin's integration
+              # API publicly, at `api.<baseDomain>`, to anyone with an API key.
+              # The runtime talks to Pangolin directly, not through Traefik, so
+              # let only this host through.
               middlewares.local-only.ipAllowList.sourceRange = [
                 "127.0.0.1/32"
                 "::1/128"
@@ -542,8 +530,6 @@ in
         # holds the root API key, so take it away.
         systemd.services.gerbil.serviceConfig.EnvironmentFile = lib.mkForce [ ];
 
-        # Fail the build if this host would serve any domain other than the
-        # anonymous one (see the top of this file)
         assertions =
           let
             isAnonymous = name: name == apex || lib.hasSuffix ".${apex}" name;
@@ -565,13 +551,11 @@ in
               id: settings:
               if id == domain then config.services.pangolin.baseDomain else settings.base_domain or id
             ) config.services.pangolin.settings.domains;
-            # A service must be on a subdomain, not on the anonymous domain
-            # itself
-            services = lib.filter (name: !lib.hasSuffix ".${apex}" name) (
+            notSubdomains = lib.filter (name: !lib.hasSuffix ".${apex}" name) (
               map (service: service.domain) (reachable ++ local)
             );
             others =
-              lib.filter (name: !isAnonymous name) (ruleHosts ++ certHosts ++ pangolinDomains) ++ services;
+              lib.filter (name: !isAnonymous name) (ruleHosts ++ certHosts ++ pangolinDomains) ++ notSubdomains;
             # Only Pangolin's sites can serve private services or public
             # paths, and this host isn't one
             localPrivate = lib.filter (service: service.access == "private" || service.pathAccess != { }) local;
@@ -612,13 +596,12 @@ in
             pangolin-traefik-env.rekeyFile = ./traefik-env.age;
             pangolin-env = {
               rekeyFile = ./env.age;
-              # PANGOLIN_ROOT_API_KEY is used twice. Pangolin reads it and adds
-              # the key to its database on startup. The runtime above reads it
-              # too, gives the key permission to do everything, and signs in
-              # with it. The key looks like <ID>.<secret>. The ID (15 lowercase
-              # letters and digits) never changes, so when the secret is
-              # regenerated, Pangolin replaces the old key rather than keeping
-              # both.
+              # Pangolin adds `PANGOLIN_ROOT_API_KEY` to its database at
+              # startup. The runtime above grants that key every action, and
+              # signs in with it. The key is `<ID>.<secret>`, and Pangolin wants the ID
+              # to be 15 lowercase letters and digits. The ID stays fixed, so
+              # when the secret is regenerated, Pangolin overwrites the old key
+              # rather than adding a second one.
               generator.script =
                 { pkgs, ... }:
                 ''

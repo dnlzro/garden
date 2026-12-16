@@ -5,13 +5,12 @@ in
 {
   programs.zen-browser.profiles = {
     Default = {
-      # NOTE: An id of 0 makes a profile the default
       id = 0;
+      isDefault = true;
 
       settings = {
         "zen.welcome-screen.seen" = true;
         "zen.view.compact.enable-at-startup" = true;
-        # Remove border around browser
         "zen.theme.content-element-separation" = 0;
         "zen.theme.use-system-colors" = true;
         "zen.tabs.vertical.right-side" = true;
@@ -27,7 +26,6 @@ in
         "devtools.chrome.enabled" = true;
         # Load chrome/userChrome.css (symlinked below)
         "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
-        # Container tabs jump to the space using that container
         "zen.workspaces.force-container-workspace" = true;
       };
 
@@ -53,11 +51,9 @@ in
         };
       };
 
-      # URL-to-space routing rules, set on each space (`spaces.<name>.routes`)
       spaceRouting.force = true;
 
       pinsForce = true;
-      # Demote to regular tabs instead of deleting
       pinsForceAction = "demote";
       pins = { };
 

@@ -5,9 +5,9 @@ let
     launched via Finder/Spotlight/Dock see them (shell environment doesn't reach
     those).
 
-    NOTE: This is really just a per-user, Home Manager equivalent of
-    nix-darwin's `launchd.user.envVariables` (which requires
-    `system.primaryUser`, an option I'd like to avoid setting).
+    This is a per-user, Home Manager equivalent of nix-darwin's
+    `launchd.user.envVariables`, which requires `system.primaryUser`, an option
+    I'd like to avoid setting.
 
     Configure in the `homeManager` block of an aspect:
 

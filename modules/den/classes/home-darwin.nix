@@ -1,13 +1,9 @@
 { den, lib, ... }:
 {
-  # Home Manager config that only applies on darwin hosts, and is silently
-  # dropped elsewhere. macOS-only config should usually be declared in this
-  # instead of in the `homeManager` class.
-  #
-  # TIP: It's better to declare options in `homeManager` (even if only
-  # `homeDarwin` uses them) so that other aspects can set them without worrying
-  # about which class to use
-  den.classes.homeDarwin.description = "Home Manager modules for darwin hosts";
+  # NOTE: Declare options in `homeManager`, even if only `homeDarwin` reads
+  # them. An option declared in `homeDarwin` doesn't exist on other hosts, so
+  # setting it from `homeManager` fails there.
+  den.classes.homeDarwin.description = "Home Manager modules for macOS-only config. On other hosts, they're dropped without a warning.";
 
   den.policies.homeDarwin-to-homeManager =
     { host, ... }:
@@ -19,6 +15,6 @@
       }
     );
 
-  # Routes fire at user scope, where `host` is available
+  # Den delivers `homeManager` only at user scope, and drops it at host scope
   den.schema.user.includes = [ den.policies.homeDarwin-to-homeManager ];
 }

@@ -17,8 +17,7 @@ let
       nixos-rebuild switch --flake .#<host> --target-host root@<host>.local \
         --build-host root@<host>.local
 
-    comin will preserve this manual deployment; i.e., it will not switch
-    automatically until main moves again.
+    comin keeps that deployment: it doesn't switch again until main moves.
 
     By default, comin pulls every 60 seconds. To build and switch only once each
     night, include core.comin.nightly instead.
@@ -60,12 +59,11 @@ in
       let
         cfg = config.services.comin;
         userNames = lib.attrNames host.users;
-        # Who gets notified: the host's only user, else its primary user
         notifyUser = if lib.length userNames == 1 then lib.head userNames else config.system.primaryUser;
 
-        # Shows a macOS notification to `notifyUser` for comin's build and
-        # deploy hooks, which run as root. COMIN_* variables describe what
-        # happened.
+        # comin runs its build and deploy hooks as root, with `COMIN_*`
+        # variables describing what happened, so this shows the notification
+        # as `notifyUser`.
         notify = pkgs.writeShellApplication {
           name = "comin-notify";
           text = ''
@@ -102,27 +100,26 @@ in
           postBuildCommand = lib.getExe notify;
         };
 
-        # When a deployment changes comin's own launchd plist (e.g. a new comin,
-        # or a nixpkgs bump that rebuilds it), activation unloads comin to
-        # reload it. But comin is what's running activation, so by default the
+        # When a deployment changes comin's own launchd plist (e.g., a new
+        # comin, or a nixpkgs bump that rebuilds it), activation unloads comin
+        # to reload it. But comin is running the activation, so by default the
         # activation dies with it, half done, and the new plist never gets
-        # loaded, leaving comin stopped. See nlewo/comin#231, which fixes this
-        # upstream.
+        # loaded, leaving comin stopped.
         #
-        # Until that PR is merged, two things keep the activation going:
+        # Until nlewo/comin#231 fixes this upstream, two things keep the
+        # activation going:
         #
-        # 1. AbandonProcessGroup, so launchd kills only comin, not everything
+        # 1. `AbandonProcessGroup`, so launchd kills only comin, not everything
         #    it started.
         # 2. Writing the activation's output to comin's log file, rather than
         #    to the pipe comin reads it from, which breaks once comin is gone.
         #
-        # The restarted comin sees the same build as its last deployment, so
+        # The restarted comin sees the same build as its last deployment, so it
         # doesn't run it again; it just stays listed as "running".
         launchd.daemons.comin.serviceConfig = lib.mkIf cfg.enable {
           AbandonProcessGroup = true;
         };
         system.activationScripts.preActivation.text = lib.mkIf cfg.enable ''
-          # Only when comin is running this activation
           cominPid=$({ /bin/launchctl list com.github.nlewo.comin 2>/dev/null || true; } |
             sed -n 's/^[[:space:]]*"PID" = \([0-9]*\);$/\1/p')
           if [[ -n "$cominPid" && "$PPID" == "$cominPid" ]]; then

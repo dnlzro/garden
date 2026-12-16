@@ -12,10 +12,21 @@ let
 in
 {
   den.aspects = lib.setAttrByPath aspectPath {
+    description = ''
+      On the first visit, BookOrbit asks for the setup token
+      (SETUP_BOOTSTRAP_TOKEN) to create the admin account.
+
+      When some host runs Pocket ID, BookOrbit can sign in through it, but
+      BookOrbit can't take OIDC providers from Nix. Enter the issuer, client
+      ID, and secret in its admin settings. The secret is in
+      /run/agenix/bookorbit-oidc-secret on BookOrbit's host. Then link the
+      admin account to Pocket ID and restart BookOrbit, which turns off
+      password sign-in.
+    '';
+
     nixos =
       { config, ... }:
       let
-        # Whether a reverse proxy serves it (see pangolin-resources below)
         proxied = config.services.newt.enable || config.services.pangolin.enable;
       in
       {
@@ -40,7 +51,7 @@ in
         systemd.services.bookorbit = {
           path = [ config.services.postgresql.package ];
           preStart = ''
-            # SOURCE: hasUsableOidcSuperuser in BookOrbit's
+            # The same check as hasUsableOidcSuperuser in BookOrbit's
             # authentication-policy.service.ts
             ready=$(psql "$DATABASE_URL" -XtAq -v ON_ERROR_STOP=1 -c "
               select exists (
@@ -58,8 +69,9 @@ in
           '';
           serviceConfig = {
             RuntimeDirectory = "bookorbit";
-            # systemd reads this before each step, preStart included; the
-            # "-" lets preStart run before the file exists
+            # systemd reads this file again before each step, so ExecStart
+            # sees what preStart wrote. The "-" lets preStart run before the
+            # file exists.
             EnvironmentFile = [ "-/run/bookorbit/auth.env" ];
           };
         };
@@ -69,8 +81,6 @@ in
           mode = "0700";
         };
 
-        # NOTE: On first visit, BookOrbit asks for the setup token
-        # (SETUP_BOOTSTRAP_TOKEN) to create the admin account
         age.secrets.bookorbit-env = {
           rekeyFile = ./env.age;
           generator.script =
@@ -90,14 +100,6 @@ in
     };
 
     includes = [
-      # Sign in with Pocket ID, if any host runs it
-      #
-      # NOTE: BookOrbit cannot configure OIDC providers declaratively; you must
-      # enter the issuer, client ID, and secret in its admin settings. The
-      # secret is in /run/agenix/bookorbit-oidc-secret on the host.
-      #
-      # Once configured, link the admin account to Pocket ID and restart
-      # BookOrbit, which turns off password sign-in (see above).
       (den.lib.policy.when ({ host, ... }: garden.lib.pocket-id.enabled) {
         nixos.age.secrets.bookorbit-oidc-secret = {
           rekeyFile = ./oidc-secret.age;

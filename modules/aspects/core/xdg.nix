@@ -23,23 +23,15 @@ in
       in
       {
         xdg.enable = true;
-
-        # For Home Manager modules that support both a dotfile and an XDG
-        # location, pick the XDG one
         home.preferXdgDirectories = true;
 
-        # Programs that only use the XDG directories when told to
-        #
         # TODO: Consider making a quirk key for this
         home.sessionVariables = {
-          # Go defaults to ~/go for its workspace and module cache
           GOPATH = "${dataHome}/go";
 
-          # Rust
           CARGO_HOME = "${dataHome}/cargo";
           RUSTUP_HOME = "${dataHome}/rustup";
 
-          # Node and npm
           NODE_REPL_HISTORY = "${stateHome}/node_repl_history";
           NPM_CONFIG_CACHE = "${cacheHome}/npm";
           NPM_CONFIG_USERCONFIG = "${configHome}/npm/npmrc";

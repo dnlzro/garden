@@ -62,7 +62,7 @@ let
 
       home.privateDirectory = "''${config.home.homeDirectory}/nix-private";
 
-    The real file will live in in `home.privateDirectory`, at the same relative
+    The real file lives in `home.privateDirectory`, at the same relative
     path it would have in this flake. So in the example above, the symlink
     target is `nix-private/modules/aspects/my-app/contacts.json`.
 
@@ -121,8 +121,8 @@ let
       let
         cfg = config.home;
 
-        # `self` is copied to the store as-is, which means its outPath will be
-        # the prefix of any path literal inside this flake
+        # Nix copies this flake to the store, so `self.outPath` prefixes every
+        # path literal in it
         relativeToFlake =
           fn: path:
           let
@@ -146,10 +146,8 @@ let
         ];
 
         q = lib.escapeShellArg;
-        # Bash associative array literal, `[key]=value ...`
         bashAssoc = f: lib.concatMapStringsSep " " (l: "[${q l.link}]=${q (f l)}") links;
 
-        # Every private link in the flake checkout
         links = map (f: {
           link = "${cfg.flakeDirectory}/${f.rel}";
           target = "${cfg.privateDirectory}/${f.rel}";
@@ -157,17 +155,15 @@ let
         }) privateFiles;
 
         # Each generation records its private links (`link<TAB>target` per
-        # line), so the next switch can tell which links it owns. This allows
-        # them to be removed even after the private directory or flake checkout
-        # moves, or if private files are disabled. This also makes rollbacks
-        # clean up correctly.
+        # line), so the next switch can tell which links it owns. That lets it
+        # remove them after the private directory or flake checkout moves, after
+        # private files are turned off, or after a rollback.
         manifestName = "home-symlinks-private-links";
         manifest = pkgs.writeText manifestName (lib.concatMapStrings (l: "${l.link}\t${l.target}\n") links);
 
-        # Checkouts that core.checkouts clones in the background, if it's used.
-        # One that's missing isn't broken, just not cloned yet: nothing is
-        # created inside it (so the clone finds it empty), and links into it
-        # start working once it's cloned.
+        # `home.checkouts` only exists when core.checkouts is included. See
+        # "Installing new hosts" in the description for what a missing
+        # checkout means.
         checkoutPaths = map (c: c.path) (lib.attrValues (config.home.checkouts or { }));
 
         pendingCheckoutFn = ''
@@ -183,7 +179,6 @@ let
           }
         '';
 
-        # Shared prelude for the activation steps below
         prelude = ''
           ${pendingCheckoutFn}
           flakeDir=${q cfg.flakeDirectory}
@@ -197,8 +192,6 @@ let
             done < "$oldManifest"
           fi
 
-          # A link is ours if it still points where the previous generation
-          # left it
           isOwnedLink() {
             [[ -L "$1" && "$(readlink "$1")" == "''${ownedLinks[$1]:-}" ]]
           }
@@ -213,10 +206,8 @@ let
           ''
         );
 
-        # nh users may have already said where their flake lives
         nhFlake = config.programs.nh.flake or null;
         nhFlakeDirectory =
-          # Only use it if it's an absolute, out-of-store path
           if
             lib.isString nhFlake && lib.hasPrefix "/" nhFlake && !lib.hasPrefix "${builtins.storeDir}/" nhFlake
           then
@@ -253,13 +244,9 @@ let
         };
 
         config = {
-          # Make an out-of-store symlink from a path literal (inside this flake,
-          # which evaluates to a store path), by pointing it at the same path in
-          # the _local checkout_ instead.
-          #
-          # Fails at eval time if the file isn't in this flake, so a typo (or a
-          # file not yet added to the repo) is caught by `nix flake check`,
-          # rather than at switch time by checkSymlinkTargets.
+          # Throwing at eval time on a missing file means `nix flake check`
+          # catches a typo, or a file not yet added to the repo, before
+          # checkSymlinkTargets would at switch time.
           lib.file.mkSymlink =
             path:
             let
@@ -270,8 +257,6 @@ let
             else
               throw "mkSymlink: ${rel} doesn't exist in this flake (if it's new, add it to the repo)";
 
-          # Like mkSymlink, but the real file lives in the private directory
-          # instead; accepts a path or `{ path; initial ? ""; }`
           lib.file.mkPrivateSymlink =
             arg:
             let
@@ -285,16 +270,13 @@ let
                 source = config.lib.file.mkOutOfStoreSymlink "${cfg.privateDirectory}/${rel}" // {
                   ${tag} = {
                     inherit rel;
-                    # Starting content for a newly created private file
                     initial = pkgs.writeText (lib.hm.strings.storeFileName (baseNameOf rel)) (args.initial or "");
                   };
                 };
               };
 
-          # Runs _before_ the checks, since the private files must exist already
-          # for checkSymlinkTargets to pass. Also fails early if a link would
-          # replace something in the flake checkout. Only needed when there are
-          # private files (which implies `privateDirectory` is set).
+          # Runs before checkSymlinkTargets, which fails unless the private
+          # files already exist
           home.activation.preparePrivateFiles = lib.mkIf (links != [ ]) (
             lib.hm.dag.entryBefore [ "checkSymlinkTargets" ] ''
               ${prelude}
@@ -310,8 +292,6 @@ let
                   continue
                 fi
 
-                # Once it's cloned, the private file is either in it, or it will
-                # created on the next switch
                 if checkout=$(pendingCheckout "$target"); then
                   warnEcho "preparePrivateFiles: $checkout isn't cloned yet, so $target isn't created"
                 elif [[ ! -e "$target" ]]; then
@@ -338,8 +318,6 @@ let
             ${prelude}
 
             linkPrivateFiles() {
-              # The links live in the flake checkout, so they're made on the
-              # next switch after it's cloned
               if checkout=$(pendingCheckout "$flakeDir"); then
                 if [[ ''${#wantedLinks[@]} -gt 0 ]]; then
                   warnEcho "linkPrivateFiles: $checkout isn't cloned yet, so its private links are made on the next switch"
@@ -347,11 +325,9 @@ let
                 return
               fi
 
-              # Remove links from the previous generation that are no longer
-              # wanted (or are wanted with a different target; e.g., after the
-              # private directory moved). Only touch symlinks that still point
-              # exactly where we left them, so anything changed by hand is left
-              # alone.
+              # Remove the previous generation's links that are no longer
+              # wanted, or now want a new target (e.g., after the private
+              # directory moved). isOwnedLink skips any link changed by hand.
               for link in "''${!ownedLinks[@]}"; do
                 [[ "''${wantedLinks[$link]:-}" == "''${ownedLinks[$link]}" ]] && continue
                 if isOwnedLink "$link"; then
@@ -391,9 +367,9 @@ let
             unset wantedLinks ownedLinks
           '';
 
-          # mkOutOfStoreSymlink can't validate anything, since at eval time the
-          # target is just a string. This check walks the new generation's
-          # home-files and fails if any symlink's target doesn't exist.
+          # mkOutOfStoreSymlink can't check its target, which is just a string
+          # at eval time, so this fails the switch on any dangling link in the
+          # new generation.
           home.activation.checkSymlinkTargets = config.lib.dag.entryBefore [ "checkLinkTargets" ] (
             let
               storeDir = lib.escapeShellArg builtins.storeDir;
@@ -426,7 +402,6 @@ let
                   if [[ -e "$target" ]]; then
                     continue
                   fi
-                  # Links into a checkout start working once it's cloned
                   if checkout=$(pendingCheckout "$target"); then
                     pending["$checkout"]=1
                     continue

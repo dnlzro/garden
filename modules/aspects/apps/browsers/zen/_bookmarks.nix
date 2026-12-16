@@ -1,21 +1,9 @@
-# Declare bookmarks for the Default profile (other profiles can have their own,
-# under `programs.zen-browser.profiles.<name>.bookmarks`):
+# Home Manager requires `force` once `settings` isn't empty, because Zen
+# replaces its bookmarks with these each time it starts. Bookmarks added in the
+# browser are lost.
 #
-#   settings = [
-#     { name = "NixOS"; url = "https://nixos.org"; }
-#     {
-#       name = "Nix Sites";
-#       toolbar = true;
-#       bookmarks = [ { name = "wiki"; url = "https://wiki.nixos.org"; } ];
-#     }
-#   ];
-#
-# `force` must be true once `settings` isn't empty (Home Manager fails
-# otherwise), since the bookmarks are rewritten each time Zen starts, and any
-# added in the browser are lost.
-#
-# NOTE: More (private) bookmarks are added by pleasance, at the same path (see
-# modules/meta/pleasance.nix). Lists merge, so they're appended to these.
+# NOTE: Pleasance adds more bookmarks at the same path (see
+# `modules/meta/pleasance.nix`).
 {
   programs.zen-browser.profiles.Default.bookmarks = {
     force = true;

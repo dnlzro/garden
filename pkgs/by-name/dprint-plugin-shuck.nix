@@ -1,6 +1,6 @@
-# NOTE: This is the same shape as nixpkgs' dprint-plugins.mkDprintPlugin, but
-# defined here manually so that `version`/`src` live in this file and the
-# updateScript can update it
+# NOTE: This is nixpkgs' `dprint-plugins.mkDprintPlugin`, written out. That
+# helper sets `version` and `src` in its own file, in nixpkgs, where nix-update
+# can't edit them.
 {
   curl,
   dprint,

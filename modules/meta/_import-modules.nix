@@ -1,9 +1,6 @@
-# Imports every module under a `modules` directory: file-based aspects under
-# `aspects/` (following https://github.com/denful/den/discussions/685), and
-# everything else as is. Used for this flake (see /outputs.nix) and for
-# pleasance (see ./pleasance.nix).
-#
-# Aspects derive their name from their path:
+# Imports every module under `dir`. Modules under `aspects/` are file-based
+# aspects (following https://github.com/denful/den/discussions/685): each one
+# gets its path below `aspects/` as `aspectPath`, and names itself with it:
 #
 #   { aspectPath, lib, ... }: {
 #     den.aspects = lib.setAttrByPath aspectPath {

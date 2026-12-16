@@ -25,6 +25,7 @@ let
     `app` is an .app path, or a bundle ID (for apps installed outside Nix).
     `utis` are uniform type identifiers (see
     https://developer.apple.com/documentation/uniformtypeidentifiers/system-declared-uniform-type-identifiers).
+    `file-types` is called with only `pkgs`, `inputs'`, and `self'`.
 
     Then, point this aspect at the aspects that should become handlers:
 
@@ -60,8 +61,8 @@ let
   #   [ { app = "Foo.app"; flag = "extensions"; value = "md"; }
   #     { app = "Foo.app"; flag = "extensions"; value = "json"; } ]
   #
-  # Separate records let "earlier aspect wins" apply to each type on its own.
-  # i.e., an app can lose one type to another app, but still keep the rest.
+  # Separate records let "earlier aspect wins" apply to each type on its own,
+  # so an app can lose one type to another app and still keep the rest.
   toHandlers =
     entry:
     lib.concatMap (
@@ -78,8 +79,6 @@ let
     "schemes"
   ];
 
-  # Check an entry's shape so that a typo (e.g., `uti`) fails instead of being
-  # silently ignored
   checkEntry =
     name: entry:
     let
@@ -93,10 +92,9 @@ let
       entry;
 in
 {
-  # App aspects carry `file-types` as plain metadata
-  #
-  # NOTE: Den doesn't process it automatically. Instead, the selector below
-  # reads it from the aspects it's given.
+  # App aspects carry `file-types` as plain metadata. Reserving it stops Den
+  # from dispatching it as a class or nested aspect; the selector below reads
+  # it instead.
   den.reservedKeys = [ "file-types" ];
 
   den.aspects = lib.setAttrByPath aspectPath {
@@ -114,7 +112,6 @@ in
           ...
         }:
         let
-          # NOTE: An app's `file-types` only gets the arguments passed here
           fileTypes =
             app:
             let
@@ -138,8 +135,8 @@ in
 
           byApp = lib.groupBy (h: builtins.unsafeDiscardStringContext h.app) handlers;
 
-          # Collect each app's JSON report, while allowing dutix's own warnings
-          # go to stderr
+          # dutix prints its JSON report on stdout and its warnings on stderr,
+          # so only the report is collected
           setApp =
             _: group:
             let

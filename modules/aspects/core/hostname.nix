@@ -12,9 +12,6 @@ let
     2. On NixOS, a hostId derived from the hostname
   '';
 
-  # Set "pretty name" from hostname; see:
-  # - https://support.apple.com/en-ca/guide/mac-help/mchlp2322/mac
-  # - https://man7.org/linux/man-pages/man5/machine-info.5.html
   toPrettyName =
     str:
     let
@@ -23,10 +20,8 @@ let
         "_"
       ];
       specialCases = {
-        # Generic
         os = "OS";
         vm = "VM";
-        # Specific
         macos = "macOS";
         nixos = "NixOS";
       };
@@ -45,11 +40,12 @@ let
         PRETTY_HOSTNAME="${prettyName}"
       '';
     };
-  # Derive hostid from hostname (a stable /etc/hostid is required to use ZFS)
+  # NixOS's ZFS module needs a stable `networking.hostId`
   #
   # NOTE: Renaming a host changes its hostId, so its ZFS pools refuse to import
-  # until forced once (boot with `zfs_force=1`, or `zpool import -f`). To avoid
-  # that, set `networking.hostId` to the old value in the host before renaming.
+  # until forced once (boot with `zfs_force=1`, or `zpool import -f`). The
+  # exception is a root pool with `boot.zfs.forceImportRoot` on. To avoid that,
+  # set `networking.hostId` to the old value in the host before renaming.
   setHostId = { host, ... }: {
     nixos.networking.hostId = lib.mkDefault (
       builtins.substring 0 8 (builtins.hashString "md5" host.hostName)

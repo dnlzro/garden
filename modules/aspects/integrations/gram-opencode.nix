@@ -19,13 +19,13 @@ in
     homeManager =
       { config, user, ... }:
       {
-        # OpenCode can only read editor state (open file, selection) from Zed
-        # when ZED_TERM=true. Gram is a Zed fork with the same database schema,
-        # so it can support the same editor integration as long as we set the
-        # right environment variables.
+        # OpenCode only reads editor state (open file, selection) from Zed: when
+        # `ZED_TERM=true`, it reads Zed's database, or `OPENCODE_ZED_DB` if set.
+        # Gram is a Zed fork with the same database schema, so setting both in
+        # Gram's terminal works.
         #
-        # NOTE: Gram only saves selections when `restore_on_startup` isn't set
-        # to "empty_tab"
+        # NOTE: Gram only saves selections when `restore_on_startup` isn't
+        # "empty_tab"
         #
         # NOTE: `hasAspect` must only be used inside class config like this, or
         # through `den.lib.policy.when`. Never use it to decide plain

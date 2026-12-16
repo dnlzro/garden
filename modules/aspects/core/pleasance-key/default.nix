@@ -8,7 +8,7 @@ let
   description = ''
     A read-only deploy key for pleasance (see notes/pleasance.md), so that root
     can fetch it on any host (e.g., for `sudo nixos-rebuild`, or comin). Users
-    fetch it with their own SSH keys, as before.
+    still fetch it with their own SSH keys.
 
     It's one key, rekeyed for every host. Must be added to pleasance as a deploy
     key (read-only); e.g.,
@@ -32,7 +32,6 @@ in
           settings.comment = "garden-pleasance";
         };
 
-        # Only for root, so users' own keys are still the ones they use
         programs.ssh.extraConfig = ''
           Match host github.com localuser root
             IdentityFile ${config.age.secrets.pleasance-ssh-key.path}

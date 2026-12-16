@@ -5,8 +5,6 @@
   ...
 }:
 let
-
-  # Every user's public SSH key
   userKeys = lib.pipe garden.users [
     (map (user: user.keys.ssh.pub))
     lib.unique

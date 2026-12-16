@@ -14,7 +14,8 @@
           settings = {
             disableBundledSkills = true;
             syncClaudeAiSkills = false;
-            # Survives disableBundledSkills; needs an explicit disable
+            # This skill ships in a built-in plugin, so `disableBundledSkills`
+            # doesn't turn it off
             skillOverrides.plugin-authoring = "off";
             disableClaudeAiConnectors = true;
             disableArtifact = true;

@@ -59,8 +59,9 @@ in
         read = domain: ''"$(/usr/bin/defaults read ${domain.args} 2>/dev/null || true)"'';
       in
       lib.mkIf (domains != [ ]) {
-        # All activation steps share one shell, so the snapshot can stay in a
-        # variable until after the defaults are written
+        # Home Manager runs every activation step in one shell, so the snapshot
+        # can stay in a variable until after `setDarwinDefaults` writes the
+        # defaults
         home.activation.snapshotDarwinDefaults = lib.hm.dag.entryBefore [ "setDarwinDefaults" ] ''
           declare -A oldDarwinDefaults=()
           ${lib.concatMapStrings (domain: ''

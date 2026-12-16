@@ -1,5 +1,5 @@
-# Configure where agenix's keys are kept. Shared by secrets.agenix and the
-# scripts that install a host's identity (see ../bootstrap and ../install-host).
+# Flake-level, so the scripts that install a host's identity (../bootstrap and
+# ../install-host) can read these too, not only secrets.agenix
 { lib, ... }:
 {
   options.garden.agenix = {

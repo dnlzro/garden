@@ -1,24 +1,8 @@
-# Pocket ID's checks (see ../flake-checks.nix for where each one goes):
-#
-# - terraform-provider-pocketid-schema-current: whether the provider's
-#   schema.json, which the options are made from, is up to date
-# - pocket-id-runtime-schema-coverage: a table of which parts of the provider
-#   we manage, and which we don't (and why)
-# - pocket-id-runtime-options-doc: the options made from the provider's
-#   schema, as options.json. Build it before and after a change and diff the
-#   two, to see what options were added, removed or changed.
-# - pocket-id-runtime: starts Pocket ID with ./fixtures.nix, waits for
-#   declarative-pocket-id to apply it, then checks the result through Pocket
-#   ID's API rather than OpenTofu's state. Only on x86_64-linux; see below.
-#
 # Based on declarative-runtime's lldap checks; see:
 # https://github.com/applicative-systems/declarative-runtime/blob/9b4b91bbf468115feb9685b9ba53808da1e5d019/services/lldap/checks.nix
 {
   pkgs,
-  # What ./module.nix and ./lib.nix take: declarative-runtime, nix-tf-schema
-  # and provider
   sources,
-  # Pocket ID itself, or null where it isn't packaged
   package,
 }:
 let
@@ -41,6 +25,8 @@ in
     inherit (tflib) coverage;
   };
 
+  # To see which options a change adds, removes, or changes, build this before
+  # and after it, and diff the two options.json files.
   pocket-id-runtime-options-doc =
     (pkgs.nixosOptionsDoc {
       inherit
@@ -52,8 +38,8 @@ in
       warningsAreErrors = true;
     }).optionsJSON;
 }
-# NixOS tests only run on x86_64-linux: they need a Linux machine that can run
-# VMs, and nixbuild.net can't run aarch64 ones
+# Only on x86_64-linux: NixOS tests need a Linux builder with KVM, and
+# nixbuild.net only has KVM on x86_64-linux
 // lib.optionalAttrs (package != null && pkgs.stdenv.hostPlatform.system == "x86_64-linux") {
   pocket-id-runtime = pkgs.testers.runNixOSTest {
     name = "declarative-pocket-id";
@@ -68,7 +54,6 @@ in
           pkgs.jq
         ];
 
-        # Stand-ins for agenix secrets
         environment.etc = {
           "pocket-id-api-key".text = apiKey;
           "pocket-id-encryption-key".text = encryptionKey;
@@ -93,8 +78,6 @@ in
           // fixtures;
         };
 
-        # The same, minus the public client; i.e., check that removing a client
-        # from Nix deletes it
         specialisation.without-phone-app.configuration = {
           services.pocket-id.runtime.client = lib.mkForce { inherit (fixtures.client) web-app; };
         };

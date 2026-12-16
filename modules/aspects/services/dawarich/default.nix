@@ -9,7 +9,6 @@ let
   port = 3001;
   hostName = garden.domains.anonymous.dawarich;
 
-  # Pocket ID's client for Dawarich (see pocket-id-clients below)
   client = {
     id = "dawarich";
     name = "Dawarich";
@@ -19,6 +18,14 @@ let
 in
 {
   den.aspects = lib.setAttrByPath aspectPath {
+    description = ''
+      When some host runs Pocket ID, people sign in to Dawarich through it.
+      They get a Dawarich account on their first visit, but not as admins. To
+      make one an admin, run this on Dawarich's host:
+
+        sudo dawarich-rails runner "User.find_by!(email: '$email').update!(admin: true)"
+    '';
+
     nixos =
       { config, self', ... }:
       let
@@ -57,12 +64,6 @@ in
     };
 
     includes = [
-      # Sign in with Pocket ID, if any host runs it
-      #
-      # NOTE: People who sign in this way get a Dawarich account on their first
-      # visit, but not as admins. Make one an admin with:
-      #
-      #   sudo dawarich-rails runner "User.find_by!(email: '$email').update!(admin: true)"
       (den.lib.policy.when ({ host, ... }: garden.lib.pocket-id.enabled) {
         nixos =
           { config, ... }:
@@ -81,13 +82,11 @@ in
               extraEnvFiles = [ config.age.secrets.dawarich-oidc-env.path ];
             };
 
-            # The client secret
             age.secrets.dawarich-oidc-secret = {
               rekeyFile = ./oidc-secret.age;
               generator.script = "hex";
             };
 
-            # The same secret, but for Dawarich to consume
             age.secrets.dawarich-oidc-env = {
               rekeyFile = ./oidc-env.age;
               owner = config.services.dawarich.user;

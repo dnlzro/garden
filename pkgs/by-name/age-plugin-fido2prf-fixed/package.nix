@@ -1,4 +1,4 @@
-# nixpkgs' age-plugin-fido2prf, but with two patches...
+# nixpkgs' age-plugin-fido2prf, with two patches:
 #
 # 1. fixes.patch:
 #

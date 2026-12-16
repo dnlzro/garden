@@ -10,9 +10,8 @@
   # A site; i.e., a machine that runs Newt to connect to Pangolin
   site.home = {
     nice_id = "home";
-    # NOTE: We pick its Newt ID and secret ourselves (rather than letting
-    # Pangolin make them up) so the machine running Newt can be set up with them
-    # ahead of time.
+    # We pick its Newt ID and secret, rather than letting Pangolin make them
+    # up, so the machine running Newt can be set up with them ahead of time.
     newt_id = "homenewtid00000";
     newt_secretFile = "/etc/pangolin-site-home-secret";
   };
@@ -22,11 +21,9 @@
     wiki = {
       name = "Wiki";
       subdomain = "wiki";
-      # Which domain the subdomain goes under
-      #
-      # NOTE: NixOS's Pangolin module lists baseDomain in Pangolin's config under
-      # the name "domain1", and Pangolin uses that name as the domain's ID; i.e.,
-      # this resource ends up at wiki.<baseDomain>
+      # NixOS's Pangolin module lists `baseDomain` in Pangolin's config under
+      # the name "domain1", and Pangolin uses that name as the domain's ID. So
+      # this resource is at `wiki.<baseDomain>`.
       domain_id = "domain1";
       # Disable Pangolin's login page; i.e., the app handles its own
       # authentication
@@ -79,8 +76,8 @@
   # and secret rather than someone's account
   client.laptop = {
     name = "Laptop";
-    # NOTE: As with the site's Newt credentials, we pick the client's ID and
-    # secret ourselves, so the device can be set up with them ahead of time
+    # As with the site, we pick the client's ID and secret, so the device can
+    # be set up with them ahead of time
     olm_id = "laptopolmid0000";
     secretFile = "/etc/pangolin-client-laptop-env";
   };

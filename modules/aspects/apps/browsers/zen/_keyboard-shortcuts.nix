@@ -1,7 +1,6 @@
 { lib, ... }:
 let
   sharedShortcuts = [
-    # Unbind "New Little Window" (default: Cmd+Alt+N)
     {
       id = "zen-new-little-window";
       disabled = true;

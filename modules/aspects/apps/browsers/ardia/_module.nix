@@ -1,12 +1,8 @@
-# Writes Ardia's config folder (see
-# https://github.com/ardia-browser/ardia/blob/main/spec/config.md):
+# Ardia's config files are specified in
+# https://github.com/ardia-browser/ardia/blob/main/spec/config.md
 #
-#   config.json         `settings`, and the theme below if there is one
-#   themes/nix.json     `theme`
-#   hooks.json          `hooks`, the automation rules Ardia runs itself
-#
-# NOTE: On macOS, Ardia always reads ~/.config/ardia, whatever XDG_CONFIG_HOME
-# says, so the paths here don't follow `xdg.configHome`.
+# NOTE: On macOS, Ardia always reads `~/.config/ardia`, whatever
+# `XDG_CONFIG_HOME` says, so the paths here don't follow `xdg.configHome`.
 {
   config,
   lib,

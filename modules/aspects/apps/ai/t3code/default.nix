@@ -6,12 +6,9 @@
       {
         home.packages = [ self'.packages.t3code-beta-bin ];
 
-        # Set environment variables using launchd so the GUI app sees them (not
-        # just the wrapped CLI)
         launchd.envVariables = {
           T3CODE_DISABLE_AUTO_UPDATE = "true";
-          # Opt out of product usage telemetry (PostHog). See
-          # https://github.com/pingdotgg/t3code/blob/main/docs/user/telemetry.md
+          # See https://github.com/pingdotgg/t3code/blob/main/docs/user/telemetry.md
           T3CODE_TELEMETRY_ENABLED = "false";
         };
 

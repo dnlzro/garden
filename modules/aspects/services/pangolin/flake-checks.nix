@@ -15,7 +15,7 @@
         vmTest = "pangolin-runtime";
       in
       {
-        # Keep the slow VM test out of checks, so `nix flake check`doesn't
+        # Keep the slow VM test out of checks, so `nix flake check` doesn't
         # run it. Run it manually with:
         #
         #   nix build .#legacyPackages.x86_64-linux.pangolin-runtime

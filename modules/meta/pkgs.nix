@@ -33,7 +33,6 @@ in
   perSystem =
     { system, ... }:
     lib.optionalAttrs (inputs ? pkgs-by-name-for-flake-parts) {
-      # Set the pkgs that local packages are built against
       _module.args.pkgs = import inputs.nixpkgs {
         inherit system;
         overlays = builtins.attrValues overlays;
@@ -41,8 +40,6 @@ in
       };
 
       pkgsDirectory = rootPath + /pkgs/by-name;
-      # Incompatible packages will be filtered out of the flake's packages
-      # attrset
       pkgsFilterByPlatforms = true;
     };
 }

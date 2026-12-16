@@ -2,8 +2,8 @@
 {
   den.aspects = lib.setAttrByPath aspectPath {
     homeManager = { pkgs, ... }: {
-      # Icon-only font, used as a fallback; this avoids patching specific fonts
-      # to support Nerd symbols
+      # An icon-only font that apps fall back to for Nerd Font symbols, so no
+      # other font needs patching
       home.packages = [ pkgs.nerd-fonts.symbols-only ];
     };
   };

@@ -1,12 +1,6 @@
-# Generic CI workflow file generator
-#
-# Jobs are declared under `garden.ci.jobs` as little more than "run this shell
-# command on this schedule." The actual work should live in flake packages
-# (i.e., so they can be invoked with `nix run .#<package-name>`).
-#
-# Currently, each job is rendered to a GitHub Actions workflow in
-# .github/workflows (written by `nix run .#write-files`, see ../files.nix). To
-# move to another CI service, add a renderer for it next to the GitHub one.
+# Renders each job to a GitHub Actions workflow in .github/workflows, which
+# `nix run .#write-files` writes. To move to another CI service, add a renderer
+# for it beside `githubWorkflow`.
 {
   config,
   inputs,
@@ -17,10 +11,8 @@
 let
   cfg = config.garden.ci;
 
-  # Renovate bumps these _and_ the pins in the the rendered workflows (in
-  # .github/workflows), so the two stay in sync.
-  #
-  # See also: /renovate.json
+  # Renovate bumps these and the pins in .github/workflows together, so the two
+  # stay in sync (see /renovate.json).
   actions = {
     checkout = "actions/checkout@v7";
     install-nix = "cachix/install-nix-action@v32";
@@ -87,7 +79,11 @@ in
   };
 
   options.garden.ci.jobs = lib.mkOption {
-    description = "Generic CI jobs, declared independently of any CI service that might run them.";
+    description = ''
+      CI jobs, declared independently of any CI service that might run them.
+      Each is little more than a shell command on a schedule; keep the work in
+      a flake package, so `nix run .#<package>` runs it locally too.
+    '';
     default = { };
     type = lib.types.attrsOf (
       lib.types.submodule {

@@ -1,8 +1,6 @@
-# Adds services.pangolin.runtime, for declaring in Nix Pangolin's organization
-# and what's in it.
-#
-# Once Pangolin is running, a systemd service (declarative-pangolin) uses
-# OpenTofu to make Pangolin match.
+# Adds `services.pangolin.runtime`, which declares Pangolin's organization and
+# what's in it. Once Pangolin is running, a systemd service
+# (`declarative-pangolin`) uses OpenTofu to make Pangolin match.
 #
 # Based on declarative-runtime's lldap setup; see:
 # https://github.com/applicative-systems/declarative-runtime/blob/9b4b91bbf468115feb9685b9ba53808da1e5d019/services/lldap/module.nix
@@ -80,11 +78,11 @@ in
       description = ''
         Path to an environment file with PANGOLIN_ADMIN_EMAIL and
         PANGOLIN_ADMIN_PASSWORD, for Pangolin's server admin. Before applying
-        the Terraform config, the admin is made with (or changed to match)
-        these details.
+        the OpenTofu config, the runtime makes the admin, or changes it to
+        match.
 
-        Must have an uppercase and a lowercase letter, a digit, and a special
-        character.
+        Pangolin wants the password to have an uppercase and a lowercase
+        letter, a digit, and a special character.
 
         NOTE: Behind the scenes, pangctl takes the password as an argument, so
         other users on the host can see it in the process list while it runs.
@@ -98,13 +96,12 @@ in
       type = types.bool;
       default = false;
       description = ''
-         Whether to grant the key in `tokenFile` every action before applying.
+        Whether to grant the key in `tokenFile` every action before applying.
 
-        NOTE: The root key from PANGOLIN_ROOT_API_KEY is created by Pangolin with
-        with no actions, and only a key that already has them can grant actions
-        through the API. This option overcomes that limitation by writing
-        directly to Pangolin's database. See:
-        https://github.com/fosrl/pangolin/issues/4341
+        NOTE: Pangolin creates the root key from PANGOLIN_ROOT_API_KEY with no
+        actions, and only a key that already has them can grant actions
+        through the API. So this option writes to Pangolin's database
+        directly. See: https://github.com/fosrl/pangolin/issues/4341
       '';
     };
   }
@@ -141,10 +138,10 @@ in
         # stops if it doesn't. Skip that, so OpenTofu can make the org.
         environment.PANGOLIN_SKIP_HEALTH_PROBE = "1";
 
-        # If applying fails, try again a few times. Some failures fix themselves
-        # on the next try. e.g., when a site has to be replaced, Pangolin
-        # deletes its targets along with it, so OpenTofu's update of those
-        # targets fails; the next try creates them again.
+        # Retry a failed apply a few times, since some failures fix themselves.
+        # For example, when a site is replaced, Pangolin deletes its targets
+        # with it, so OpenTofu's update of those targets fails; the next try
+        # creates them again.
         serviceConfig = {
           Restart = "on-failure";
           RestartSec = "15s";
@@ -162,7 +159,6 @@ in
           pkgs.curl
           pkgs.gnused
         ];
-        # Makes or updates the server admin (see adminCredentialsFile)
         preStart = ''
           admin=$CREDENTIALS_DIRECTORY/pangolin_admin
           email=$(sed -n 's/^PANGOLIN_ADMIN_EMAIL=//p' "$admin")
@@ -259,8 +255,6 @@ in
         # couldn't open them.
         preStart = ''
           key=$CREDENTIALS_DIRECTORY/${tflib.tokenVar}
-          # Get the key's ID (the part before the dot). The file either has
-          # a PANGOLIN_ROOT_API_KEY=... line or is just the key (see tokenFile).
           id=$(sed -n 's/^PANGOLIN_ROOT_API_KEY=//p' "$key" | cut -d . -f 1)
           if [[ -z $id ]]; then
             id=$(cut -d . -f 1 "$key")

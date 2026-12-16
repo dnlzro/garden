@@ -28,7 +28,7 @@ in
       source = lib.removePrefix "registry.terraform.io/" prevAttrs.passthru.provider-source-address;
     in
     {
-      # nix-update needs these set in this file to find it
+      # nix-update edits the file where `src` and `version` are set
       inherit (prevAttrs) src version;
 
       passthru = prevAttrs.passthru // {
@@ -38,7 +38,7 @@ in
         schema = lib.importJSON ./schema.json;
 
         # Build schema.json in declarative-runtime's format; see:
-        # https://github.com/applicative-systems/declarative-runtime/blob/9b4b91bbf468115feb9685b9ba53808da1e5d019/flake.nix#L244
+        # https://github.com/applicative-systems/declarative-runtime/blob/9b4b91bbf468115feb9685b9ba53808da1e5d019/modules/lib/tf-schema.nix#L65-L66
         schemaDump =
           runCommand "terraform-provider-pocketid-${finalAttrs.version}-schema.json"
             {
@@ -58,9 +58,6 @@ in
                 > "$out"
             '';
 
-        # Fails if ./schema.json no longer matches what the provider says,
-        # e.g. after a change to a patch. (updateScript only refreshes it
-        # when the version changes.)
         tests.schema-current =
           runCommand "terraform-provider-pocketid-schema-current" { nativeBuildInputs = [ diffutils ]; }
             ''
@@ -80,7 +77,7 @@ in
             lib.escapeShellArgs (nix-update-script {
               extraArgs = [
                 "--use-github-releases"
-                # Major version follows that of Pocket ID
+                # The provider's major version has to match Pocket ID's
                 "--version-regex=v(${lib.versions.major pocket-id-bin.version}\\..*)"
               ];
             })

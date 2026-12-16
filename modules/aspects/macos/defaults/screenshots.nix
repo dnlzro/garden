@@ -10,10 +10,8 @@
 
     homeDarwin = {
       targets.darwin.defaults."com.apple.screencapture" = {
-        # Copy screenshots to the clipboard instead of saving a file (clipboard
-        # history keeps them around if needed)
+        # Clipboard history keeps screenshots, so there's no need to save files
         target-screenshot = "clipboard";
-        # No drop shadow on window screenshots
         disable-shadow = true;
       };
     };

@@ -36,7 +36,7 @@ let
 
           age.secrets.newt-env = {
             rekeyFile = envFile;
-            # Pangolin's format: 48 characters
+            # 48 characters, like the secrets Pangolin makes
             generator.script =
               { pkgs, ... }:
               ''

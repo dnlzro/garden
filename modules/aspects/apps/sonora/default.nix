@@ -7,7 +7,7 @@
 {
   den.aspects = lib.setAttrByPath aspectPath {
     includes = with den.aspects; [
-      # Named in ./settings.json
+      # Font is named in ./settings.json
       fonts.unifora
     ];
 

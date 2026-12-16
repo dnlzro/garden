@@ -1,18 +1,3 @@
-# NixOS on rose (MacBook Air M1), alongside macOS, using Aurora Silicon's
-# hardware support (https://aurorasilicon.org).
-#
-# Aurora's binary cache only has builds made against their pinned nixpkgs. So
-# rather than building this host on that (older) nixpkgs, it uses this flake's
-# nixpkgs, and only takes the hardware-specific packages from Aurora's own
-# package set. Their store paths then match what's in Aurora's cache.
-#
-# Install with the Aurora installer (NixOS, minimal profile), naming the user
-# "daniel" in the first-boot setup. Then, with a security key plugged in:
-#
-#   sudo nix run github:dnlzro/garden#bootstrap \
-#     --override-input pleasance path:/var/empty -- rose-linux
-#
-# See modules/meta/bootstrap.
 {
   den,
   inputs,
@@ -57,6 +42,16 @@ in
   };
 
   den.aspects.rose-linux = {
+    description = ''
+      NixOS on rose (MacBook Air M1), alongside macOS, with Aurora Silicon's
+      hardware support (https://aurorasilicon.org).
+
+      Aurora's binary cache only has builds made against Aurora's pinned
+      nixpkgs. So this host builds on this flake's nixpkgs, which is newer, and
+      takes only the hardware-specific packages from Aurora's own package set.
+      Their store paths then match what's in Aurora's cache.
+    '';
+
     includes = with den.aspects; [
       roles.base
       core.sshd
@@ -69,10 +64,8 @@ in
         apple-silicon.nixosModules.default
         aurora.nixosModules.default
         aurora.nixosModules.installed
-        # The aurora.nixosModules.image module includes:
-        #
-        # 1. The installer's disk layout (filesystems, mounts and GRUB setup)
-        # 2. Mutable users, so the account and password made at first boot are kept
+        # Sets the installer's filesystems and mounts, and keeps users mutable,
+        # so the account and password made at first boot stay
         aurora.nixosModules.image
       ];
 

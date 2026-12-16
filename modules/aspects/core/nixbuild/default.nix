@@ -1,16 +1,19 @@
 { aspectPath, lib, ... }:
 let
-
   hostName = "eu.nixbuild.net";
 in
 {
   den.aspects = lib.setAttrByPath aspectPath {
+    description = ''
+      Remote builds on nixbuild.net. The nix-daemon (root) signs in with
+      `ssh-key.age`, so `ssh-key.pub` must be added to the nixbuild.net
+      account.
+    '';
+
     os =
       { config, ... }:
       {
         age.secrets.nixbuild-ssh-key = {
-          # The nix-daemon (root) logs in with `ssh-key.age`, so `ssh-key.pub`
-          # must be added to the nixbuild.net account
           rekeyFile = ./ssh-key.age;
           generator.script = "ssh-key";
           settings.comment = "garden-nix-daemon";
@@ -53,8 +56,6 @@ in
               ];
             }
           ];
-          # Let nixbuild.net fetch dependencies from cache.nixos.org itself,
-          # rather than uploading them from here
           settings.builders-use-substitutes = true;
         };
       };

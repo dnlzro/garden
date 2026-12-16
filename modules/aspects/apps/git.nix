@@ -17,8 +17,6 @@
 
           settings.user = { inherit name email; };
 
-          # Sign with the user's SSH key (see secrets.ssh-keys), and trust it
-          # when verifying (e.g., `git log --show-signature`)
           signing = {
             format = "ssh";
             key = config.age.secrets.ssh-key.path;
@@ -32,9 +30,7 @@
         home.shellAliases.lg = "lazygit";
       };
 
-    # Ignore Finder metadata files
-    #
-    # NOTE: jj reads these too, via git's global excludes file
+    # NOTE: jj reads these too, from git's global excludes file
     homeDarwin.programs.git.ignores = [
       ".DS_Store"
       "._*"

@@ -45,11 +45,11 @@
         };
         settings.excludes = [
           ".agents/**"
-          # Generated files belong to their generators; see files.nix
-          "flake.nix"
         ]
+        # flake-file's and the files input's checks fail if treefmt reformats
+        # the files they generate
+        ++ [ "flake.nix" ]
         ++ config.files.paths or [ ];
-        # Check formatting during `nix flake check`
         flakeCheck = true;
       };
     };

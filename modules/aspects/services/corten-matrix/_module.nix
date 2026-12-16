@@ -1,12 +1,4 @@
-# The bridge keeps its config and state together in
-# $XDG_DATA_HOME/corten-matrix. In that directory, config.yaml links to
-# /run/corten-matrix. The bridge logs only to the journal.
-#
-# With Beeper, run `sudo corten-matrix bbctl login` once. The service then
-# registers the bridge with Beeper and saves the config that Beeper returns in
-# beeper-config.yaml. Delete that file to register again.
-#
-# NOTE: This module largely follows the nixpkgs mautrix-* modules
+# Based on nixpkgs's mautrix-* modules
 {
   config,
   lib,
@@ -35,9 +27,8 @@ let
     HOME = dataDir;
   };
 
-  # Run the bridge's command line as the service's user, with the service's
-  # environment. This allows for easy one-time interactive setup (i.e.,
-  # bootstrapping with Beeper and Apple logins).
+  # Runs the bridge's command line as the service's user, with its
+  # environment, for one-off setup like the Beeper and Apple logins
   cli = pkgs.writeShellScriptBin name ''
     [[ $EUID -eq 0 ]] || { echo "${name}: run with sudo" >&2; exit 1; }
     umask 077
@@ -47,7 +38,6 @@ let
       ${exe} "$@"
   '';
 
-  # Don't start the service until there's a Beeper login
   beeperLoggedIn = pkgs.writeShellScript "${name}-beeper-logged-in" ''
     [[ -f ${dataDir}/beeper-config.yaml ]] || ${exe} bbctl whoami >/dev/null 2>&1 || {
       echo "Not logged in to Beeper: run 'sudo ${name} bbctl login', then restart ${name}" >&2
@@ -55,8 +45,9 @@ let
     }
   '';
 
-  # Merge `settings` onto the bridge's example config, or onto Beeper's config.
-  # Keys and tokens that the bridge generates stay the same across restarts.
+  # Builds config.yaml from `settings`. The bridge makes up a new value for
+  # each `generate` placeholder on every run, so this saves the first ones in
+  # generated-secrets.yaml and reuses them.
   prepare = pkgs.writeShellApplication {
     name = "${name}-prepare";
     runtimeInputs = [
@@ -101,7 +92,8 @@ let
         else
           ''
             ${exe} -c "$tmp/example.yaml" -e >/dev/null
-            # Remove example's placeholder entries before merging
+            # `*` keeps keys from both sides, so drop the example's
+            # placeholder entries first
             yq -y -s '
               (
                 .[0]
@@ -269,8 +261,9 @@ in
           uri = lib.mkDefault "file:${dataDir}/corten-matrix.db?_txlock=immediate";
         };
 
-        # Write to the journal without colours (journalctl hides lines with
-        # colour codes as blob data)
+        # Log only to the journal, as `pretty` rather than the example's
+        # `pretty-colored`: journalctl shows lines with colour codes as blob
+        # data
         logging.writers = lib.mkDefault [
           {
             type = "stdout";

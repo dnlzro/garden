@@ -1,48 +1,15 @@
-# Per-aspect settings type generator; see
+# The settings type generator from Den's aspect settings guide:
 # https://den.denful.dev/guides/aspect-settings/
-#
-# Walks the `den.aspects` tree and mirrors every branch that declares a
-# `settings` block into one typed submodule, so an aspect's settings are read
-# and written at the same path as the aspect itself:
-#
-#   den.aspects.<path>.settings  ->  host.settings.<path>.*
-#
-# Required setup (outside this file):
-#
-# 1. Reserve the `settings` key, so Den passes it through untouched instead of
-#    dispatching it as class content or as a nested aspect:
-#
-#      den.reservedKeys = [ "settings" ];
-#
-# 2. Attach the type to the host schema from any module that receives `den`:
-#
-#      den.schema.host.imports = [{
-#        options.settings = lib.mkOption {
-#          type = import ./_settings-type.nix { inherit den lib; };
-#          default = { };
-#          description = "Per-aspect typed settings";
-#        };
-#      }];
-#
-# The leading underscore keeps import-tree from auto-importing this file.
-#
-# NOTE: The same type can be attached to other entity kinds, such as
-# `den.schema.user`, to get a mirrored namespace there.
 { den, lib }:
 let
   inherit (lib) mkOption types;
   inherit (den.lib.aspects.fx.keyClassification) isStructuralKey;
 
-  # Keys that the walker skips because they're never nested aspects:
-  #
-  # - Den's structural keys, which include reserved keys such as `settings`
-  # - Below the root only: registered class names (`nixos`, `homeManager`, ...)
-  #   and quirk keys, since inside an aspect those keys hold that class's module
-  #   or that key's quirks
-  #
-  # The root is exempt from the class/quirk key rule, since the keys of
-  # `den.aspects` are always aspect names. That way `den.quirks.my` can sit
-  # beside `den.aspects.my.*`.
+  # The walker skips keys that are never nested aspects: Den's structural keys
+  # (which include reserved keys like `settings`), and, below the root, class
+  # names and quirk keys. Inside an aspect, Den reads those as that class's
+  # module or that key's quirks. Every key of `den.aspects` is an aspect name,
+  # so at the root, `den.aspects.my` can share a name with `den.quirks.my`.
   reserved = k: (den.classes or { }) ? ${k} || (den.quirks or { }) ? ${k};
   skipKey = isRoot: k: isStructuralKey k || (!isRoot && reserved k);
 
@@ -58,22 +25,14 @@ let
     isRoot: k: v:
     !isRoot && reserved k && builtins.isAttrs v && hasOptions (v.settings or { });
 
-  # A `settings` value is either:
+  # A `settings` value is either a bare attrset of option declarations (e.g.,
+  # `{ variant = mkOption ...; }`), or a module with `options`, `config`, or
+  # `imports`.
   #
-  # - A bare attrset of option declarations; e.g. `{ variant = mkOption ...; }`
-  # - A module with `options`, `config`, and/or `imports`.
-  #
-  # The module form is detected by those top-level keys. Anything else is
-  # wrapped as `options`.
-  #
-  # NOTE: a bare attrset that declares an option named `options`, `config`, or
-  # `imports` will be misread as the module form.
+  # NOTE: A bare attrset that declares an option named `options`, `config`, or
+  # `imports` is misread as a module.
   reshape = raw: if raw ? options || raw ? config || raw ? imports then raw else { options = raw; };
 
-  # hasSettingsDeep is true when this node has a `settings` block, or when some
-  # non-skipped descendant does (or collides, see above). The walker uses this
-  # to prune the tree, so only branches that lead to settings get an option,
-  # and aspects without settings add nothing.
   hasSettingsDeep =
     isRoot: node:
     builtins.isAttrs node
@@ -88,12 +47,6 @@ let
       ) (builtins.attrNames node)
     );
 
-  # Builds the submodule for the aspect-tree node at `path`. A node can carry
-  # its _own_ settings, and also be the _parent_ of aspects that do. So, the
-  # result combines:
-  #
-  # - The node's own `options`, `config` and `imports`
-  # - One nested submodule option per child that has settings somewhere below.
   nodeModule =
     path: node:
     let

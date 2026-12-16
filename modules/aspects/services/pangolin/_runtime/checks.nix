@@ -62,8 +62,8 @@ in
       warningsAreErrors = true;
     }).optionsJSON;
 }
-# NixOS tests only run on x86_64-linux: they need a Linux machine that can run
-# VMs, and nixbuild.net can't run aarch64 ones
+# Only on x86_64-linux: NixOS tests need a Linux builder with KVM, and
+# nixbuild.net only has KVM on x86_64-linux
 // lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "x86_64-linux") {
   pangolin-runtime = pkgs.testers.runNixOSTest {
     name = "declarative-pangolin";
@@ -71,8 +71,6 @@ in
     nodes.machine =
       { lib, pkgs, ... }:
       let
-        # A later version of the config: the Photos service is gone, and Wiki
-        # moved to a different port
         changed = {
           services.pangolin.runtime = {
             resource = lib.mkForce { inherit (fixtures.resource) wiki; };
@@ -83,7 +81,6 @@ in
             };
           };
         };
-        # The later version again, but the site's Newt secret has changed
         rotated = {
           imports = [ changed ];
           services.pangolin.runtime.site.home.newt_secretFile =
@@ -98,14 +95,13 @@ in
           pkgs.jq
         ];
 
-        # Fake secrets, in place of the ones agenix would decrypt on a real host
         environment.etc = {
           "pangolin.env".text = ''
             SERVER_SECRET=server-secret-hackme-hackme
             PANGOLIN_ROOT_API_KEY=${apiKey}
           '';
-          # Written like Newt's own settings file (NEWT_SECRET=...), to check the
-          # secret can be picked out of it, like the API key from pangolin.env
+          # Written like Newt's environment file, to check the runtime picks
+          # NEWT_SECRET out of it
           "pangolin-site-home-secret".text = ''
             NEWT_SECRET=${newtSecret}
           '';

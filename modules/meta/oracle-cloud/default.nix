@@ -13,7 +13,7 @@
 # Run it without specifying a host to only apply changes (e.g., to open a port
 # that a host's firewall now allows). Extra arguments go to install-host.
 #
-# NOTE: The state is kept in pleasance, at oracle-cloud/terraform.tfstate. It
+# NOTE: The state is kept in Pleasance, at oracle-cloud/terraform.tfstate. It
 # has no secrets (the API key is never written to it), but it does contain the
 # tenancy's OCID and each VM's public IP. Commit and push it after each run.
 #
@@ -32,7 +32,7 @@
 # 2. In Oracle Cloud's console, under your profile's "API keys", add
 #    oci-api-key.pub.
 #
-# 3. In pleasance, set `garden.oracle-cloud.{region,tenancy.user}`.
+# 3. In Pleasance, set `garden.oracle-cloud.{region,tenancy,user}`.
 #
 {
   garden,

@@ -9,7 +9,6 @@
     includes = [ den.aspects.macos.defaults.apply ];
 
     homeDarwin = {
-      # Turn off personalized ads from Apple
       targets.darwin.defaults."com.apple.AdLib".allowApplePersonalizedAdvertising = false;
     };
   };
