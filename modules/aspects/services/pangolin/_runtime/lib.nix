@@ -1,11 +1,8 @@
 # Connects Pangolin to declarative-runtime, which turns Nix options into
 # OpenTofu config and applies it. This file says:
 #
-# - Which kinds of things in Pangolin we manage (the organization, sites,
-#   resources, targets, resource rules, private resources, machine clients,
-#   and which clients can reach which private resources)
-# - How targets, rules, private resources and client access point at their
-#   site, resource or client
+# - Which kinds of things in Pangolin we manage, and how each points at the
+#   site, resource or client it belongs to
 # - How OpenTofu connects and signs in to Pangolin
 #
 # NOTE: The Nix options themselves are made from the OpenTofu provider's own
@@ -150,11 +147,11 @@ let
   # - There's exactly one org, cfg.org, rather than an attribute set of them.
   # - OpenTofu refuses to delete or replace the org, since Pangolin would
   #   delete everything in it too.
-  # - Sites, resources and clients wait for the org.
-  # - A site's newt_secretFile can be Newt's whole environment file, not just
-  #   the secret (OpenTofu picks the NEWT_SECRET line out; see fromEnvFile).
-  #   Likewise, a client's secretFile can be the CLI's environment file
-  #   (PANGOLIN_CLIENT_SECRET).
+  # - Sites, resources and clients wait for the org. They get its ID from the
+  #   provider block, so OpenTofu can't tell they need it.
+  # - A site's newt_secretFile and a client's secretFile can each be a whole
+  #   environment file: Newt's, or the CLI's. OpenTofu picks out the
+  #   NEWT_SECRET or PANGOLIN_CLIENT_SECRET line (see fromEnvFile).
   pangolinTfConfig =
     cfg:
     let

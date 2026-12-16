@@ -11,7 +11,6 @@ let
     let
       hostDir = rootPath + "/modules/hosts/${host.name}";
       envFile = hostDir + "/newt-env.age";
-      # Pangolin's format: 15 lowercase letters and digits
       newtId = builtins.substring 0 15 (builtins.hashString "sha256" "newt-${host.name}");
     in
     {

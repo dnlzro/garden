@@ -10,8 +10,6 @@
   # A site; i.e., a machine that runs Newt to connect to Pangolin
   site.home = {
     nice_id = "home";
-    # Pangolin wants exactly 15 lowercase letters and digits
-    #
     # NOTE: We pick its Newt ID and secret ourselves (rather than letting
     # Pangolin make them up) so the machine running Newt can be set up with them
     # ahead of time.

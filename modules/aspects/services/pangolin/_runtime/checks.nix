@@ -8,9 +8,10 @@
 #   as options.json. Build it before and after a change and diff the two, to
 #   see what options were added, removed or changed.
 # - pangolin-runtime: starts Pangolin with the org, sites, services, rules,
-#   private services and machine clients in ./fixtures.nix, and waits for declarative-pangolin
-#   to create them. Then asks Pangolin's API what actually exists, rather than
-#   trusting what OpenTofu thinks it did. Only on x86_64-linux; see below.
+#   private services and machine clients in ./fixtures.nix, and waits for
+#   declarative-pangolin to create them. Then asks Pangolin's API what
+#   actually exists, rather than trusting what OpenTofu thinks it did. Only on
+#   x86_64-linux; see below.
 #
 # Based on declarative-runtime's lldap checks; see:
 # https://github.com/applicative-systems/declarative-runtime/blob/9b4b91bbf468115feb9685b9ba53808da1e5d019/services/lldap/checks.nix

@@ -1,5 +1,5 @@
-# Adds services.pangolin.runtime, for declaring Pangolin's organization, sites,
-# resources, targets, rules, private resources and machine clients in Nix.
+# Adds services.pangolin.runtime, for declaring in Nix Pangolin's organization
+# and what's in it.
 #
 # Once Pangolin is running, a systemd service (declarative-pangolin) uses
 # OpenTofu to make Pangolin match.
@@ -51,9 +51,9 @@ in
         in `org`. Specify on its own, or as PANGOLIN_ROOT_API_KEY in an
         environment file.
 
-        Sites' newt_secretFile works the same way with NEWT_SECRET, so it can
-        be Newt's environment file. So does clients' secretFile, with
-        PANGOLIN_CLIENT_SECRET, so it can be the CLI's environment file.
+        Sites' newt_secretFile and clients' secretFile work the same way, with
+        NEWT_SECRET and PANGOLIN_CLIENT_SECRET. So each can be Newt's or the
+        CLI's environment file.
       '';
     };
 

@@ -33,11 +33,11 @@ in
       options = {
         name = mkOption {
           type = types.str;
-          description = "Site name, also its ID in Pangolin. Unique in the organization.";
+          description = "Site name, also its ID in Pangolin.";
         };
         newtId = mkOption {
           type = types.strMatching "[a-z0-9]{15}";
-          description = "Newt's ID, which isn't secret: 15 lowercase letters and digits.";
+          description = "Newt's ID, which isn't secret: 15 lowercase letters and digits, like the ones Pangolin makes.";
         };
         secretRekeyFile = mkOption {
           type = types.path;
@@ -133,9 +133,9 @@ in
             - private: only devices running one of Pangolin's clients,
               either signed in to a Pangolin account with access to it, or
               as a machine client (see pangolin-clients). The org's admins
-              and every machine client have access to every private
-              service. On those devices,
-              the domain goes through the tunnel to the service, over HTTPS.
+              and every machine client have access to every private service.
+              On those devices, the domain goes through the tunnel to the
+              service, over HTTPS.
             - public: anyone on the internet.
           '';
         };
@@ -222,8 +222,18 @@ in
         # module), and Pangolin's copy (see pangolin-acme-sync below)
         traefikAcme = "${dataDir}/config/letsencrypt/acme.json";
         acmeCopy = "${dataDir}/config/acme-sync/acme.json";
-        sites = lib.listToAttrs (map (site: lib.nameValuePair site.name site) pangolin-sites);
-        clients = lib.listToAttrs (map (client: lib.nameValuePair client.name client) pangolin-clients);
+        byName =
+          quirkKey: items:
+          let
+            duplicates = lib.attrNames (
+              lib.filterAttrs (_: named: lib.length named > 1) (lib.groupBy (item: item.name) items)
+            );
+          in
+          lib.throwIf (duplicates != [ ])
+            "More than one ${quirkKey} quirk has these names: ${lib.concatStringsSep ", " duplicates}"
+            (lib.listToAttrs (map (item: lib.nameValuePair item.name item) items));
+        sites = byName "pangolin-sites" pangolin-sites;
+        clients = byName "pangolin-clients" pangolin-clients;
         # Every service from every host, with `site` set to the host it's on
         all = map ({ value, source }: value // { site = source.host.name; }) pangolin-resources;
         remote = lib.filter (resource: resource.site != host.name) all;
@@ -635,8 +645,6 @@ in
             };
           }
 
-          # Each site's Newt environment file, so the runtime above can read
-          # its NEWT_SECRET
           (lib.mapAttrs' (
             name: site: lib.nameValuePair "pangolin-site-${name}" { rekeyFile = site.secretRekeyFile; }
           ) sites)
