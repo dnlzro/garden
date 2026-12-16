@@ -90,8 +90,9 @@
           },
           "olm_id": {
             "computed": true,
-            "description": "The OLM ID the client authenticates with (paired with `secret`).",
+            "description": "The OLM ID the client authenticates with (paired with `secret`). Pangolin picks one if unset. Set at creation time; changing it replaces the client.",
             "description_kind": "plain",
+            "optional": true,
             "type": "string"
           },
           "online": {
@@ -102,8 +103,9 @@
           },
           "secret": {
             "computed": true,
-            "description": "The client secret. Only available at creation time; stored in state.",
+            "description": "The client secret. Pangolin picks one if unset. Set at creation time and not retrievable from the API afterwards; changing it replaces the client. Stored in state.",
             "description_kind": "plain",
+            "optional": true,
             "sensitive": true,
             "type": "string"
           }

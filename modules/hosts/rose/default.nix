@@ -48,6 +48,7 @@
         macos.link-apps
         macos.pared
         macos.touchid-auth
+        services.pangolin-cli
       ];
   };
 }

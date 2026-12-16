@@ -7,8 +7,8 @@
 # - pangolin-runtime-options-doc: the options made from the provider's schema,
 #   as options.json. Build it before and after a change and diff the two, to
 #   see what options were added, removed or changed.
-# - pangolin-runtime: starts Pangolin with the org, sites, services, rules
-#   and private services in ./fixtures.nix, and waits for declarative-pangolin
+# - pangolin-runtime: starts Pangolin with the org, sites, services, rules,
+#   private services and machine clients in ./fixtures.nix, and waits for declarative-pangolin
 #   to create them. Then asks Pangolin's API what actually exists, rather than
 #   trusting what OpenTofu thinks it did. Only on x86_64-linux; see below.
 #
@@ -38,6 +38,7 @@ let
   adminPassword = "Hackme-$HOME-'1\"";
   newtSecret = "newt-secret-hackme-hackme";
   newNewtSecret = "new-newt-secret-hackme-hackme";
+  clientSecret = "client-secret-hackme-hackme";
   integrationAPI = "http://127.0.0.1:3003/v1";
   dashboardAPI = "http://127.0.0.1:3000/api/v1";
 in
@@ -110,6 +111,11 @@ in
           "pangolin-admin".text = ''
             PANGOLIN_ADMIN_EMAIL=${adminEmail}
             PANGOLIN_ADMIN_PASSWORD=${adminPassword}
+          '';
+          # Written like the CLI's environment file, to check the secret can be
+          # picked out of it
+          "pangolin-client-laptop-env".text = ''
+            PANGOLIN_CLIENT_SECRET=${clientSecret}
           '';
           # A replacement secret, written on its own, to check that works too
           "pangolin-site-home-new-secret".text = newNewtSecret;
@@ -199,6 +205,14 @@ in
               "-H 'Content-Type: application/json' -H 'X-CSRF-Token: x-csrf-protection' "
               f"-d '{json.dumps({'newtId': newt_id, 'secret': secret})}' "
               "${dashboardAPI}/auth/newt/get-token"
+          ).strip()
+
+      def olm_token_status(olm_id, secret):
+          return machine.succeed(
+              "curl -s -o /dev/null -w '%{http_code}' "
+              "-H 'Content-Type: application/json' -H 'X-CSRF-Token: x-csrf-protection' "
+              f"-d '{json.dumps({'olmId': olm_id, 'secret': secret})}' "
+              "${dashboardAPI}/auth/olm/get-token"
           ).strip()
 
       def resources():
@@ -299,9 +313,22 @@ in
           assert (notes["destination"], notes["destinationPort"]) == ("127.0.0.1", 3003), notes
           assert notes["siteIds"] == [home["siteId"]], notes
 
+      with subtest("the machine client exists, and can reach Notes"):
+          found = api("/org/${org}/clients")["clients"]
+          assert [c["name"] for c in found] == ["Laptop"], found
+          laptop = found[0]
+          clients = api(f"/site-resource/{notes['siteResourceId']}/clients")["clients"]
+          assert [c["clientId"] for c in clients] == [laptop["clientId"]], clients
+
+      with subtest("the client can sign in with the secret from its file, and not without"):
+          status = olm_token_status("${fixtures.client.laptop.olm_id}", "${clientSecret}")
+          assert status == "200", status
+          status = olm_token_status("${fixtures.client.laptop.olm_id}", "wrong-secret-wrong-secret")
+          assert status != "200", status
+
       with subtest("no secrets in the generated config"):
           tfjson = machine.succeed("cat /var/lib/pangolin/declarative-terraform/main.tf.json")
-          for secret in ["${apiKeySecret}", "${newtSecret}"]:
+          for secret in ["${apiKeySecret}", "${newtSecret}", "${clientSecret}"]:
               assert secret not in tfjson, f"{secret} leaked into main.tf.json"
 
       with subtest("state belongs to pangolin and nobody else"):
@@ -346,6 +373,9 @@ in
           assert [(t["siteId"], t["port"]) for t in found] == [(sites[0]["siteId"], 3002)], found
           found = private_resources()
           assert [r["siteIds"] for r in found.values()] == [[sites[0]["siteId"]]], found
+          notes = found["Notes"]
+          clients = api(f"/site-resource/{notes['siteResourceId']}/clients")["clients"]
+          assert [c["clientId"] for c in clients] == [laptop["clientId"]], clients
 
       with subtest("OpenTofu refuses to replace the org, and the deploy doesn't wait forever"):
           # The switch reports declarative-pangolin as failed, rather than

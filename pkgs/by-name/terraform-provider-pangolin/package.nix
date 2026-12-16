@@ -36,6 +36,10 @@ in
         # Let a private HTTP resource turn on HTTPS (ssl), which Pangolin
         # takes but the provider only reads
         ./site-resource-ssl.patch
+        # Same as site-credentials.patch, but for a client's olm_id and
+        # secret, so Pangolin's CLI can have its credentials before the
+        # client exists
+        ./client-credentials.patch
       ];
 
       passthru = prevAttrs.passthru // {

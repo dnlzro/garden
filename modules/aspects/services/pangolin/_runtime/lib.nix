@@ -2,8 +2,10 @@
 # OpenTofu config and applies it. This file says:
 #
 # - Which kinds of things in Pangolin we manage (the organization, sites,
-#   resources, targets, resource rules and private resources)
-# - How targets, rules and private resources point at their site or resource
+#   resources, targets, resource rules, private resources, machine clients,
+#   and which clients can reach which private resources)
+# - How targets, rules, private resources and client access point at their
+#   site, resource or client
 # - How OpenTofu connects and signs in to Pangolin
 #
 # NOTE: The Nix options themselves are made from the OpenTofu provider's own
@@ -95,11 +97,18 @@ let
       resource_rule.refs.resource_id = refTo "resource";
       # A private resource, which only Pangolin's clients can reach
       site_resource.refs.site_id = refTo "site";
+      # A machine client, i.e. a device running Pangolin's CLI with its own ID
+      # and secret rather than someone's account
+      client = { };
+      # Lets a machine client reach a private resource
+      site_resource_client.refs = {
+        site_resource_id = refTo "site_resource";
+        client_id = refTo "client";
+      };
     };
     unsupported = {
       api_key = "Would manage the API keys that OpenTofu itself signs in with.";
       api_key_actions = "Would manage the API keys that OpenTofu itself signs in with.";
-      client = notTried;
       idp = notTried;
       idp_org = notTried;
       invitation = "One-off invitations by email.";
@@ -113,7 +122,6 @@ let
       resource_whitelist = notTried;
       role = notTried;
       role_user = notTried;
-      site_resource_client = notTried;
       site_resource_role = notTried;
       site_resource_user = notTried;
       user = notTried;
@@ -140,11 +148,13 @@ let
   # The finished OpenTofu config. On top of what declarative-runtime makes...
   #
   # - There's exactly one org, cfg.org, rather than an attribute set of them.
-  # - Sites and resources wait for the org.
   # - OpenTofu refuses to delete or replace the org, since Pangolin would
   #   delete everything in it too.
+  # - Sites, resources and clients wait for the org.
   # - A site's newt_secretFile can be Newt's whole environment file, not just
   #   the secret (OpenTofu picks the NEWT_SECRET line out; see fromEnvFile).
+  #   Likewise, a client's secretFile can be the CLI's environment file
+  #   (PANGOLIN_CLIENT_SECRET).
   pangolinTfConfig =
     cfg:
     let
@@ -156,8 +166,15 @@ let
           var = varOf (site.newt_secret or null);
         in
         lib.optionalAttrs (var != null) { newt_secret = "\${${fromEnvFile "NEWT_SECRET" var}}"; };
+      fromCliEnv =
+        client:
+        let
+          var = varOf (client.secret or null);
+        in
+        lib.optionalAttrs (var != null) { secret = "\${${fromEnvFile "PANGOLIN_CLIENT_SECRET" var}}"; };
       sites = tf.config.resource.pangolin_site or { };
       resources = tf.config.resource.pangolin_resource or { };
+      clients = tf.config.resource.pangolin_client or { };
     in
     tf
     // {
@@ -168,7 +185,10 @@ let
         // lib.optionalAttrs (sites != { }) {
           pangolin_site = lib.recursiveUpdate (inOrg sites) (lib.mapAttrs (_: fromNewtEnv) sites);
         }
-        // lib.optionalAttrs (resources != { }) { pangolin_resource = inOrg resources; };
+        // lib.optionalAttrs (resources != { }) { pangolin_resource = inOrg resources; }
+        // lib.optionalAttrs (clients != { }) {
+          pangolin_client = lib.recursiveUpdate (inOrg clients) (lib.mapAttrs (_: fromCliEnv) clients);
+        };
       };
     };
 

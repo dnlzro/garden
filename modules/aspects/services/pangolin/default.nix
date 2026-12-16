@@ -51,6 +51,35 @@ in
     };
   };
 
+  den.quirks.pangolin-clients = {
+    description = ''
+      Machine clients to create in Pangolin, from any host: devices running
+      Pangolin's CLI with their own ID and secret, rather than someone's
+      account. Each one can reach every private service. The pangolin-cli
+      aspect sends its host's client. Clients removed from here are deleted.
+    '';
+    type = types.submodule {
+      options = {
+        name = mkOption {
+          type = types.str;
+          description = "Client name, as shown in Pangolin.";
+        };
+        olmId = mkOption {
+          type = types.strMatching "[a-z0-9]{15}";
+          description = "The client's ID, which isn't secret: 15 lowercase letters and digits, like the ones Pangolin makes.";
+        };
+        secretRekeyFile = mkOption {
+          type = types.path;
+          description = ''
+            Secret file (as in age.secrets.<name>.rekeyFile) with the CLI's
+            environment file, with PANGOLIN_CLIENT_SECRET. Pangolin's host
+            decrypts its own copy, and takes the secret out of it.
+          '';
+        };
+      };
+    };
+  };
+
   den.quirks.pangolin-resources = {
     description = ''
       HTTP services on this host for Pangolin to serve, each at its own domain
@@ -102,8 +131,10 @@ in
             Who can reach it:
 
             - private: only devices running one of Pangolin's clients,
-              signed in to a Pangolin account with access to it. The org's
-              admins have access to every private service. On those devices,
+              either signed in to a Pangolin account with access to it, or
+              as a machine client (see pangolin-clients). The org's admins
+              and every machine client have access to every private
+              service. On those devices,
               the domain goes through the tunnel to the service, over HTTPS.
             - public: anyone on the internet.
           '';
@@ -142,6 +173,14 @@ in
       ])
     ];
 
+  den.policies.pangolin-clients-from-fleet =
+    { host, ... }:
+    [
+      (pipe.from "pangolin-clients" [
+        (pipe.collectAll ({ host, ... }: true))
+      ])
+    ];
+
   # ...and the pangolin-resources quirks from every host, each wrapped as
   # { value; source; } so we know which host it came from (that's what
   # pipe.withProvenance does). This host's own come along too, but they don't
@@ -162,6 +201,7 @@ in
   den.aspects = lib.setAttrByPath aspectPath {
     includes = [
       den.policies.pangolin-sites-from-fleet
+      den.policies.pangolin-clients-from-fleet
       den.policies.pangolin-resources-from-fleet
     ];
 
@@ -170,6 +210,7 @@ in
         config,
         host,
         pangolin-sites,
+        pangolin-clients,
         pangolin-resources,
         pkgs,
         self',
@@ -182,6 +223,7 @@ in
         traefikAcme = "${dataDir}/config/letsencrypt/acme.json";
         acmeCopy = "${dataDir}/config/acme-sync/acme.json";
         sites = lib.listToAttrs (map (site: lib.nameValuePair site.name site) pangolin-sites);
+        clients = lib.listToAttrs (map (client: lib.nameValuePair client.name client) pangolin-clients);
         # Every service from every host, with `site` set to the host it's on
         all = map ({ value, source }: value // { site = source.host.name; }) pangolin-resources;
         remote = lib.filter (resource: resource.site != host.name) all;
@@ -286,6 +328,28 @@ in
               # NEWT_SECRET line out of it.
               newt_secretFile = config.age.secrets."pangolin-site-${name}".path;
             }) sites;
+
+            client = lib.mapAttrs (name: client: {
+              inherit name;
+              olm_id = client.olmId;
+              # The CLI's whole environment file. The runtime picks the
+              # PANGOLIN_CLIENT_SECRET line out of it.
+              secretFile = config.age.secrets."pangolin-client-${name}".path;
+            }) clients;
+
+            # Every client can reach every private service
+            site_resource_client = lib.listToAttrs (
+              lib.concatMap (
+                client:
+                map (
+                  resource:
+                  lib.nameValuePair "${client}-${resource.subdomain}" {
+                    site_resource_id = resource.subdomain;
+                    client_id = client;
+                  }
+                ) private
+              ) (lib.attrNames clients)
+            );
 
             resource =
               lib.throwIf (duplicateDomains != [ ])
@@ -576,6 +640,10 @@ in
           (lib.mapAttrs' (
             name: site: lib.nameValuePair "pangolin-site-${name}" { rekeyFile = site.secretRekeyFile; }
           ) sites)
+
+          (lib.mapAttrs' (
+            name: client: lib.nameValuePair "pangolin-client-${name}" { rekeyFile = client.secretRekeyFile; }
+          ) clients)
         ];
       };
   };

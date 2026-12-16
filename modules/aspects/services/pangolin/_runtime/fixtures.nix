@@ -77,6 +77,21 @@
     destination_port = 3003;
   };
 
+  # A machine client; i.e., a device running Pangolin's CLI, with its own ID
+  # and secret rather than someone's account
+  client.laptop = {
+    name = "Laptop";
+    # NOTE: As with the site's Newt credentials, we pick the client's ID and
+    # secret ourselves, so the device can be set up with them ahead of time
+    olm_id = "laptopolmid0000";
+    secretFile = "/etc/pangolin-client-laptop-env";
+  };
+
+  site_resource_client.laptop-notes = {
+    site_resource_id = "notes";
+    client_id = "laptop";
+  };
+
   # Where Pangolin sends each service's traffic; i.e., a port on the site
   target = {
     wiki = {

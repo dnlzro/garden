@@ -1,5 +1,5 @@
 # Adds services.pangolin.runtime, for declaring Pangolin's organization, sites,
-# resources, targets, rules and private resources in Nix.
+# resources, targets, rules, private resources and machine clients in Nix.
 #
 # Once Pangolin is running, a systemd service (declarative-pangolin) uses
 # OpenTofu to make Pangolin match.
@@ -32,7 +32,7 @@ let
 in
 {
   options.services.pangolin.runtime = {
-    enable = mkEnableOption "declarative Pangolin organization, sites, resources, targets, rules, and private resources, applied with OpenTofu";
+    enable = mkEnableOption "declarative Pangolin organization, sites, resources, targets, rules, private resources, and machine clients, applied with OpenTofu";
 
     baseUrl = mkOption {
       type = types.str;
@@ -52,7 +52,8 @@ in
         environment file.
 
         Sites' newt_secretFile works the same way with NEWT_SECRET, so it can
-        be Newt's environment file.
+        be Newt's environment file. So does clients' secretFile, with
+        PANGOLIN_CLIENT_SECRET, so it can be the CLI's environment file.
       '';
     };
 
