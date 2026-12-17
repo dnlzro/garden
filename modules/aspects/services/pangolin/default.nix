@@ -20,6 +20,16 @@ in
 {
   flake-file.inputs.declarative-runtime.url = "github:applicative-systems/declarative-runtime";
 
+  # Where Pangolin's clients reach a host's TCP and UDP services (see
+  # pangolin-resources), like
+  # "aloe.internal". Pangolin wants an alias with at least one dot, and
+  # .internal is reserved for private names, so it never clashes with a
+  # public domain.
+  garden.lib.pangolin = {
+    hostDomain = "internal";
+    hostAlias = host: "${host.hostName}.${garden.lib.pangolin.hostDomain}";
+  };
+
   # TODO: Improve (unslop) the quirk and option descriptions
 
   den.quirks.pangolin-sites = {
@@ -82,9 +92,9 @@ in
 
   den.quirks.pangolin-resources = {
     description = ''
-      HTTP services on this host for Pangolin to serve, each at its own domain
-      under garden.domains.anonymous.
+      Services on this host for Pangolin to serve.
 
+      An HTTP service gets its own domain under garden.domains.anonymous.
       Pangolin (services.pangolin) serves its own host's directly, which can
       only be public. For a host that runs Newt (services.newt), Pangolin's
       host gathers them and serves them through Newt's tunnel.
@@ -97,7 +107,19 @@ in
           pathAccess."/share/*" = "public";
         };
 
-      The service should listen only on 127.0.0.1.
+      A TCP or UDP service, like SSH, has no domain. Pangolin's clients reach
+      it at the host's alias (garden.lib.pangolin.hostAlias, like
+      aloe.internal), so it can only be private, and only on a host that runs
+      Newt. Pangolin's host puts all of a host's TCP and UDP services in one
+      private resource.
+
+        pangolin-resources = {
+          name = "SSH";
+          protocol = "tcp";
+          port = 22;
+        };
+
+      An HTTP service should listen only on 127.0.0.1.
 
       NOTE: Use plain values, not a function of config, on any host other than
       Pangolin's. Pangolin's host reads them while that host's config is still
@@ -109,13 +131,23 @@ in
           type = types.str;
           description = "Name shown in Pangolin.";
         };
+        protocol = mkOption {
+          type = types.enum [
+            "http"
+            "tcp"
+            "udp"
+          ];
+          default = "http";
+          description = "Protocol the service uses.";
+        };
         domain = mkOption {
-          type = types.str;
-          description = "Domain to serve it at, from garden.domains.anonymous.";
+          type = types.nullOr types.str;
+          default = null;
+          description = "Domain to serve it at, from garden.domains.anonymous. Only for HTTP, which needs one.";
         };
         port = mkOption {
           type = types.port;
-          description = "Port it listens on, on 127.0.0.1.";
+          description = "Port it listens on (for HTTP, on 127.0.0.1).";
         };
         # TODO: Add "protected": public, but behind Pangolin's sign-in page,
         # with Pocket ID as Pangolin's identity provider. pathAccess could
@@ -230,9 +262,24 @@ in
             "More than one ${quirkKey} quirk has these names: ${lib.concatStringsSep ", " duplicates}"
             (lib.listToAttrs (map (item: lib.nameValuePair item.name item) items));
         sites = byName "pangolin-sites" pangolin-sites;
+        # Prefixed, so it can't clash with an HTTP resource's subdomain
+        hostResourceId = resource: "host-${resource.site}";
         clients = byName "pangolin-clients" pangolin-clients;
         # Every service from every host, with `site` set to the host it's on
-        all = map ({ value, source }: value // { site = source.host.name; }) pangolin-resources;
+        everything = map (
+          { value, source }:
+          value
+          // {
+            site = source.host.name;
+            siteHost = source.host;
+          }
+        ) pangolin-resources;
+        isHttp = resource: resource.protocol == "http";
+        # HTTP services without a domain fail the assertion below
+        all = lib.filter (resource: isHttp resource && resource.domain != null) everything;
+        # TCP and UDP services. Pangolin's own host needs no tunnel to them,
+        # and a host without Newt has none, so leave both out quietly.
+        ports = lib.filter (resource: !isHttp resource && resource.site != host.name) everything;
         remote = lib.filter (resource: resource.site != host.name) all;
         # Pangolin can only reach a service if its host has a site, meaning
         # it runs Newt
@@ -253,6 +300,28 @@ in
           resource: resource.access == "public" || resource.publicPaths != [ ]
         ) reachable;
         unreachable = lib.filter (resource: !hasSite resource) remote;
+        # Each host with a site and some TCP or UDP services, as one private
+        # resource:
+        # { name = "aloe"; services = [ "SSH" ]; alias = "aloe.internal"; tcp = [ 22 ]; udp = [ ]; }
+        hostResources = lib.mapAttrsToList (
+          site: services:
+          let
+            portsFor =
+              protocol:
+              lib.sort lib.lessThan (
+                lib.unique (
+                  map (service: service.port) (lib.filter (service: service.protocol == protocol) services)
+                )
+              );
+          in
+          {
+            inherit site;
+            services = lib.unique (map (service: service.name) services);
+            alias = garden.lib.pangolin.hostAlias (lib.head services).siteHost;
+            tcp = portsFor "tcp";
+            udp = portsFor "udp";
+          }
+        ) (lib.groupBy (service: service.site) (lib.filter hasSite ports));
         duplicateDomains = lib.attrNames (
           lib.filterAttrs (_: services: lib.length services > 1) (
             lib.groupBy (service: service.domain) (reachable ++ local)
@@ -342,12 +411,12 @@ in
               lib.concatMap (
                 client:
                 map (
-                  resource:
-                  lib.nameValuePair "${client}-${resource.subdomain}" {
-                    site_resource_id = resource.subdomain;
+                  id:
+                  lib.nameValuePair "${client}-${id}" {
+                    site_resource_id = id;
                     client_id = client;
                   }
-                ) private
+                ) (map (resource: resource.subdomain) private ++ map hostResourceId hostResources)
               ) (lib.attrNames clients)
             );
 
@@ -420,6 +489,19 @@ in
                   destination_port = resource.port;
                 }
               ) private
+              ++ map (
+                resource:
+                lib.nameValuePair (hostResourceId resource) {
+                  name = "${resource.site} (${lib.concatStringsSep ", " resource.services})";
+                  inherit (resource) alias;
+                  site_id = resource.site;
+                  # The whole host, as seen from Newt, limited to its ports
+                  mode = "host";
+                  destination = "127.0.0.1";
+                  tcp_port_range = lib.concatMapStringsSep "," toString resource.tcp;
+                  udp_port_range = lib.concatMapStringsSep "," toString resource.udp;
+                }
+              ) hostResources
             );
 
             target = lib.listToAttrs (
@@ -566,8 +648,24 @@ in
               service: lib.filter (path: !lib.hasPrefix "/" path) (lib.attrNames service.pathAccess)
             ) (reachable ++ local);
             names = lib.concatMapStringsSep ", " (service: service.name);
+            httpWithoutDomain = lib.filter (service: isHttp service && service.domain == null) everything;
+            # Only an HTTP service has a domain, so only it can be public or
+            # have paths
+            portsWithHttpOptions = lib.filter (
+              service:
+              !isHttp service
+              && (service.domain != null || service.access != "private" || service.pathAccess != { })
+            ) everything;
           in
           [
+            {
+              assertion = httpWithoutDomain == [ ];
+              message = "HTTP services need a domain: ${names httpWithoutDomain}.";
+            }
+            {
+              assertion = portsWithHttpOptions == [ ];
+              message = "TCP and UDP services can't have a domain, public access, or pathAccess: ${names portsWithHttpOptions}.";
+            }
             {
               assertion = others == [ ];
               message = "Pangolin's host should serve only garden.domains.anonymous, but also serves: ${lib.concatStringsSep ", " (lib.unique others)}";

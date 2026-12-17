@@ -19,6 +19,11 @@ let
       sudo pangolin service status client
       sudo pangolin service logs client
 
+    SSH reaches other hosts through Pangolin by their bare name (`ssh aloe`),
+    when they run Newt (see pangolin-resources). SSH tries the host's alias
+    (aloe.internal) first, which the client resolves, and falls back to the
+    bare name if the alias doesn't resolve.
+
     To set up a new host, from the devshell, run `agenix generate`, then
     `agenix rekey`. The client keeps trying to connect until Pangolin's host
     has been deployed with it.
@@ -28,6 +33,8 @@ let
   # find this daemon
   label = "net.pangolin.client";
   logFile = "/var/log/pangolin/pangolin-client.log";
+
+  hostsWithKeys = lib.filter (host: builtins.pathExists host.keys.ssh.pub) garden.hosts;
 
   hostAspect =
     { host, ... }:
@@ -51,6 +58,23 @@ let
         in
         {
           environment.systemPackages = [ pkgs.pangolin-cli ];
+
+          # `ssh aloe` looks for aloe.internal first (see
+          # garden.lib.pangolin.hostAlias). Only for the fleet's bare names,
+          # so other names never wait on an extra lookup.
+          programs.ssh.extraConfig = ''
+            Host ${lib.concatMapStringsSep " " (host: host.hostName) garden.hosts}
+              CanonicalizeHostname yes
+              CanonicalDomains ${garden.lib.pangolin.hostDomain}
+              CanonicalizeMaxDots 0
+          '';
+
+          # SSH checks the host's key under the name it ends up using
+          programs.ssh.knownHosts = lib.listToAttrs (
+            map (
+              host: lib.nameValuePair host.name { hostNames = [ (garden.lib.pangolin.hostAlias host) ]; }
+            ) hostsWithKeys
+          );
 
           launchd.daemons.pangolin-client = {
             # launchd can't read an environment file, so take the secret out

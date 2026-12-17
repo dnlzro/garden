@@ -13,6 +13,13 @@ let
 in
 {
   den.aspects = lib.setAttrByPath aspectPath {
+    # Reach it through Pangolin too, if the host runs Newt
+    pangolin-resources = {
+      name = "SSH";
+      protocol = "tcp";
+      port = 22;
+    };
+
     nixos = {
       services.openssh = {
         enable = true;
