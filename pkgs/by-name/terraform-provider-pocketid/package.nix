@@ -10,14 +10,14 @@
   writeShellScript,
 }:
 let
-  version = "3.0.0";
+  version = "3.1.0";
 in
 (terraform-providers.mkProvider {
   owner = "pocket-id";
   repo = "terraform-provider-pocketid";
   rev = "v${version}";
-  hash = "sha256-OfKzZgs1CNEXl+v8ObvTK9cAn55DNhHjRzdq7mjJLz8=";
-  vendorHash = "sha256-/sX/UWb4I6vTltzf1uY6mLVHn28cO4NKN5uIaIMloVU=";
+  hash = "sha256-WG2MmgojOd0FDYtap3KBh8WJv4Wt2ZK1oLmNnMnG5FI=";
+  vendorHash = "sha256-dX3VW+4k/4A++qU3Z48jKQzxXYZyKZineTdXFNHWyzQ=";
   spdx = "MIT";
   homepage = "https://registry.terraform.io/providers/pocket-id/pocketid";
 }).overrideAttrs

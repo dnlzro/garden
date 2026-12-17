@@ -50,6 +50,8 @@ let
       };
     };
     unsupported = {
+      api = "Not tried yet.";
+      api_client_access = "Not tried yet.";
       application_config = "Pocket ID only has one; use services.pocket-id.settings instead.";
       one_time_access_token = "One-off sign-in links, not something to keep in sync.";
       ldap_sync = "Not tried yet.";
