@@ -1,13 +1,9 @@
 {
   autoPatchelfHook,
-  curl,
   fetchurl,
-  jq,
   lib,
   libheif,
-  nix-update,
   stdenv,
-  writeShellScript,
 }:
 let
   inherit (stdenv.hostPlatform) system;
@@ -44,12 +40,6 @@ stdenv.mkDerivation (finalAttrs: {
     runHook preInstall
     install -Dm755 "$src" "$out/bin/corten-matrix"
     runHook postInstall
-  '';
-
-  passthru.updateScript = writeShellScript "update-corten-matrix-bin" ''
-    version=$(${lib.getExe curl} -fsSL https://corten-matrix.com/latest.json | ${lib.getExe jq} -r .tag_name)
-    ${lib.getExe nix-update} --flake --system x86_64-linux --version "$version" corten-matrix-bin
-    ${lib.getExe nix-update} --flake --system aarch64-linux --version skip corten-matrix-bin
   '';
 
   meta = {
