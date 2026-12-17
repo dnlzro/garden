@@ -1,33 +1,19 @@
 {
+  common-updater-scripts,
+  curl,
   fetchurl,
+  jq,
   lib,
-  nix-update,
   stdenvNoCC,
   writeShellScript,
 }:
-let
-  inherit (stdenvNoCC.hostPlatform) system;
-
-  arch =
-    {
-      aarch64-linux = "arm64";
-      x86_64-linux = "amd64";
-    }
-    .${system} or (throw "pocket-id-bin: unsupported system ${system}");
-in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "pocket-id-bin";
   version = "3.1.0";
 
-  src = fetchurl {
-    url = "https://github.com/pocket-id/pocket-id/releases/download/v${finalAttrs.version}/pocket-id_linux_${arch}";
-    hash =
-      {
-        aarch64-linux = "sha256-5wxzPJBQMRs+1Jf3YGMiDkcqMMKCmG2uTuw7Ios9F10=";
-        x86_64-linux = "sha256-fuHcFz8zZqQTN5gUODASHWCdLGXykO/23/TerK2dYjc=";
-      }
-      .${system};
-  };
+  src =
+    finalAttrs.passthru.sources.${stdenvNoCC.hostPlatform.system}
+      or (throw "pocket-id-bin: unsupported system ${stdenvNoCC.hostPlatform.system}");
 
   dontUnpack = true;
 
@@ -37,10 +23,38 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     runHook postInstall
   '';
 
-  passthru.updateScript = writeShellScript "update-pocket-id-bin" ''
-    ${lib.getExe nix-update} --flake --system x86_64-linux --use-github-releases pocket-id-bin
-    ${lib.getExe nix-update} --flake --system aarch64-linux --version skip pocket-id-bin
-  '';
+  passthru = {
+    sources = {
+      aarch64-linux = fetchurl {
+        url = "https://github.com/pocket-id/pocket-id/releases/download/v${finalAttrs.version}/pocket-id_linux_arm64";
+        hash = "sha256-5wxzPJBQMRs+1Jf3YGMiDkcqMMKCmG2uTuw7Ios9F10=";
+      };
+      x86_64-linux = fetchurl {
+        url = "https://github.com/pocket-id/pocket-id/releases/download/v${finalAttrs.version}/pocket-id_linux_amd64";
+        hash = "sha256-fuHcFz8zZqQTN5gUODASHWCdLGXykO/23/TerK2dYjc=";
+      };
+    };
+
+    updateScript = writeShellScript "update-pocket-id-bin" ''
+      set -euo pipefail
+      export PATH="${
+        lib.makeBinPath [
+          common-updater-scripts
+          curl
+          jq
+        ]
+      }:$PATH"
+      new_version=$(curl --fail --silent --show-error https://api.github.com/repos/pocket-id/pocket-id/releases/latest | jq --raw-output '.tag_name | ltrimstr("v")')
+      if [[ ${finalAttrs.version} == "$new_version" ]]; then
+        echo "pocket-id-bin is already at the latest version, $new_version"
+        exit 0
+      fi
+      for platform in ${lib.escapeShellArgs finalAttrs.meta.platforms}; do
+        update-source-version pocket-id-bin "$new_version" --ignore-same-version \
+          --source-key="sources.$platform" --system=x86_64-linux
+      done
+    '';
+  };
 
   meta = {
     description = "OIDC provider with passkeys support";
@@ -49,9 +63,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     license = lib.licenses.bsd2;
     mainProgram = "pocket-id";
     sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
-    platforms = [
-      "aarch64-linux"
-      "x86_64-linux"
-    ];
+    platforms = builtins.attrNames finalAttrs.passthru.sources;
   };
 })
