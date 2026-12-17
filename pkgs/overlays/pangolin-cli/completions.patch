@@ -1,0 +1,30 @@
+--- a/cmd/root.go
++++ b/cmd/root.go
+@@ -178,6 +178,14 @@
+ 		secret = f.Value.String()
+ 	}
+ 	return id != "" && secret != ""
++}
++
++func isCompletionCommand(cmd *cobra.Command) bool {
++	switch cmd.Name() {
++	case cobra.ShellCompRequestCmd, cobra.ShellCompNoDescRequestCmd, "completion":
++		return true
++	}
++	return commandHasAncestor(cmd, "completion")
+ }
+ 
+ func commandHasAncestor(cmd *cobra.Command, name string) bool {
+@@ -219,6 +227,12 @@
+ }
+ 
+ func mainCommandPreRun(cmd *cobra.Command, args []string) error {
++	// Shell completion must print nothing but the script or its results, and
++	// must not wait on the desktop app or the network.
++	if isCompletionCommand(cmd) {
++		return nil
++	}
++
+ 	cfg := config.ConfigFromContext(cmd.Context())
+ 	if cfg == nil {
+ 		return fmt.Errorf("configuration not loaded")
