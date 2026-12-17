@@ -9,7 +9,7 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "pocket-id-bin";
-  version = "3.1.0";
+  version = "3.2.0";
 
   src =
     finalAttrs.passthru.sources.${stdenvNoCC.hostPlatform.system}
@@ -27,11 +27,11 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     sources = {
       aarch64-linux = fetchurl {
         url = "https://github.com/pocket-id/pocket-id/releases/download/v${finalAttrs.version}/pocket-id_linux_arm64";
-        hash = "sha256-5wxzPJBQMRs+1Jf3YGMiDkcqMMKCmG2uTuw7Ios9F10=";
+        hash = "sha256-FlCgMYIPEMx+R+amsisQuIz6sCyhgQuKDDz6wdgil28=";
       };
       x86_64-linux = fetchurl {
         url = "https://github.com/pocket-id/pocket-id/releases/download/v${finalAttrs.version}/pocket-id_linux_amd64";
-        hash = "sha256-fuHcFz8zZqQTN5gUODASHWCdLGXykO/23/TerK2dYjc=";
+        hash = "sha256-hSdhlWz/YU2hhSWzlb41g9oKgz0+ujL/HmLnm3YKi2o=";
       };
     };
 
