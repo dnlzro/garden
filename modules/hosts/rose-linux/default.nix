@@ -99,6 +99,10 @@ in
       services.udisks2.package = auroraPkgs.udisks;
       services.upower.package = auroraPkgs.upower;
 
+      # Aurora's image checker reads this, and it expects pkgs.mesa to be
+      # Aurora's Mesa (which it isn't here; see above)
+      environment.etc."aurora/parity.json".enable = false;
+
       # Both expect pkgs.mesa to be Aurora's Mesa. They're only needed for x86
       # games (FEX) and Flatpak apps.
       aurora.fexMesa.enable = false;
