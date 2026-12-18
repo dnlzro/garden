@@ -5,9 +5,8 @@
 #   site, resource or client it belongs to
 # - How OpenTofu connects and signs in to Pangolin
 #
-# NOTE: The Nix options themselves are made from the OpenTofu provider's own
-# list of settings (its schema). This file only adds what that list can't
-# tell us.
+# The Nix options themselves are made from the OpenTofu provider's schema.
+# This file only adds what the schema can't tell us.
 #
 # Based on declarative-runtime's lldap setup; see:
 # https://github.com/applicative-systems/declarative-runtime/blob/9b4b91bbf468115feb9685b9ba53808da1e5d019/services/lldap/lib.nix

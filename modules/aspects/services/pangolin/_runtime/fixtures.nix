@@ -7,7 +7,7 @@
     utility_subnet = "100.96.128.0/24";
   };
 
-  # A site; i.e., a machine that runs Newt to connect to Pangolin
+  # A site: a machine that runs Newt to connect to Pangolin
   site.home = {
     nice_id = "home";
     # We pick its Newt ID and secret, rather than letting Pangolin make them
@@ -25,8 +25,7 @@
       # the name "domain1", and Pangolin uses that name as the domain's ID. So
       # this resource is at `wiki.<baseDomain>`.
       domain_id = "domain1";
-      # Disable Pangolin's login page; i.e., the app handles its own
-      # authentication
+      # Turn off Pangolin's login page, since the app has its own
       sso = false;
       # Check the rules below for each request
       apply_rules = true;
@@ -72,8 +71,8 @@
     destination_port = 3003;
   };
 
-  # A machine client; i.e., a device running Pangolin's CLI, with its own ID
-  # and secret rather than someone's account
+  # A machine client: a device running Pangolin's CLI, with its own ID and
+  # secret rather than someone's account
   client.laptop = {
     name = "Laptop";
     # As with the site, we pick the client's ID and secret, so the device can
@@ -87,7 +86,7 @@
     client_id = "laptop";
   };
 
-  # Where Pangolin sends each service's traffic; i.e., a port on the site
+  # Where Pangolin sends each service's traffic: a port on the site
   target = {
     wiki = {
       resource_id = "wiki";

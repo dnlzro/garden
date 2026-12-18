@@ -1,8 +1,8 @@
 { aspectPath, lib, ... }:
 let
   description = ''
-    Symlink Home Manager's apps into `~/Applications/Home Manager Apps` instead
-    of copying them, to save space.
+    Symlinks Home Manager's apps into `~/Applications/Home Manager Apps`
+    instead of copying them, to save space.
   '';
 in
 {

@@ -13,6 +13,12 @@ let
 in
 {
   den.aspects = lib.setAttrByPath aspectPath {
+    description = ''
+      Runs an SSH server on NixOS hosts, with password logins turned off. You
+      log in as `root`, with the SSH key of any user in this flake. When the
+      host runs Newt, you can also reach it through Pangolin.
+    '';
+
     # Reach it through Pangolin too, if the host runs Newt
     pangolin-resources = {
       name = "SSH";

@@ -15,7 +15,7 @@ let
     yet.
 
     A checkout that's already there is never touched, so this only matters on
-    a new host (e.g., after the bootstrap; see modules/meta/bootstrap).
+    a new host (e.g., after the bootstrap).
 
     With `programs.jujutsu` enabled, repos are cloned with
     `jj git clone --colocate`; otherwise, with `git clone`.

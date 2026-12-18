@@ -38,7 +38,7 @@ let
         darkLogoURL = mkOption {
           type = types.nullOr types.str;
           default = null;
-          description = "Like logoURL, but for dark mode.";
+          description = "Like `logoURL`, but for dark mode.";
         };
         public = mkOption {
           type = types.bool;
@@ -49,7 +49,7 @@ let
           type = types.nullOr types.path;
           default = null;
           description = ''
-            Secret file (as in age.secrets.<name>.rekeyFile) with the client
+            Secret file (as in `age.secrets.<name>.rekeyFile`) with the client
             secret: at least 16 printable ASCII characters. Every client needs
             one, unless it's public. Pocket ID's host decrypts its own copy, so
             the service can run on another host.
@@ -98,8 +98,8 @@ in
           })
         ];
 
-      See clientModule in ./default.nix for every field. Clients made in Pocket
-      ID itself are left alone, but ones removed from here are deleted.
+      Clients made in Pocket ID itself are left alone, but ones removed from
+      here are deleted.
     '';
     type = types.submodule clientModule;
   };
@@ -114,6 +114,19 @@ in
     ];
 
   den.aspects = lib.setAttrByPath aspectPath {
+    description = ''
+      Runs Pocket ID, which signs you in to other services with a passkey.
+      Services on any host add themselves as clients through
+      `pocket-id-clients`.
+
+      Until the admin account exists, whoever opens Pocket ID first gets to
+      create it. Open `${garden.lib.pocket-id.url}` and create it as soon as
+      the host is first deployed.
+
+      If you lose your passkeys, run `sudo pocket-id-login-link <username or
+      email>` on Pocket ID's host for a one-time sign-in link.
+    '';
+
     includes = [ den.policies.pocket-id-clients-from-fleet ];
 
     # Passkeys only work over HTTPS, which the host's reverse proxy provides

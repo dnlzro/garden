@@ -46,7 +46,8 @@ in
             makeEfiBootable = true;
             # Hosts boot with UEFI anyway
             makeBiosBootable = false;
-            # Faster to build, but slightly bigger ISO
+            # Builds faster than the default, level 19, but the ISO is a bit
+            # bigger
             squashfsCompression = "zstd -Xcompression-level 6";
           };
 

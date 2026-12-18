@@ -6,10 +6,12 @@
 }:
 let
   description = ''
-    Install Obsidian, with settings shared by every vault directly under
-    `~/notes`. Home Manager manages the shared settings in
-    `~/.config/obsidian-shared`, and links each vault's `.obsidian/` files to
-    them. Vaults are found at activation time.
+    Install Obsidian, with appearance and hotkeys shared by every vault
+    directly under `~/notes`. Each activation links every vault's
+    `.obsidian/appearance.json` and `.obsidian/hotkeys.json` to the shared
+    copies in `~/.config/obsidian-shared`, so a new vault gets them at the
+    next switch. A vault that already has its own copy of a file keeps it, with
+    a warning; move the file aside to use the shared one.
   '';
 in
 {

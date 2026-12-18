@@ -164,10 +164,7 @@ in
   options.services.corten-matrix = {
     enable = lib.mkEnableOption "Corten-Matrix, a Matrix to iMessage puppeting bridge";
 
-    package = lib.mkOption {
-      type = lib.types.package;
-      description = "The corten-matrix package to use.";
-    };
+    package = lib.mkPackageOption pkgs "corten-matrix" { default = null; };
 
     beeper = {
       enable = lib.mkEnableOption "connecting to Beeper instead of a self-hosted homeserver";
@@ -196,8 +193,7 @@ in
       '';
       description = ''
         The bridge's config.yaml. The service merges it onto the bridge's
-        example config, or onto Beeper's config. The options are listed at
-        <https://corten-matrix.com/#configuration>.
+        example config, or onto Beeper's config.
       '';
     };
 
@@ -255,7 +251,7 @@ in
 
     services.corten-matrix.settings = lib.mkMerge [
       {
-        # The example config uses PostgreSQL, which upstream doesn't support
+        # The example config uses PostgreSQL, which the bridge doesn't support
         database = {
           type = lib.mkDefault "sqlite3-fk-wal";
           uri = lib.mkDefault "file:${dataDir}/corten-matrix.db?_txlock=immediate";

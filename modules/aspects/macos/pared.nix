@@ -6,8 +6,9 @@
 }:
 let
   description = ''
-    Pared, which chooses which of macOS's AI features to keep. Every feature is
-    turned off unless an option here turns it back on.
+    Installs Pared, which chooses which of macOS's AI features to keep. Every
+    feature is off unless you turn it back on with
+    `programs.pared.features.<name> = true`.
   '';
 in
 {

@@ -9,7 +9,8 @@ let
   inherit (garden.lib) nameOfAspect;
 
   description = ''
-    Pins the given aspects' apps to the macOS dock.
+    Pins the given aspects' apps to the macOS Dock. It replaces the whole list
+    of pinned apps, so each switch unpins any app you pinned by hand.
 
     Each aspect declares its `.app` path under `dock-apps`:
 

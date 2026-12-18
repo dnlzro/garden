@@ -6,10 +6,12 @@
 }:
 let
   description = ''
-    Lets OpenCode read the open file and selection from Gram.
+    Let OpenCode, started in Gram's terminal with fish, read Gram's open file
+    and selection. Gram only saves selections when its `restore_on_startup`
+    setting isn't `"empty_tab"`.
 
-    Included by both apps.gram and apps.ai.opencode, but only applies when a user
-    has both.
+    `apps.gram` and `apps.ai.opencode` both include this aspect. It only
+    applies when you have both.
   '';
 in
 {
@@ -23,9 +25,6 @@ in
         # `ZED_TERM=true`, it reads Zed's database, or `OPENCODE_ZED_DB` if set.
         # Gram is a Zed fork with the same database schema, so setting both in
         # Gram's terminal works.
-        #
-        # NOTE: Gram only saves selections when `restore_on_startup` isn't
-        # "empty_tab"
         #
         # NOTE: `hasAspect` must only be used inside class config like this, or
         # through `den.lib.policy.when`. Never use it to decide plain

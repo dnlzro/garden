@@ -13,13 +13,19 @@ in
 {
   den.aspects = lib.setAttrByPath aspectPath {
     description = ''
-      On the first visit, BookOrbit asks for the setup token
-      (SETUP_BOOTSTRAP_TOKEN) to create the admin account.
+      Runs BookOrbit, a library and reader for ebooks, PDFs, audiobooks, and
+      comics. Put your books in `${libraryRoot}` on its host. It's served at
+      `https://${hostName}` through Pangolin, or on port ${toString port} of
+      the host when neither Newt nor Pangolin runs there.
+
+      On the first visit, BookOrbit asks for its setup token to create the
+      admin account. The token is `SETUP_BOOTSTRAP_TOKEN` in
+      `/run/agenix/bookorbit-env` on BookOrbit's host.
 
       When some host runs Pocket ID, BookOrbit can sign in through it, but
       BookOrbit can't take OIDC providers from Nix. Enter the issuer, client
       ID, and secret in its admin settings. The secret is in
-      /run/agenix/bookorbit-oidc-secret on BookOrbit's host. Then link the
+      `/run/agenix/bookorbit-oidc-secret` on BookOrbit's host. Then link the
       admin account to Pocket ID and restart BookOrbit, which turns off
       password sign-in.
     '';

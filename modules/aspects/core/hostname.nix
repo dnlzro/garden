@@ -8,8 +8,15 @@ let
   description = ''
     Den's hostname battery, plus:
 
-    1. A pretty name (with capitals and whitespace)
-    2. On NixOS, a hostId derived from the hostname
+    1. A pretty name, with capitals and spaces (e.g., `rose-linux` becomes
+       "Rose Linux"): the computer name on nix-darwin, and `PRETTY_HOSTNAME`
+       on NixOS
+    2. On NixOS, a `networking.hostId` derived from the hostname
+
+    NOTE: Renaming a NixOS host changes its hostId, so its ZFS pools refuse to
+    import until forced once (boot with `zfs_force=1`, or `zpool import -f`).
+    The exception is a root pool with `boot.zfs.forceImportRoot` on. To avoid
+    that, set `networking.hostId` to the old value in the host before renaming.
   '';
 
   toPrettyName =
@@ -41,11 +48,6 @@ let
       '';
     };
   # NixOS's ZFS module needs a stable `networking.hostId`
-  #
-  # NOTE: Renaming a host changes its hostId, so its ZFS pools refuse to import
-  # until forced once (boot with `zfs_force=1`, or `zpool import -f`). The
-  # exception is a root pool with `boot.zfs.forceImportRoot` on. To avoid that,
-  # set `networking.hostId` to the old value in the host before renaming.
   setHostId = { host, ... }: {
     nixos.networking.hostId = lib.mkDefault (
       builtins.substring 0 8 (builtins.hashString "md5" host.hostName)

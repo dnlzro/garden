@@ -12,7 +12,7 @@ Terms used here are either Den's (defined as this repo uses them) or this repo's
 
 **User**: A person with an account on one or more **Hosts**, configured through an **Aspect** of the same name. _Avoid_: account
 
-**Class**: The kind of configuration a piece of an **Aspect** is written for, such as `darwin`, `nixos` or `homeManager`. _Avoid_: platform, target
+**Class**: The kind of configuration a piece of an **Aspect** is written for, such as `darwin`, `nixos`, or `homeManager`. _Avoid_: platform, target
 
 **Installer image**: The bootable `sapling` image used to install NixOS on a new machine. It's built outside Den, so it isn't a **Host**. _Avoid_: boot medium
 
@@ -26,7 +26,7 @@ Terms used here are either Den's (defined as this repo uses them) or this repo's
 
 **Role**: An **Aspect** that bundles other aspects to describe what kind of machine a **Host** is. A host _opts into_ its roles, unlike the **Default aspect**. _Avoid_: profile, preset
 
-**Base role**: The **Role** that nearly every host includes. It contains most machines need but some may leave out. _Avoid_: default role
+**Base role**: The **Role** that nearly every host includes. It contains what most machines need, but some may leave out. _Avoid_: default role
 
 **Integration**: An **Aspect** holding configuration that only applies when two other aspects are both present. e.g., what lets OpenCode read Gram's editor state. _Avoid_: glue, bridge, connector
 
@@ -44,11 +44,11 @@ Terms used here are either Den's (defined as this repo uses them) or this repo's
 
 **Policy**: A rule that Den applies wherever its context matches, e.g., for every user, to add includes or to check and reshape **Quirks**. _Avoid_: hook, constraint
 
-**Pipe**: A step inside a **Policy** that routes, filters, transforms or combines the **Quirks** under a **Quirk key**. _Avoid_: filter, transform
+**Pipe**: A step inside a **Policy** that routes, filters, transforms, or combines the **Quirks** under a **Quirk key**. _Avoid_: filter, transform
 
 ### Public and private
 
-**Pleasance**: The private companion flake for files and config I'd rather not publish. It is laid out like this flake. Importantly, private is _not_ the same as secret: nothing in **Pleasance** it is encrypted. _Avoid_: private repo, secrets repo
+**Pleasance**: The private companion flake for files and config I'd rather not publish. It is laid out like this flake. Private is _not_ the same as secret: nothing in **Pleasance** is encrypted. _Avoid_: private repo, secrets repo
 
 **Private aspect**: An **Aspect** defined in **Pleasance** that adds to the public aspect at the same path. _Avoid_: secret aspect
 

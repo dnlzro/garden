@@ -29,7 +29,7 @@
   passthru.updateScript = nix-update-script { };
 
   meta = {
-    description = "Manage default apps for file extensions, UTIs and URL schemes on macOS";
+    description = "Manage default apps for file extensions, UTIs, and URL schemes on macOS";
     homepage = "https://github.com/jackchuka/dutix";
     license = lib.licenses.mit;
     platforms = lib.platforms.darwin;

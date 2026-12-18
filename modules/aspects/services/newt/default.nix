@@ -48,6 +48,15 @@ let
 in
 {
   den.aspects = lib.setAttrByPath aspectPath {
+    description = ''
+      Runs Newt, which joins this host to Pangolin as a site, so Pangolin can
+      reach the services the host lists in `pangolin-resources`.
+
+      To set up a new host, from the devshell, run `agenix generate`, then
+      `agenix rekey`. Then deploy Pangolin's host, which creates the site with
+      the same secret.
+    '';
+
     includes = [ hostAspect ];
   };
 }

@@ -5,14 +5,11 @@
 }:
 let
   description = ''
-    Install agent skills globally.
+    Install agent skills globally, from the packs that aspects produce under
+    the `agent-skills` quirk key.
 
-    Aspects can produce a pack (a directory of skills) under the
-    `agent-skills` quirk key.
-
-    Skills are linked into the user's `~/.agents/skills` directory and into
-    Claude Code's skills directory. Evaluation fails if two skills have the
-    same name.
+    Each skill is linked into your `~/.agents/skills` directory and into
+    Claude Code's skills directory.
   '';
 
   normalize =
@@ -50,10 +47,11 @@ in
       agent-skills = {
         path = "''${inputs.foo}/skills";
         namespace = "foo";           # Optional: Prefixes each skill name
-        exclude = [ "internal" ];    # Optional: Omit these skills entirely
+        exclude = [ "internal" ];    # Optional: Skills to leave out
       };
 
-    NOTE: Skills must have unique names across all packs.
+    Evaluation fails if `exclude` names a skill the pack doesn't have, or if
+    two skills across all packs end up with the same name.
   '';
 
   den.aspects = lib.setAttrByPath aspectPath {

@@ -4,11 +4,10 @@
       { config, pkgs, ... }:
       let
         name = config.homebrew.user;
-        id = 420; # (づ￣ 3￣)y-~~ *cough cough*
+        id = 420;
       in
       {
         users = {
-          # Configure user
           knownUsers = [ name ];
           users.${name} = {
             description = "Homebrew User";
@@ -20,7 +19,6 @@
             shell = pkgs.bash;
           };
 
-          # Configure group
           knownGroups = [ name ];
           groups.${name} = {
             description = "Homebrew Group";
@@ -29,12 +27,9 @@
           };
         };
 
-        # Disable sudo prompt for Homebrew user
-        #
-        # NOTE: I don't think this compromises on security because it's not
-        # possible to interactively login as the Homebrew user. i.e., the only
-        # way to use the account in the first place is via `sudo`, so there's no
-        # point in prompting for a password again.
+        # NOTE: Nobody can log in as the Homebrew user interactively, so `sudo`
+        # is the only way to use the account, and a second password prompt adds
+        # no security.
         security.sudo.extraConfig = ''
           ${name}	ALL=(ALL) NOPASSWD:ALL
         '';

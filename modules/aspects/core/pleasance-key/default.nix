@@ -10,8 +10,8 @@ let
     can fetch it on any host (e.g., for `sudo nixos-rebuild`, or comin). Users
     still fetch it with their own SSH keys.
 
-    It's one key, rekeyed for every host. Must be added to pleasance as a deploy
-    key (read-only); e.g.,
+    It's one key, rekeyed for every host. Add it to pleasance as a read-only
+    deploy key, e.g.:
 
       gh repo deploy-key add modules/aspects/core/pleasance-key/ssh-key.pub \
         --repo dnlzro/pleasance --title hosts

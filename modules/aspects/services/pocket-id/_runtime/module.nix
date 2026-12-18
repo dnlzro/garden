@@ -29,7 +29,7 @@ in
       type = types.str;
       default = "http://localhost:${toString (pocket-id.settings.PORT or 1411)}";
       defaultText = literalExpression ''"http://localhost:''${toString (config.services.pocket-id.settings.PORT or 1411)}"'';
-      description = "URL the provider reaches Pocket ID at.";
+      description = "URL that the OpenTofu provider uses to reach Pocket ID.";
     };
 
     tokenFile = mkOption {

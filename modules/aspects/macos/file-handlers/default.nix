@@ -22,7 +22,7 @@ let
         };
       };
 
-    `app` is an .app path, or a bundle ID (for apps installed outside Nix).
+    `app` is an `.app` path, or a bundle ID for apps installed outside Nix.
     `utis` are uniform type identifiers (see
     https://developer.apple.com/documentation/uniformtypeidentifiers/system-declared-uniform-type-identifiers).
     `file-types` is called with only `pkgs`, `inputs'`, and `self'`.
@@ -43,10 +43,9 @@ let
     unchanged associations are skipped.
 
     Other registered copies of each app (same bundle ID) are unregistered, so
-    defaults open the copy specified.
+    defaults open the copy given in `app`.
 
-    NOTE: This aspect only selects; it does not include the app aspects
-    themselves.
+    This aspect only selects; it doesn't include the app aspects themselves.
 
     Associations are set using dutix (https://github.com/jackchuka/dutix).
   '';
@@ -124,7 +123,7 @@ in
             );
 
           # NOTE: listToAttrs keeps only the first occurrence of a name, so
-          # earlier aspects win
+          # earlier aspects win.
           handlers = builtins.attrValues (
             builtins.listToAttrs (
               map (h: lib.nameValuePair "${h.flag}/${h.value}" h) (
@@ -136,7 +135,7 @@ in
           byApp = lib.groupBy (h: builtins.unsafeDiscardStringContext h.app) handlers;
 
           # dutix prints its JSON report on stdout and its warnings on stderr,
-          # so only the report is collected
+          # so only the report is collected.
           setApp =
             _: group:
             let

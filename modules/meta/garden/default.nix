@@ -9,13 +9,13 @@ let
 in
 {
   options.garden = {
-    hosts = readOnly (lib.types.listOf lib.types.raw) "Every den host, as a flat list." (
+    hosts = readOnly (lib.types.listOf lib.types.raw) "Every host, as a flat list." (
       lib.concatMap lib.attrValues (lib.attrValues config.den.hosts)
     );
 
     users =
       readOnly (lib.types.listOf lib.types.raw)
-        "Every den user (one entry per host they're on), as a flat list."
+        "Every user (one entry per host they're on), as a flat list."
         (lib.concatMap (host: lib.attrValues host.users) config.garden.hosts);
 
     domains = lib.mkOption {
@@ -26,11 +26,11 @@ in
         website = "www";
       };
       description = ''
-        Domains by name. In each, "@" is the domain itself, and every other
+        Domains by name. In each, `"@"` is the domain itself, and every other
         entry is a service's subdomain. Services read back as full names, so in
-        the example, domains.personal.website is "www.example.com".
+        the example, `domains.personal.website` is `"www.example.com"`.
 
-        domains.anonymous is set in Pleasance to keep it out of this repo.
+        `domains.anonymous` is set in Pleasance to keep it out of this repo.
       '';
       apply = lib.mapAttrs (
         name: domain:

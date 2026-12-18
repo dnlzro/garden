@@ -2,7 +2,7 @@
 
 ## Setting up with Beeper
 
-1. Turn on `services.corten-matrix.beeper.enable` for the host and deploy. The service will wait for a Beeper login before it attempts to start.
+1. Turn on `services.corten-matrix.beeper.enable` for the host and deploy. The service waits for a Beeper login before it starts.
 
 2. Log in to Beeper and restart. The service then registers the bridge as `sh-imessage`, and saves the config that Beeper returns in `beeper-config.yaml`.
 
@@ -45,7 +45,7 @@ url: https://dav.example.com/
 username: someone
 ```
 
-Be sure to quote the password so that YAML doesn't misinterpret special characters in it. This repo keeps the file in `carddav.age`, which every host shares. Each time the service starts, it encrypts the password with the bridge's key in `carddav.key`.
+Quote the password, so YAML reads any special characters in it literally. This repo keeps the file in `carddav.age`, which every host shares. Each time the service starts, it encrypts the password with the bridge's key in `carddav.key`.
 
 ## Fixing problems
 

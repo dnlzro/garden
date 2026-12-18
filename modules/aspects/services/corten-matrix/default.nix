@@ -1,10 +1,9 @@
 { aspectPath, lib, ... }:
 let
   description = ''
-    A Matrix to iMessage bridge. See: https://corten-matrix.com.
-
-    See also: The README.md next to this file for full setup steps and fixes
-    for common problems.
+    Corten-Matrix (https://corten-matrix.com), a Matrix to iMessage bridge.
+    The README.md beside this aspect has the setup steps and fixes for common
+    problems.
   '';
 in
 {

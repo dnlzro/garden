@@ -43,9 +43,9 @@
     Homepage.StartPage = "none";
     IPProtectionAvailable = false;
     NewTabPage = false;
-    # NOTE: `NoDefaultBookmarks` is left unset, because it also stops Zen from
-    # importing the declared bookmarks. Those replace the default bookmarks
-    # anyway.
+    # NOTE: Home Manager sets `NoDefaultBookmarks` to false, because it also
+    # stops Zen from importing the declared bookmarks. Those replace the
+    # default bookmarks anyway.
     OfferToSaveLogins = false;
     PasswordManagerEnabled = false;
     SearchEngines = {

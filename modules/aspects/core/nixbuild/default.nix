@@ -5,9 +5,9 @@ in
 {
   den.aspects = lib.setAttrByPath aspectPath {
     description = ''
-      Remote builds on nixbuild.net. The nix-daemon (root) signs in with
-      `ssh-key.age`, so `ssh-key.pub` must be added to the nixbuild.net
-      account.
+      Send `aarch64-linux` and `x86_64-linux` builds to nixbuild.net. The
+      nix-daemon signs in as root with `ssh-key.age`, so add `ssh-key.pub` to
+      your nixbuild.net account.
     '';
 
     os =

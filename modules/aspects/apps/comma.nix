@@ -14,7 +14,7 @@
       { pkgs, ... }:
       let
         # comma finds the shell for `, -s` by walking `/proc`, which macOS
-        # doesn't have, so it always falls back to bash. Fall back to $SHELL
+        # doesn't have, so it always falls back to bash. Fall back to `$SHELL`
         # first instead.
         comma = pkgs.comma.overrideAttrs (old: {
           postPatch = (old.postPatch or "") + ''

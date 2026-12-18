@@ -13,6 +13,10 @@ let
     aurora.overlays.default
   ];
 
+  # Aurora's binary cache only has builds made against Aurora's pinned nixpkgs.
+  # So this host builds on this flake's nixpkgs, which is newer, and takes only
+  # the hardware-specific packages from this package set. Their store paths then
+  # match what's in Aurora's cache.
   auroraPkgs = import aurora.inputs.nixpkgs {
     system = "aarch64-linux";
     overlays = auroraOverlays;
@@ -45,11 +49,6 @@ in
     description = ''
       NixOS on rose (MacBook Air M1), alongside macOS, with Aurora Silicon's
       hardware support (https://aurorasilicon.org).
-
-      Aurora's binary cache only has builds made against Aurora's pinned
-      nixpkgs. So this host builds on this flake's nixpkgs, which is newer, and
-      takes only the hardware-specific packages from Aurora's own package set.
-      Their store paths then match what's in Aurora's cache.
     '';
 
     includes = with den.aspects; [
@@ -99,8 +98,8 @@ in
       services.udisks2.package = auroraPkgs.udisks;
       services.upower.package = auroraPkgs.upower;
 
-      # Aurora's image checker reads this, and it expects pkgs.mesa to be
-      # Aurora's Mesa (which it isn't here; see above)
+      # Aurora's parity manifest reads `pkgs.mesa.auroraCommit`, which only
+      # Aurora's Mesa has, and pkgs.mesa isn't Aurora's here (see above)
       environment.etc."aurora/parity.json".enable = false;
 
       # Both expect pkgs.mesa to be Aurora's Mesa. They're only needed for x86

@@ -20,8 +20,7 @@ in
 {
   flake-file.inputs.declarative-runtime.url = "github:applicative-systems/declarative-runtime";
 
-  # Where Pangolin's clients reach a host's TCP and UDP services (see
-  # pangolin-resources), like
+  # Where Pangolin's clients reach a host's TCP and UDP services, like
   # "aloe.internal". Pangolin wants an alias with at least one dot, and
   # .internal is reserved for private names, so it never clashes with a
   # public domain.
@@ -46,7 +45,7 @@ in
         };
         newtId = mkOption {
           type = types.strMatching "[a-z0-9]{15}";
-          description = "Newt's ID, which isn't secret: 15 lowercase letters and digits, like the ones Pangolin makes.";
+          description = "Newt's ID, which isn't secret.";
         };
         secretRekeyFile = mkOption {
           type = types.path;
@@ -76,7 +75,7 @@ in
         };
         olmId = mkOption {
           type = types.strMatching "[a-z0-9]{15}";
-          description = "The client's ID, which isn't secret: 15 lowercase letters and digits, like the ones Pangolin makes.";
+          description = "The client's ID, which isn't secret.";
         };
         secretRekeyFile = mkOption {
           type = types.path;
@@ -138,7 +137,6 @@ in
             "udp"
           ];
           default = "http";
-          description = "Protocol the service uses.";
         };
         domain = mkOption {
           type = types.nullOr types.str;
@@ -359,7 +357,10 @@ in
           # copy.
           settings.flags.enable_acme_cert_sync = true;
           settings.acme.acme_json_path = acmeCopy;
+
+          # Community Edition ignores this until fosrl/pangolin#4343 ships
           settings.flags.disable_private_http_placeholder = true;
+
           # Pangolin adds a placeholder Traefik route for each private
           # service's domain. Have those use the wildcard certificate: a
           # certificate of their own would put their domains in public
@@ -367,8 +368,6 @@ in
           settings.traefik.prefer_wildcard_cert = true;
 
           settings.flags.disable_enterprise_features = true;
-
-          # The runtime below uses Pangolin's integration API
           settings.flags.enable_integration_api = true;
 
           settings.app = {
@@ -711,10 +710,10 @@ in
               rekeyFile = ./env.age;
               # Pangolin adds `PANGOLIN_ROOT_API_KEY` to its database at
               # startup. The runtime above grants that key every action, and
-              # signs in with it. The key is `<ID>.<secret>`, and Pangolin wants the ID
-              # to be 15 lowercase letters and digits. The ID stays fixed, so
-              # when the secret is regenerated, Pangolin overwrites the old key
-              # rather than adding a second one.
+              # signs in with it. The key is `<ID>.<secret>`, and Pangolin
+              # wants the ID to be 15 lowercase letters and digits. The ID
+              # stays fixed, so when the secret is regenerated, Pangolin
+              # overwrites the old key rather than adding a second one.
               generator.script =
                 { pkgs, ... }:
                 ''

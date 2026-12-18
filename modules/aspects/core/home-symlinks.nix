@@ -6,14 +6,13 @@
 }:
 let
   description = ''
-    Create symlinks to the local flake checkout, enabling GNU Stow-like
-    management of dotfiles.
+    Link dotfiles to their copies in your local flake checkout, like GNU Stow,
+    so you can edit them without a rebuild.
 
     ## Motivation
 
-    Home Manager's `lib.file.mkOutOfStoreSymlink` creates symlinks to files
-    that are potentially outside of the Nix store. But when used with a
-    relative path, for example...
+    Home Manager's `lib.file.mkOutOfStoreSymlink` creates a symlink to a path
+    outside the Nix store. But when used with a relative path, for example...
 
       xdg.configFile."my-app/settings.json" =
         config.lib.file.mkOutOfStoreSymlink ./settings.json;
@@ -51,8 +50,8 @@ let
     ## Private files
 
     For anything that shouldn't be public, like personal info or proprietary
-    font files, use `mkPrivateSymlink` instead. Note: "Private" (unpublished) is
-    distinct from "secret" (encrypted).
+    font files, use `mkPrivateSymlink` instead. "Private" (unpublished) isn't
+    "secret" (encrypted).
 
       xdg.configFile."my-app/contacts.json" =
         config.lib.file.mkPrivateSymlink ./contacts.json;
@@ -83,15 +82,6 @@ let
         path = ./contacts.json;
         initial = "{}";
       };
-
-    ## Options
-
-    1. `home.flakeDirectory` sets this flake's local checkout path. Required
-       unless `programs.nh.flake` is set to an absolute path, in which case
-       that is used.
-    2. `home.privateDirectory` sets where `mkPrivateSymlink` keeps private
-       files, laid out like this flake (default: unset, which disables
-       `mkPrivateSymlink`).
 
     ## Checks
 

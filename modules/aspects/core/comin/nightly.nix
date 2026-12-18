@@ -7,9 +7,13 @@
 }:
 let
   description = ''
-    comin that runs only overnight. Include it instead of core.comin on hosts that
-    shouldn't fetch, evaluate or switch while you're using them (i.e., interactive,
-    graphical environments).
+    Runs comin only overnight. Include it instead of core.comin on hosts that
+    shouldn't fetch, evaluate, or switch while you're using them (i.e.,
+    interactive, graphical environments).
+
+    comin runs at ${pad hour}:${pad minute}, and macOS wakes the Mac 5 minutes
+    before. On battery below ${toString minBatteryPercent}%, it skips that
+    night. Its log is `/var/log/comin.log`.
 
     Currently nix-darwin only.
   '';

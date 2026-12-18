@@ -43,7 +43,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   };
 
   meta = {
-    description = "T3 Code desktop app (beta)";
+    description = "T3 Code, a desktop GUI for coding agents (beta)";
     homepage = "https://github.com/pingdotgg/t3code";
     license = lib.licenses.mit;
     sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];

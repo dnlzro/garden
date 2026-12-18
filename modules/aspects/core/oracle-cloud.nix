@@ -43,10 +43,30 @@ in
           Size of the boot volume in GB. If set, it must be at least 50. By
           default, it's the size of Ubuntu's image (about 47 GB).
 
-          NOTE: Only applies when the VM is created; it cannot be changed.
+          It only applies when the VM is created; OpenTofu ignores later
+          changes.
         '';
       };
     };
+
+    includes = [
+      (
+        { host, ... }:
+        {
+          name = "core/oracle-cloud/${host.name}";
+          nixos.assertions =
+            let
+              inherit (lib.getAttrFromPath aspectPath host.settings) ocpus memoryGBs;
+            in
+            [
+              {
+                assertion = memoryGBs >= ocpus && memoryGBs <= 64 * ocpus;
+                message = "oracle-cloud: host ${host.name} has memoryGBs = ${toString memoryGBs}, but Oracle allows 1 to 64 GB per OCPU, and it has ocpus = ${toString ocpus}.";
+              }
+            ];
+        }
+      )
+    ];
 
     nixos =
       { modulesPath, ... }:

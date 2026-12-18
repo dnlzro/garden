@@ -6,8 +6,9 @@
         type = lib.types.nullOr lib.types.int;
         default = null;
         description = ''
-          UID of this user account on this host. Required on nix-darwin, which
-          has no UID auto-allocation (see core.define-user).
+          This user's UID on this host. `null` lets NixOS allocate one.
+          nix-darwin can't, so darwin hosts need it set (see
+          `core.define-user`).
         '';
       };
     }

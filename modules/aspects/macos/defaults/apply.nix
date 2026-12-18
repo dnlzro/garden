@@ -8,9 +8,8 @@ let
     always notice. This aspect checks which managed domains actually changed
     during activation. Then it:
 
-    1. restarts the apps that only read their domain at launch (see
-       `restartApps` below), and
-    2. runs `activateSettings -u`, so system-wide settings take effect
+    1. restarts Dock and Finder, which only read their domains at launch, and
+    2. runs `activateSettings -u`, so system-wide settings take effect.
 
     If nothing changes, nothing is restarted.
 
@@ -61,7 +60,7 @@ in
       lib.mkIf (domains != [ ]) {
         # Home Manager runs every activation step in one shell, so the snapshot
         # can stay in a variable until after `setDarwinDefaults` writes the
-        # defaults
+        # defaults.
         home.activation.snapshotDarwinDefaults = lib.hm.dag.entryBefore [ "setDarwinDefaults" ] ''
           declare -A oldDarwinDefaults=()
           ${lib.concatMapStrings (domain: ''

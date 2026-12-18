@@ -27,6 +27,8 @@ let
     To set up a new host, from the devshell, run `agenix generate`, then
     `agenix rekey`. The client keeps trying to connect until Pangolin's host
     has been deployed with it.
+
+    Currently nix-darwin only.
   '';
 
   # Same as `pangolin service install client`, so its status and logs commands
@@ -120,5 +122,12 @@ in
   den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
     includes = [ hostAspect ];
+
+    nixos.assertions = [
+      {
+        assertion = false;
+        message = "services.pangolin-cli only supports nix-darwin so far.";
+      }
+    ];
   };
 }

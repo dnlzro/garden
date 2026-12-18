@@ -11,7 +11,8 @@ final: prev: {
   pangolin-cli = prev.pangolin-cli.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [ ./completions.patch ];
 
-    # Fail the build if a completion script comes out as anything but one
+    # Fail the build if the Fish completion script comes out as anything but
+    # one
     postInstall =
       old.postInstall
       + final.lib.optionalString (final.stdenv.buildPlatform.canExecute final.stdenv.hostPlatform) ''

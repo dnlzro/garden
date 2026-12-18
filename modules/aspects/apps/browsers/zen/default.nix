@@ -17,8 +17,8 @@ let
 in
 {
   flake-file.inputs = {
-    # The beta branch only moves on beta releases (whereas main also gets
-    # twilight bumps, so it churns more)
+    # The beta branch only moves on beta releases. main also gets twilight
+    # bumps, so it churns more.
     zen-browser.url = "github:0xc000022070/zen-browser-flake/beta";
     firefox-addons.url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
   };

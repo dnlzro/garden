@@ -25,10 +25,6 @@ let
     isRoot: k: v:
     !isRoot && reserved k && builtins.isAttrs v && hasOptions (v.settings or { });
 
-  # A `settings` value is either a bare attrset of option declarations (e.g.,
-  # `{ variant = mkOption ...; }`), or a module with `options`, `config`, or
-  # `imports`.
-  #
   # NOTE: A bare attrset that declares an option named `options`, `config`, or
   # `imports` is misread as a module.
   reshape = raw: if raw ? options || raw ? config || raw ? imports then raw else { options = raw; };

@@ -81,22 +81,25 @@ in
   options.garden.ci.jobs = lib.mkOption {
     description = ''
       CI jobs, declared independently of any CI service that might run them.
-      Each is little more than a shell command on a schedule; keep the work in
-      a flake package, so `nix run .#<package>` runs it locally too.
+      Each is little more than a shell command on a schedule. Keep the work in
+      a flake package, so you can run it locally with `nix run .#<package>`.
     '';
     default = { };
     type = lib.types.attrsOf (
       lib.types.submodule {
         options = {
-          description = lib.mkOption { type = lib.types.str; };
+          description = lib.mkOption {
+            type = lib.types.str;
+            description = "Name of the workflow step that runs `run`.";
+          };
           run = lib.mkOption {
             type = lib.types.lines;
-            description = "Shell commands to run from the root of a fresh checkout. NOTE: Nix is available.";
+            description = "Shell commands to run from the root of a fresh checkout, with Nix installed.";
           };
           schedule = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
             default = null;
-            description = "Cron expression (in `timezone`). NOTE: The job can always be started by hand too.";
+            description = "Cron expression, in `timezone`. You can always start the job by hand too.";
           };
           timezone = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
@@ -107,7 +110,10 @@ in
           pushes = lib.mkOption {
             type = lib.types.bool;
             default = false;
-            description = "Whether the job commits and pushes to the repository.";
+            description = ''
+              Whether the job commits and pushes. This gives it write access to
+              the repo, and commits as github-actions[bot].
+            '';
           };
           timeout = lib.mkOption {
             type = lib.types.ints.positive;

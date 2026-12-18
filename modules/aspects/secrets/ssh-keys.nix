@@ -20,8 +20,8 @@ let
     ## Host keys
 
     agenix decrypts the key to `/etc/ssh/ssh_host_ed25519_key` on activation,
-    using the host's age identity. This allows a host to keep the same SSH
-    fingerprint across reinstalls.
+    using the host's age identity, so a host keeps the same SSH fingerprint
+    across reinstalls.
 
     Every host trusts every other host's key (via `programs.ssh.knownHosts`),
     as `<hostName>` and `<hostName>.local`. Hosts without any users only accept
@@ -30,8 +30,7 @@ let
     ## User keys
 
     agenix decrypts the key to `~/.ssh/id_ed25519` on activation, using the
-    user's age identity. This means each user has the same SSH key on every
-    host.
+    user's age identity, so each user has the same SSH key on every host.
 
     ## Why not use the SSH keys as age identities?
 

@@ -4,7 +4,10 @@ let
 in
 {
   den.quirks.identity = {
-    description = "Author identity (name and email) for version-control tools. Every user has exactly one, so consumers (apps.git and apps.jj) take `builtins.head identity`.";
+    description = ''
+      Author identity for version-control tools, as `{ name, email }`. Each
+      user must emit exactly one; `apps.git` and `apps.jj` read it.
+    '';
   };
 
   den.policies.single-identity =

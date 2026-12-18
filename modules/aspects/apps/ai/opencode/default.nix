@@ -37,7 +37,7 @@
           package = opencode;
           # The `claude-agent` provider (see `model`) runs Anthropic models
           # through Claude Code
-          extraPackages = lib.optional (inputs' ? llm-agents) llm.claude-code;
+          extraPackages = [ llm.claude-code ];
           enableMcpIntegration = true;
           settings = {
             model = "claude-agent/haiku";

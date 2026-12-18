@@ -1,7 +1,8 @@
 { aspectPath, lib, ... }:
 let
   description = ''
-    Make a NixOS host reachable as <hostname>.local on the LAN.
+    Make a NixOS host reachable as `<hostname>.local` on the LAN, and let it
+    resolve other hosts' `.local` names.
   '';
 in
 {

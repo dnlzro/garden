@@ -21,10 +21,14 @@ let
       { config, ... }:
       {
         # Checks the final value, so a UID set on `users.users.<name>.uid`
-        # instead of `den.hosts.<system>.<host>.users.<user>.uid` also passes
+        # instead of `den.hosts.<system>.<host>.users.<user>.uid` also passes.
+        #
+        # NOTE: nix-darwin's `uid` has no default, so reading it while it's
+        # unset throws "used but not defined"; `tryEval` turns that into
+        # `false`, so this message shows instead.
         assertions = [
           {
-            assertion = config.users.users.${user.userName}.uid != null;
+            assertion = (builtins.tryEval config.users.users.${user.userName}.uid).success;
             message = ''
               define-user: user ${user.userName} on darwin host ${host.name} has no UID.
               nix-darwin can't automatically allocate one; you must set:

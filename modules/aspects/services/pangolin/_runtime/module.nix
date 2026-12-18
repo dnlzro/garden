@@ -46,8 +46,8 @@ in
       type = types.str;
       description = ''
         Path to a Pangolin API key (<ID>.<secret>) that can use every action
-        in `org`. Specify on its own, or as PANGOLIN_ROOT_API_KEY in an
-        environment file.
+        in `org`. The file holds either the key alone, or a
+        PANGOLIN_ROOT_API_KEY line, as in an environment file.
 
         Sites' newt_secretFile and clients' secretFile work the same way, with
         NEWT_SECRET and PANGOLIN_CLIENT_SECRET. So each can be Newt's or the

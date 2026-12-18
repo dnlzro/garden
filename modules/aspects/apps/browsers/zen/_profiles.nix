@@ -21,7 +21,7 @@ in
         "browser.urlbar.autoFill" = false;
         "browser.urlbar.suggest.bookmark" = false;
         "signon.firefoxRelay.feature" = false;
-        # Enable Browser Developer Tools (to inspect browser UI)
+        # Enable the Browser Toolbox, to inspect Zen's own UI
         "devtools.debugger.remote-enabled" = true;
         "devtools.chrome.enabled" = true;
         # Load chrome/userChrome.css (symlinked below)

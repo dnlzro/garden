@@ -1,12 +1,6 @@
 {
-  diffutils,
-  jq,
-  lib,
-  nix-update-script,
-  opentofu,
-  runCommand,
+  callPackage,
   terraform-providers,
-  writeShellScript,
 }:
 let
   version = "1.7.1";
@@ -21,12 +15,9 @@ in
   homepage = "https://registry.terraform.io/providers/stackopshq/pangolin";
 }).overrideAttrs
   (
-    finalAttrs: prevAttrs:
-    let
-      source = lib.removePrefix "registry.terraform.io/" prevAttrs.passthru.provider-source-address;
-    in
-    {
-      # nix-update edits the file where `src` and `version` are set
+    finalAttrs: prevAttrs: {
+      # Set here so nix-update edits this file: it edits the file where `src`
+      # and `version` are set
       inherit (prevAttrs) src version;
 
       patches = (prevAttrs.patches or [ ]) ++ [
@@ -42,63 +33,12 @@ in
         ./client-credentials.patch
       ];
 
-      passthru = prevAttrs.passthru // {
-        # NOTE: Vendored in ./schema.json rather than imported from schemaDump,
-        # which would be import-from-derivation; evaluating would mean building
-        # and running the provider (on the target's platform) first
-        schema = lib.importJSON ./schema.json;
-
-        # Build schema.json in declarative-runtime's format; see:
-        # https://github.com/applicative-systems/declarative-runtime/blob/9b4b91bbf468115feb9685b9ba53808da1e5d019/modules/lib/tf-schema.nix#L65-L66
-        schemaDump =
-          runCommand "terraform-provider-pangolin-${finalAttrs.version}-schema.json"
-            {
-              nativeBuildInputs = [
-                (opentofu.withPlugins (_: [ finalAttrs.finalPackage ]))
-                jq
-              ];
-            }
-            ''
-              export HOME=$PWD TF_IN_AUTOMATION=1 TF_INPUT=0
-              echo '{"terraform":{"required_providers":{"p":{"source":"${source}","version":"${finalAttrs.version}"}}}}' > main.tf.json
-              tofu init -no-color -input=false
-              tofu providers schema -json \
-                | jq -S --indent 2 --arg s ${source} --arg v ${finalAttrs.version} '
-                    { format_version: .format_version, source: $s, version: $v,
-                      resource_schemas: (.provider_schemas | to_entries[0].value.resource_schemas) }' \
-                > "$out"
-            '';
-
-        tests.schema-current =
-          runCommand "terraform-provider-pangolin-schema-current" { nativeBuildInputs = [ diffutils ]; }
-            ''
-              if ! diff -u ${./schema.json} ${finalAttrs.passthru.schemaDump}; then
-                echo >&2
-                echo "pkgs/by-name/terraform-provider-pangolin/schema.json is out of date; to refresh it, run:" >&2
-                echo "  install -m 644 \"\$(nix build --no-link --print-out-paths .#terraform-provider-pangolin.schemaDump)\" pkgs/by-name/terraform-provider-pangolin/schema.json" >&2
-                exit 1
-              fi
-              touch "$out"
-            '';
-
-        updateScript = writeShellScript "update-terraform-provider-pangolin" ''
-          set -euo pipefail
-
-          ${
-            lib.escapeShellArgs (nix-update-script {
-              extraArgs = [ "--use-github-releases" ];
-            })
-          } "$@"
-
-          attr=''${UPDATE_NIX_ATTR_PATH:-terraform-provider-pangolin}
-          file=pkgs/by-name/terraform-provider-pangolin/schema.json
-          new=$(nix eval --raw ".#$attr.version")
-          if [[ $(${lib.getExe jq} -r .version "$file") != "$new" ]]; then
-            echo "refreshing $file for $new"
-            install -m 644 "$(nix build --no-link --print-out-paths ".#$attr.schemaDump")" "$file"
-          fi
-        '';
-      };
+      passthru =
+        prevAttrs.passthru
+        // callPackage ../../build-support/terraform-provider-schema.nix { } {
+          inherit finalAttrs prevAttrs;
+          schema = ./schema.json;
+        };
 
       meta = prevAttrs.meta // {
         description = "Terraform/OpenTofu provider for Pangolin";

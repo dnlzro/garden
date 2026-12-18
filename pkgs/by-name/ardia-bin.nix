@@ -41,7 +41,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   passthru.updateScript = nix-update-script {
     extraArgs = [
       "--use-github-releases"
-      # Skips the engine-* and windows-engine-* releases
+      # Skips the engine-*, windows-engine-*, and series-base-* releases
       "--version-regex=v(.*)"
     ];
   };

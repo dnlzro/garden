@@ -23,7 +23,7 @@ in
       They get a Dawarich account on their first visit, but not as admins. To
       make one an admin, run this on Dawarich's host:
 
-        sudo dawarich-rails runner "User.find_by!(email: '$email').update!(admin: true)"
+        sudo dawarich-rails runner "User.find_by!(email: '<email>').update!(admin: true)"
     '';
 
     nixos =
