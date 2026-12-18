@@ -3,6 +3,8 @@
 
   imports = lib.optional (inputs ? treefmt-nix) inputs.treefmt-nix.flakeModule;
 
+  garden.optionalInputs.treefmt-nix.leavesOut = [ "`nix fmt`" ];
+
   perSystem =
     { config, pkgs, ... }:
     lib.optionalAttrs (inputs ? treefmt-nix) {

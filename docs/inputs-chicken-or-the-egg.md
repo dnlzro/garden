@@ -54,3 +54,40 @@ But ideally, it would be possible to simply drop one of these modules into any `
 ```
 
 As before, when we run `nix run .#write-flake` for the first time, `inputs` has no attribute `devshell`. But now we've handled it, so no evaluation error.
+
+## Missing inputs shouldn't go unnoticed
+
+A guard's downside is that it's quiet. Once the flake is locked, a missing input should be loud, so this flake treats the two kinds of guard differently.
+
+`write-flake` evaluates the flake's own modules (flake-parts' `imports`, `perSystem`, and the like), but never a host's `nixos` or `darwin` configuration. So:
+
+- **Where the flake itself needs the input** (e.g., importing its flake-parts module), guard with `inputs ? <name>`, and register the input in `garden.optionalInputs`, with what the flake leaves out without it:
+
+  ```nix
+  garden.optionalInputs.devshell.leavesOut = [ "the dev shell" ];
+  ```
+
+  Every host then warns while the input is missing:
+
+  ```
+  evaluation warning: The `devshell` input isn't available, so the flake leaves out the dev shell (see /docs/inputs-chicken-or-the-egg.md).
+  ```
+
+- **Where only a host's configuration needs it** (an aspect or a host), don't guard. Use `garden.lib.requireInput`, which fails as soon as a host uses it, naming the input and what needs it:
+
+  ```nix
+  comin = garden.lib.requireInput "comin" "core.comin";
+  ```
+
+  ```
+  error: core.comin needs the `comin` input, but flake.nix doesn't have it. Add
+  it with `nix run .#write-flake` (see /docs/inputs-chicken-or-the-egg.md).
+  ```
+
+  Without this, a missing input would quietly drop a host from the fleet, or leave an aspect switched on but doing nothing.
+
+  Den still resolves every aspect for the flake, and checks its Attribute values, so keep `requireInput` out of those. An Attribute value that needs a missing input breaks `write-flake` too.
+
+Pleasance counts as missing when it has no modules, as when the bootstrap stubs it out with `--override-input pleasance path:/var/empty`. Its hosts then build without the private aspects, and warn about it.
+
+_See [modules/meta/inputs.nix](../modules/meta/inputs.nix)._

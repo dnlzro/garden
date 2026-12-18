@@ -1,6 +1,6 @@
 {
   aspectPath,
-  inputs,
+  garden,
   lib,
   ...
 }:
@@ -74,7 +74,7 @@ in
         imports = [
           "${modulesPath}/profiles/qemu-guest.nix"
         ]
-        ++ lib.optional (inputs ? disko) inputs.disko.nixosModules.disko;
+        ++ [ (garden.lib.requireInput "disko" (lib.concatStringsSep "." aspectPath)).nixosModules.disko ];
 
         # The firmware's boot entries don't stick, so boot from the fallback
         # path (EFI/BOOT/BOOTAA64.EFI), which systemd-boot also installs to

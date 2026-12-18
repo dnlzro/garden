@@ -1,7 +1,6 @@
 {
   aspectPath,
   den,
-  inputs,
   lib,
   ...
 }:
@@ -63,7 +62,7 @@ in
           text = builtins.readFile ./nightly.bash;
         };
       in
-      lib.optionalAttrs (inputs ? comin) {
+      {
         launchd.daemons.comin.serviceConfig = {
           KeepAlive = lib.mkForce false;
           RunAtLoad = lib.mkForce false;

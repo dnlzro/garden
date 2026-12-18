@@ -1,7 +1,6 @@
 {
   den,
-  inputs,
-  lib,
+  garden,
   ...
 }:
 {
@@ -21,7 +20,7 @@
     ];
 
     nixos = {
-      imports = lib.optional (inputs ? disko) inputs.disko.nixosModules.disko;
+      imports = [ (garden.lib.requireInput "disko" "aloe").nixosModules.disko ];
 
       services.corten-matrix.beeper.enable = true;
 

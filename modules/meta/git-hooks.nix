@@ -5,6 +5,8 @@
 
   imports = lib.optional (inputs ? git-hooks-nix) inputs.git-hooks-nix.flakeModule;
 
+  garden.optionalInputs.git-hooks-nix.leavesOut = [ "the pre-commit hook" ];
+
   perSystem =
     { config, pkgs, ... }:
     lib.optionalAttrs (inputs ? git-hooks-nix) {

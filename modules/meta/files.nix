@@ -4,6 +4,8 @@
 
   imports = lib.optional (inputs ? files) inputs.files.flakeModules.default;
 
+  garden.optionalInputs.files.leavesOut = [ "the files generated from Nix, like CI workflows" ];
+
   perSystem =
     { config, ... }:
     lib.optionalAttrs (inputs ? files) {

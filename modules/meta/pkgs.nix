@@ -26,6 +26,8 @@ in
     inputs ? pkgs-by-name-for-flake-parts
   ) inputs.pkgs-by-name-for-flake-parts.flakeModule;
 
+  garden.optionalInputs.pkgs-by-name-for-flake-parts.leavesOut = [ "the packages in /pkgs/by-name" ];
+
   # NOTE: Overlays are also applied to every host's nixpkgs; see
   # modules/aspects/core/nixpkgs.nix
   flake = { inherit overlays; };

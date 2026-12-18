@@ -384,6 +384,8 @@ in
 
   imports = lib.optional (inputs ? agenix-rekey) inputs.agenix-rekey.flakeModule;
 
+  garden.optionalInputs.agenix-rekey.leavesOut = [ "the `agenix` command" ];
+
   den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
 

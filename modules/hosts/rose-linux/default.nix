@@ -1,11 +1,11 @@
 {
   den,
-  inputs,
+  garden,
   lib,
   ...
 }:
 let
-  inherit (inputs) aurora;
+  aurora = garden.lib.requireInput "aurora" "rose-linux";
   inherit (aurora.inputs) apple-silicon;
 
   auroraOverlays = [
@@ -39,8 +39,7 @@ in
     inputs.nixpkgs.autoFollow = false;
     inputs.apple-silicon.inputs.nixpkgs.autoFollow = false;
   };
-}
-// lib.optionalAttrs (inputs ? aurora) {
+
   den.hosts.aarch64-linux.rose-linux = {
     users.daniel.classes = [ "homeManager" ];
   };

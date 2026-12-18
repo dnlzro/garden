@@ -1,10 +1,12 @@
 {
   aspectPath,
-  inputs,
+  garden,
   lib,
   ...
 }:
 let
+  comin = garden.lib.requireInput "comin" (lib.concatStringsSep "." aspectPath);
+
   description = ''
     Pull-based deploys with comin (https://github.com/nlewo/comin).
 
@@ -50,7 +52,7 @@ in
       let
         inherit (lib.getAttrFromPath aspectPath host.settings) url;
       in
-      lib.optionalAttrs (inputs ? comin) {
+      {
         services.comin = {
           enable = lib.mkDefault true;
           remotes = [
@@ -67,7 +69,7 @@ in
         };
       };
 
-    nixos.imports = lib.optional (inputs ? comin) inputs.comin.nixosModules.comin;
+    nixos.imports = [ comin.nixosModules.comin ];
 
     darwin =
       {
@@ -110,9 +112,8 @@ in
         };
       in
       {
-        imports = lib.optional (inputs ? comin) inputs.comin.darwinModules.comin;
-      }
-      // lib.optionalAttrs (inputs ? comin) {
+        imports = [ comin.darwinModules.comin ];
+
         services.comin = {
           # comin defaults to the `users` group, which macOS doesn't have
           grpc.unix_socket_group = "staff";

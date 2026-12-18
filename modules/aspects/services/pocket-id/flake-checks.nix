@@ -1,5 +1,7 @@
 { inputs, lib, ... }:
 {
+  garden.optionalInputs.declarative-runtime.leavesOut = [ "Pocket ID's runtime checks" ];
+
   perSystem =
     { pkgs, self', ... }:
     lib.optionalAttrs (inputs ? declarative-runtime) (

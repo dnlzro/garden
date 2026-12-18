@@ -1,11 +1,28 @@
 { lib, inputs, ... }: {
   flake-file.inputs.devshell.url = "github:numtide/devshell";
 
-  imports = lib.optional (inputs ? devshell) inputs.devshell.flakeModule;
+  imports = [
+    (
+      if inputs ? devshell then
+        inputs.devshell.flakeModule
+      else
+        # Takes the dev shell settings that other modules make, so they don't
+        # each need to guard on devshell too
+        {
+          perSystem.options.devshells = lib.mkOption {
+            type = lib.types.lazyAttrsOf lib.types.anything;
+            default = { };
+            internal = true;
+          };
+        }
+    )
+  ];
+
+  garden.optionalInputs.devshell.leavesOut = [ "the dev shell" ];
 
   perSystem =
     { pkgs, ... }:
-    lib.optionalAttrs (inputs ? devshell) {
+    {
       devshells = {
         default.devshell = {
           packages = with pkgs; [

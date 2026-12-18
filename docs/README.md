@@ -11,7 +11,7 @@
 - [Pleasance](pleasance.md): the private companion flake, and how to try out changes to it.
 - [Roles](roles.md): what a role is, which roles there are, and where a host's and a user's choices go.
 - [Local packages](pkgs.md): why local packages follow the `nixpkgs` layout.
-- [The chicken or the egg](inputs-chicken-or-the-egg.md): how to add a flake input in the same file that uses it.
+- [The chicken or the egg](inputs-chicken-or-the-egg.md): how to add a flake input in the same file that uses it, and what happens while one is missing.
 
 ## Tools and how-tos
 
