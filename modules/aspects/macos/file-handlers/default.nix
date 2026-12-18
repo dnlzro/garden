@@ -11,7 +11,8 @@ let
     Makes the given aspects the macOS default handlers for the file types they
     support.
 
-    Each app aspect declares what it can open under `file-types`:
+    Each app aspect declares what it can open under `file-types` (see the
+    `fileTypes` option below for its fields):
 
       den.aspects.apps.foo = {
         file-types = { pkgs, ... }: {
@@ -21,11 +22,6 @@ let
           schemes = [ "foo" ];
         };
       };
-
-    `app` is an `.app` path, or a bundle ID for apps installed outside Nix.
-    `utis` are uniform type identifiers (see
-    https://developer.apple.com/documentation/uniformtypeidentifiers/system-declared-uniform-type-identifiers).
-    `file-types` is called with only `pkgs`, `inputs'`, and `self'`.
 
     Then, point this aspect at the aspects that should become handlers:
 
@@ -69,7 +65,7 @@ let
       map (value: {
         inherit (entry) app;
         inherit flag value;
-      }) (entry.${flag} or [ ])
+      }) entry.${flag}
     ) flags;
 
   flags = [
@@ -78,22 +74,56 @@ let
     "schemes"
   ];
 
-  checkEntry =
-    name: entry:
-    let
-      unknown = builtins.attrNames (removeAttrs entry ([ "app" ] ++ flags));
-    in
-    if !(entry ? app) then
-      throw "file-handlers: the file-types of ${name} are missing `app`"
-    else if unknown != [ ] then
-      throw "file-handlers: the file-types of ${name} have unknown keys: ${lib.concatStringsSep ", " unknown} (expected app, ${lib.concatStringsSep ", " flags})"
-    else
-      entry;
+  fileTypes = garden.lib.readAspectMetadata {
+    selector = "file-handlers";
+    key = "file-types";
+    option = lib.mkOption {
+      description = ''
+        What an app aspect's app can open, as a function called with only
+        `pkgs`, `inputs'`, and `self'`.
+      '';
+      type = lib.types.submodule {
+        options = {
+          app = lib.mkOption {
+            type = lib.types.str;
+            description = ''
+              The app to open these with: an `.app` path, or a bundle ID for
+              apps installed outside Nix.
+            '';
+          };
+          extensions = lib.mkOption {
+            type = with lib.types; listOf str;
+            default = [ ];
+            example = [
+              "md"
+              "json"
+            ];
+            description = "File name extensions, without the leading dot.";
+          };
+          utis = lib.mkOption {
+            type = with lib.types; listOf str;
+            default = [ ];
+            example = [ "public.plain-text" ];
+            description = ''
+              Uniform type identifiers (see
+              https://developer.apple.com/documentation/uniformtypeidentifiers/system-declared-uniform-type-identifiers).
+            '';
+          };
+          schemes = lib.mkOption {
+            type = with lib.types; listOf str;
+            default = [ ];
+            example = [ "https" ];
+            description = "URL schemes, without the `:`.";
+          };
+        };
+      };
+    };
+  };
 in
 {
-  # App aspects carry `file-types` as plain metadata. Reserving it stops Den
-  # from dispatching it as a class or nested aspect; the selector below reads
-  # it instead.
+  # App aspects carry `file-types` as metadata. Reserving it stops Den from
+  # dispatching it as a class or nested aspect; the selector below reads it
+  # instead, and checks it against `fileTypes`.
   den.reservedKeys = [ "file-types" ];
 
   den.aspects = lib.setAttrByPath aspectPath {
@@ -111,23 +141,12 @@ in
           ...
         }:
         let
-          fileTypes =
-            app:
-            let
-              name = nameOfAspect app;
-            in
-            checkEntry name (
-              (app.file-types or (throw "file-handlers: ${name} does not declare `file-types`")) {
-                inherit pkgs inputs' self';
-              }
-            );
-
           # NOTE: listToAttrs keeps only the first occurrence of a name, so
           # earlier aspects win.
           handlers = builtins.attrValues (
             builtins.listToAttrs (
               map (h: lib.nameValuePair "${h.flag}/${h.value}" h) (
-                lib.concatMap (app: toHandlers (fileTypes app)) apps
+                lib.concatMap (app: toHandlers (fileTypes app { inherit pkgs inputs' self'; })) apps
               )
             )
           );

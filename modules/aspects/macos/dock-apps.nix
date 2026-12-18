@@ -8,19 +8,30 @@
 let
   inherit (garden.lib) nameOfAspect;
 
+  dockApps = garden.lib.readAspectMetadata {
+    selector = "dock-apps";
+    key = "dock-apps";
+    option = lib.mkOption {
+      type = with lib.types; listOf str;
+      description = ''
+        The `.app` paths an app aspect pins to the Dock, in order, as a
+        function called with only `pkgs`, `inputs'`, and `self'`.
+      '';
+    };
+  };
+
   description = ''
     Pins the given aspects' apps to the macOS Dock. It replaces the whole list
     of pinned apps, so each switch unpins any app you pinned by hand.
 
-    Each aspect declares its `.app` path under `dock-apps`:
+    Each aspect declares its `.app` paths under `dock-apps` (see the
+    `dockApps` option below):
 
       den.aspects.apps.foo = {
         dock-apps = { pkgs, ... }: [
           "''${pkgs.foo}/Applications/Foo.app"
         ];
       };
-
-    `dock-apps` is called with only `pkgs`, `inputs'`, and `self'`.
 
     Then point this aspect at the aspects whose apps you want pinned:
 
@@ -35,9 +46,9 @@ let
   '';
 in
 {
-  # App aspects carry `dock-apps` as plain metadata. Reserving it stops Den
-  # from dispatching it as a class or nested aspect; the selector below reads
-  # it instead.
+  # App aspects carry `dock-apps` as metadata. Reserving it stops Den from
+  # dispatching it as a class or nested aspect; the selector below reads it
+  # instead, and checks it against `dockApps`.
   den.reservedKeys = [ "dock-apps" ];
 
   den.aspects = lib.setAttrByPath aspectPath {
@@ -56,15 +67,10 @@ in
           self',
           ...
         }:
-        let
-          dockApps =
-            app:
-            (app.dock-apps or (throw "dock-apps: ${nameOfAspect app} does not declare `dock-apps`")) {
-              inherit pkgs inputs' self';
-            };
-        in
         {
-          targets.darwin.defaults."com.apple.dock".persistent-apps = lib.unique (lib.concatMap dockApps apps);
+          targets.darwin.defaults."com.apple.dock".persistent-apps = lib.unique (
+            lib.concatMap (app: dockApps app { inherit pkgs inputs' self'; }) apps
+          );
         };
     };
   };
