@@ -1,29 +1,51 @@
+# Where each host's and user's secret files live, and the keys generated
+# among them. Aspects ask for a file here instead of building its path from
+# the repo's layout:
+#
+#   age.secrets.my-token.rekeyFile = host.secrets.file "my-token";
 { lib, rootPath, ... }:
 let
-  keyPair = dir: file: {
-    secret = dir + "/${file}.age";
-    pub = dir + "/${file}.pub";
+  secretsIn = directory: rekeyedName: {
+    inherit directory;
+    file = name: directory + "/${name}.age";
+    rekeyed = rootPath + "/.secrets/rekeyed/${rekeyedName}";
   };
 
-  keysOption =
+  keyPair = secrets: name: {
+    secret = secrets.file name;
+    pub = secrets.directory + "/${name}.pub";
+  };
+
+  readOnly =
     description: default:
     lib.mkOption {
       type = lib.types.raw;
       readOnly = true;
       inherit description default;
     };
+
+  secretsDescription = kind: rekeyedFor: ''
+    Where this ${kind}'s secret files live:
+
+    - `directory`, where its source secrets are.
+    - `file "<name>"`, the path to `<name>.age` there (e.g., for
+      `age.secrets.<name>.rekeyFile`).
+    - `rekeyed`, where `agenix rekey` keeps the copies it re-encrypts for
+      ${rekeyedFor} (see secrets.agenix).
+  '';
 in
 {
   den.schema.host.imports = [
     (
       { config, ... }:
-      let
-        dir = rootPath + "/modules/hosts/${config.name}";
-      in
       {
-        options.keys = keysOption "This host's generated keys (see secrets.agenix)." {
-          age = keyPair dir "age-identity";
-          ssh = keyPair dir "ssh-host-key";
+        options.secrets = readOnly (secretsDescription "host" "this host") (
+          secretsIn (rootPath + "/modules/hosts/${config.name}") config.name
+        );
+
+        options.keys = readOnly "This host's generated keys, among its secrets (see secrets.agenix)." {
+          age = keyPair config.secrets "age-identity";
+          ssh = keyPair config.secrets "ssh-host-key";
         };
       }
     )
@@ -31,14 +53,15 @@ in
 
   den.schema.user.imports = [
     (
-      { config, ... }:
-      let
-        dir = rootPath + "/modules/users/${config.name}";
-      in
+      { config, host, ... }:
       {
-        options.keys = keysOption "This user's generated keys (see secrets.agenix)." {
-          age = keyPair dir "age-identity";
-          ssh = keyPair dir "ssh-key";
+        options.secrets = readOnly (secretsDescription "user" "this user on this host") (
+          secretsIn (rootPath + "/modules/users/${config.name}") "${config.userName}-at-${host.name}"
+        );
+
+        options.keys = readOnly "This user's generated keys, among its secrets (see secrets.agenix)." {
+          age = keyPair config.secrets "age-identity";
+          ssh = keyPair config.secrets "ssh-key";
         };
       }
     )

@@ -51,6 +51,9 @@ let
         age.secrets.my-token.rekeyFile = ./my-token.age;
       };
 
+    A secret that differs per host or user goes with that host's or user's
+    keys instead, at `host.secrets.file "my-token"` (or `user.secrets.file`).
+
     Then, from the devshell, run `agenix edit my-token.age` (or
     `agenix generate`, if the secret has a `generator`), followed by
     `agenix rekey`.
@@ -114,7 +117,7 @@ let
   # public key.
   rekeyFor =
     {
-      dir,
+      secrets,
       pubkey,
       self',
     }:
@@ -132,7 +135,7 @@ let
       extraEncryptionPubkeys = lib.optional (builtins.pathExists backupPubkey) "${backupPubkey}";
       agePlugins = [ self'.packages.age-plugin-fido2prf-fixed ];
       storageMode = "local";
-      localStorageDir = rootPath + "/.secrets/rekeyed/${dir}";
+      localStorageDir = secrets.rekeyed;
     }
     // lib.optionalAttrs (builtins.pathExists pubkey) { hostPubkey = pubkey; };
 
@@ -218,7 +221,7 @@ let
 
           rekey = rekeyFor {
             inherit self';
-            dir = "${host.name}";
+            inherit (host) secrets;
             pubkey = host.keys.age.pub;
           };
 
@@ -272,7 +275,7 @@ let
 
           rekey = rekeyFor {
             inherit self';
-            dir = "${user.userName}-at-${host.name}";
+            inherit (user) secrets;
             pubkey = user.keys.age.pub;
           };
 

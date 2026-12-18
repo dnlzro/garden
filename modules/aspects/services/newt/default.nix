@@ -2,15 +2,13 @@
   aspectPath,
   garden,
   lib,
-  rootPath,
   ...
 }:
 let
   hostAspect =
     { host, ... }:
     let
-      hostDir = rootPath + "/modules/hosts/${host.name}";
-      envFile = hostDir + "/newt-env.age";
+      envFile = host.secrets.file "newt-env";
       newtId = builtins.substring 0 15 (builtins.hashString "sha256" "newt-${host.name}");
     in
     {

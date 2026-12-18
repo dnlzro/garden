@@ -2,7 +2,6 @@
   aspectPath,
   garden,
   lib,
-  rootPath,
   ...
 }:
 let
@@ -41,7 +40,7 @@ let
   hostAspect =
     { host, ... }:
     let
-      envFile = rootPath + "/modules/hosts/${host.name}/pangolin-cli-env.age";
+      envFile = host.secrets.file "pangolin-cli-env";
       olmId = builtins.substring 0 15 (builtins.hashString "sha256" "pangolin-cli-${host.name}");
     in
     {
