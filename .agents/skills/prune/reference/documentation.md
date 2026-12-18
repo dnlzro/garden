@@ -6,11 +6,11 @@ A unit of documentation is one of these:
 
 - The `description` of an aspect, an option, or a Den attribute, and an option's `defaultText` or `example`.
 - A package's `meta.description`.
-- A section of a Markdown file: a `README.md`, `GLOSSARY.md`, or a page in `notes/`.
+- A section of a Markdown file: a `README.md`, `GLOSSARY.md`, or a page in `docs/`.
 
 Some strings are named `description` but are used at runtime: a systemd unit's `description`, or `users.users.<name>.description`. They aren't documentation. `AGENTS.md` and skills are written for agents; leave them out too.
 
-`notes/` holds personal essays, where the user's voice matters. Verify their facts and references, and leave their wording alone.
+`docs/` holds personal essays (besides its index, `docs/README.md`), where the user's voice matters. Verify their facts and references, and leave their wording alone.
 
 ## What the reader already sees
 

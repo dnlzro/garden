@@ -6,7 +6,7 @@
 }:
 let
   description = ''
-    A read-only deploy key for pleasance (see notes/pleasance.md), so that root
+    A read-only deploy key for pleasance (see docs/pleasance.md), so that root
     can fetch it on any host (e.g., for `sudo nixos-rebuild`, or comin). Users
     still fetch it with their own SSH keys.
 

@@ -1,4 +1,4 @@
-# Pleasance, this flake's private companion flake (see /notes/pleasance.md)
+# Pleasance, this flake's private companion flake (see /docs/pleasance.md)
 { inputs, lib, ... }:
 {
   flake-file.inputs.pleasance = {

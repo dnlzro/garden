@@ -6,7 +6,7 @@ One example of the role that conventions play in my flake is how I define local 
 
 ## Locally-defined `pkgs`
 
-[pkgs-by-name-for-flake-parts](https://github.com/drupol/pkgs-by-name-for-flake-parts) is a [flake-parts](https://flake.parts/) that...
+[pkgs-by-name-for-flake-parts](https://github.com/drupol/pkgs-by-name-for-flake-parts) is a [flake-parts](https://flake.parts/) module that...
 
 > automatically loads Nix packages from a specified directory via `packagesFromDirectoryRecursive`. It transforms a directory tree containing package files suitable for `callPackage` into a corresponding attribute set of derivations that conforms to the Flake standard.
 

@@ -40,7 +40,7 @@ jj diff --git --from 'fork_point(trunk() | @)'
 | A procedure a person follows for one aspect | A `README.md` beside the aspect; it stays in the `description` when it interpolates Nix values or an error message points to it |
 | A term used across the repo | `GLOSSARY.md` |
 | A decision that's hard to reverse, surprising, and a real trade-off | An ADR in `docs/adr/` |
-| Background or rationale spanning several aspects | A page in `notes/` |
+| Background or rationale spanning several aspects | A page in `docs/` |
 
 Write `GLOSSARY.md` entries and ADRs in the formats from the `domain-modeling` skill. Moved material leaves a one-line pointer to its new home only where a reader would otherwise wonder why. The pointer names the destination and carries no summary, so there's one copy to keep true.
 

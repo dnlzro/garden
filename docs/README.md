@@ -1,0 +1,22 @@
+# Docs
+
+## Terms
+
+- [Glossary](../GLOSSARY.md): the words this repo uses for hosts, users, aspects, and the rest, and the words it avoids.
+
+## Notes
+
+- [Gardening](gardening.md): why the flake is called Garden, and why the hosts are named after plants.
+- [Meta-configuration](meta.md): what "meta" means here, and what lives in `modules/meta`.
+- [Pleasance](pleasance.md): the private companion flake, and how to try out changes to it.
+- [Roles](roles.md): what a role is, and how it differs from the default aspect.
+- [Local packages](pkgs.md): why local packages follow the `nixpkgs` layout.
+- [The chicken or the egg](inputs-chicken-or-the-egg.md): how to add a flake input in the same file that uses it.
+
+## Tools and how-tos
+
+- [Bootstrap](../modules/meta/bootstrap/README.md): set up a freshly installed host, on the host itself.
+- [install-host](../modules/meta/install-host/README.md): install a NixOS host onto a machine over SSH.
+- [rose-linux](../modules/hosts/rose-linux/README.md): install NixOS on `rose-linux`.
+- [Corten-Matrix](../modules/aspects/services/corten-matrix/README.md): set up the iMessage bridge, and fix common problems.
+- [Compost](../.compost/README.md): old config that's out of use but might come back.
