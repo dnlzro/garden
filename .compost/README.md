@@ -2,14 +2,10 @@
 
 ## Contents
 
-### `homebrew/`
-
-**Added:** TODO
-
-Homebrew installation managed by [nix-homebrew](https://github.com/zhaofengli/nix-homebrew). Mostly useful for apps that aren't in `nixpkgs` or that work better as casks. The current flake has no Homebrew; I've found that it's easy enough to package things myself (especially with AI).
-
 ### `is-admin.nix`
 
-**Added:** TODO
+**Added:** 2026-11-14
 
 Adds an `isAdmin` option to users declared by nix-darwin, so they can be automatically added to or removed from the macOS `admin` group.
+
+**Why keep it:** nix-darwin can't add or remove one user from `admin`. It has no per-user group option, and `users.groups.<name>.members` only works for groups in `users.knownGroups`, where it overwrites the whole member list and isn't meant for system groups like `admin`. It'll be wanted as soon as a Mac has a second, non-admin user.
