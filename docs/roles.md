@@ -14,4 +14,15 @@ A role only includes other aspects. It has no class config of its own, so everyt
 
 Whether a host publishes itself over mDNS depends on its network, not its role, so `core.mdns` is included by each host on a LAN.
 
-_See [modules/aspects/roles](../modules/aspects/roles)._
+## Where to put aspects
+
+- **What kind of machine a host is**: a role.
+- **The host's own hardware and services**: the host aspect, in `modules/hosts/<host>`. Keep it to its roles plus machine-level aspects.
+- **A user's choice on every host**: the user aspect, in `modules/users/<user>`.
+- **A user's choice on one host only** (e.g., Daniel's Dock pins, default apps, and Mac apps on Rose): `den.aspects.<host>.<user>`, in `modules/users/<user>/<host>.nix`. Den adds it to the user's aspect on that host only.
+
+Don't use `den.aspects."<user>@<host>"` for the last one: Den uses it _instead of_ the user aspect on that host, not as well.
+
+Most macOS aspects in `mac-workstation` are Home Manager config, which reaches a user from the host only through the `host-aspects` battery. They're there because they set up the Mac itself, so every user on it gets them.
+
+_See [modules/aspects/roles](../modules/aspects/roles) and [modules/users/daniel/rose.nix](../modules/users/daniel/rose.nix)._
