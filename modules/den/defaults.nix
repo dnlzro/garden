@@ -1,12 +1,8 @@
 {
-  config,
   lib,
   den,
   ...
 }:
-let
-  pleasanceUrl = lib.removePrefix "git+" config.flake-file.inputs.pleasance.url;
-in
 {
   den.default.includes = [
     den.aspects.core.checkouts
@@ -34,23 +30,5 @@ in
 
   den.default.nixos.system.stateVersion = lib.mkDefault "26.11";
 
-  den.default.homeManager =
-    { config, ... }:
-    {
-      home.stateVersion = lib.mkDefault "26.11";
-
-      home.flakeDirectory = lib.mkDefault "${config.home.homeDirectory}/garden";
-      home.privateDirectory = lib.mkDefault "${config.home.flakeDirectory}/pleasance";
-
-      home.checkouts = {
-        garden = {
-          path = config.home.flakeDirectory;
-          url = "ssh://git@github.com/dnlzro/garden.git";
-        };
-        pleasance = {
-          path = config.home.privateDirectory;
-          url = pleasanceUrl;
-        };
-      };
-    };
+  den.default.homeManager.home.stateVersion = lib.mkDefault "26.11";
 }

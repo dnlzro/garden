@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.hosts.aarch64-linux.dew = { };
+  den.hosts.aarch64-linux.dew.settings.core.comin.url = "https://github.com/dnlzro/garden.git";
 
   den.aspects.dew = {
     includes = with den.aspects; [

@@ -8,9 +8,10 @@ let
   description = ''
     Pull-based deploys with comin (https://github.com/nlewo/comin).
 
-    A comin-enabled host watches this flake's main branch on GitHub, and builds
-    and switches to its own configuration whenever main moves. Since the repo is
-    public, it fetches over HTTPS, with no key.
+    A comin-enabled host watches the main branch of this flake's repo, and
+    builds and switches to its own configuration whenever main moves. Each host
+    that includes this aspect sets the repo's URL in its `core.comin.url`
+    setting. For a public repo, use its HTTPS URL, so comin needs no key.
 
     To deploy something that isn't on main yet, do it by hand, e.g.:
 
@@ -34,18 +35,37 @@ in
   den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
 
-    os = lib.optionalAttrs (inputs ? comin) {
-      services.comin = {
-        enable = lib.mkDefault true;
-        remotes = [
-          {
-            name = "origin";
-            url = "https://github.com/dnlzro/garden.git";
-            branches.main.name = "main";
-          }
-        ];
-      };
+    settings.url = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "https://github.com/me/nix-config.git";
+      description = ''
+        URL of the Git repo that comin pulls this flake from. Required on every
+        host that includes `core.comin`.
+      '';
     };
+
+    os =
+      { host, ... }:
+      let
+        inherit (lib.getAttrFromPath aspectPath host.settings) url;
+      in
+      lib.optionalAttrs (inputs ? comin) {
+        services.comin = {
+          enable = lib.mkDefault true;
+          remotes = [
+            {
+              name = "origin";
+              url =
+                if url != null then
+                  url
+                else
+                  throw "core.comin: host ${host.name} includes core.comin, but doesn't set its repo's URL. Set `den.hosts.${host.system}.${host.name}.settings.core.comin.url`.";
+              branches.main.name = "main";
+            }
+          ];
+        };
+      };
 
     nixos.imports = lib.optional (inputs ? comin) inputs.comin.nixosModules.comin;
 

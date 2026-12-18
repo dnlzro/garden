@@ -1,4 +1,13 @@
-{ den, ... }: {
+{
+  config,
+  den,
+  lib,
+  ...
+}:
+let
+  pleasanceUrl = lib.removePrefix "git+" config.flake-file.inputs.pleasance.url;
+in
+{
   den.aspects.daniel = {
     includes = [
       den.batteries.host-aspects
@@ -27,5 +36,24 @@
       name = "Daniel Lazaro";
       email = "git@dlazaro.ca";
     };
+
+    homeManager =
+      { config, ... }:
+      {
+        # See core.home-symlinks and core.checkouts
+        home.flakeDirectory = "${config.home.homeDirectory}/garden";
+        home.privateDirectory = "${config.home.flakeDirectory}/pleasance";
+
+        home.checkouts = {
+          garden = {
+            path = config.home.flakeDirectory;
+            url = "ssh://git@github.com/dnlzro/garden.git";
+          };
+          pleasance = {
+            path = config.home.privateDirectory;
+            url = pleasanceUrl;
+          };
+        };
+      };
   };
 }

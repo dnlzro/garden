@@ -7,7 +7,7 @@
 {
   flake-file.inputs.disko.url = "github:nix-community/disko";
 
-  den.hosts.x86_64-linux.aloe = { };
+  den.hosts.x86_64-linux.aloe.settings.core.comin.url = "https://github.com/dnlzro/garden.git";
 
   den.aspects.aloe = {
     includes = with den.aspects; [

@@ -14,7 +14,7 @@ let
     deploy key, e.g.:
 
       gh repo deploy-key add modules/aspects/core/pleasance-key/ssh-key.pub \
-        --repo dnlzro/pleasance --title hosts
+        --repo <owner>/pleasance --title hosts
   '';
 in
 {

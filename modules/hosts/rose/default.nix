@@ -5,6 +5,7 @@
       classes = [ "homeManager" ];
       uid = 502;
     };
+    settings.core.comin.url = "https://github.com/dnlzro/garden.git";
   };
 
   den.aspects.rose = {
