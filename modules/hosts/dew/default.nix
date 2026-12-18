@@ -5,10 +5,8 @@
   den.aspects.dew = {
     includes = with den.aspects; [
       roles.base
-      core.comin
+      roles.server
       core.oracle-cloud
-      core.sshd
-      apps.dix
       services.pangolin
       services.pocket-id
     ];

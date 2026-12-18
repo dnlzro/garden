@@ -12,9 +12,7 @@
   den.aspects.aloe = {
     includes = with den.aspects; [
       roles.base
-      core.comin
-      core.sshd
-      apps.dix
+      roles.server
       core.mdns
       services.bookorbit
       services.newt

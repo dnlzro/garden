@@ -13,7 +13,7 @@
       with den.aspects;
       [
         roles.base
-        core.comin.nightly
+        roles.mac-workstation
         core.nixbuild
       ]
       ++ [
@@ -34,21 +34,6 @@
         apps.mole
         apps.sonora
         apps.vicinae
-        macos.bennie
-        macos.defaults.appearance
-        macos.defaults.dock
-        macos.defaults.finder
-        macos.defaults.keyboard
-        macos.defaults.locale
-        macos.defaults.menubar
-        macos.defaults.privacy
-        macos.defaults.screenshots
-        macos.defaults.trackpad
-        macos.defaults.windows
-        macos.hushlogin
-        macos.link-apps
-        macos.pared
-        macos.touchid-auth
         services.pangolin-cli
       ];
   };
