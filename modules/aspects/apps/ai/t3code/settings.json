@@ -131,6 +131,7 @@
   "providerDisplayNamesMigrated": true,
   "githubStarPromptDismissed": true,
   "idleCompaction": "onReturn",
+  "autoResumeLimitedThreads": true,
   "backgroundCompactionEnabled": true,
   "addProjectBaseDirectory": "~/repos/",
   "ghqCloneLayout": true,
