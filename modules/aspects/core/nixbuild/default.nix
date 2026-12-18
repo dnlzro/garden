@@ -5,13 +5,36 @@ in
 {
   den.aspects = lib.setAttrByPath aspectPath {
     description = ''
-      Send `aarch64-linux` and `x86_64-linux` builds to nixbuild.net. The
-      nix-daemon signs in as root with `ssh-key.age`, so add `ssh-key.pub` to
-      your nixbuild.net account.
+      Send Linux builds to nixbuild.net. The host's `core.nixbuild.systems`
+      setting chooses which systems' builds go there. The nix-daemon signs in
+      as root with `ssh-key.age`, so add `ssh-key.pub` to your nixbuild.net
+      account.
     '';
 
+    settings.systems = lib.mkOption {
+      type = lib.types.nonEmptyListOf (
+        lib.types.enum [
+          "aarch64-linux"
+          "armv7l-linux"
+          "i686-linux"
+          "x86_64-linux"
+        ]
+      );
+      default = [
+        "aarch64-linux"
+        "x86_64-linux"
+      ];
+      description = ''
+        The systems whose builds go to nixbuild.net (see
+        https://docs.nixbuild.net/supported-systems/).
+      '';
+    };
+
     os =
-      { config, ... }:
+      { config, host, ... }:
+      let
+        cfg = lib.getAttrFromPath aspectPath host.settings;
+      in
       {
         age.secrets.nixbuild-ssh-key = {
           rekeyFile = ./ssh-key.age;
@@ -42,10 +65,7 @@ in
             {
               inherit hostName;
               protocol = "ssh-ng";
-              systems = [
-                "aarch64-linux"
-                "x86_64-linux"
-              ];
+              inherit (cfg) systems;
               maxJobs = 100;
               supportedFeatures = [
                 "benchmark"
