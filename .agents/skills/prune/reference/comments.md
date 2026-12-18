@@ -1,6 +1,6 @@
 # Comments
 
-A comment is any `#` or `/* */` comment in a `.nix` file, including comments in shell or other code embedded in Nix strings. Its reader is someone working on the code. The `description` of an aspect, option, or quirk key is documentation, not a comment.
+A comment is any `#` or `/* */` comment in a `.nix` file, including comments in shell or other code embedded in Nix strings. Its reader is someone working on the code. The `description` of an aspect, option, or Den attribute is documentation, not a comment.
 
 ## The test
 

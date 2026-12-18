@@ -34,17 +34,17 @@ Terms used here are either Den's (defined as this repo uses them) or this repo's
 
 ### Data flow
 
-**Quirk**: A piece of structured data that an **Aspect** emits under a **Quirk key**, without knowing who will read it. _Avoid_: quirk value
+**Attribute value**: A piece of structured data that an **Aspect** emits under an **Attribute**, without knowing who will read it. _Avoid_: quirk
 
-**Quirk key**: A registered name under which **Producers** emit **Quirks** and **Consumers** read the aggregated result. _Avoid_: quirk (to refer to the name itself), quirk name
+**Attribute**: A name registered in `den.attributes`, under which **Producers** emit **Attribute values** and **Consumers** read the aggregated result. Its `type`, if any, checks each **Attribute value**. _Avoid_: quirk key, quirk
 
-**Producer**: An **Aspect** that emits **Quirks** under a **Quirk key**. _Avoid_: contributor, provider
+**Producer**: An **Aspect** that emits **Attribute values** under an **Attribute**. _Avoid_: contributor, provider
 
-**Consumer**: Configuration that reads every **Quirk** under a **Quirk key** and turns them into settings. _Avoid_: collector, aggregator
+**Consumer**: Configuration that reads every **Attribute value** under an **Attribute** and turns them into settings. _Avoid_: collector, aggregator
 
-**Policy**: A rule that Den applies wherever its context matches, e.g., for every user, to add includes or to check and reshape **Quirks**. _Avoid_: hook, constraint
+**Policy**: A rule that Den applies wherever its context matches, e.g., for every user, to add includes or to check and reshape **Attribute values**. _Avoid_: hook, constraint
 
-**Pipe**: A step inside a **Policy** that routes, filters, transforms, or combines the **Quirks** under a **Quirk key**. _Avoid_: filter, transform
+**Pipe**: A step inside a **Policy** that routes, filters, transforms, or combines the **Attribute values** under an **Attribute**. _Avoid_: filter, transform
 
 ### Public and private
 

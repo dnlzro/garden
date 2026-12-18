@@ -36,7 +36,7 @@ jj diff --git --from 'fork_point(trunk() | @)'
 | Why this value, or a gotcha on this line | A comment on that line |
 | How one aspect works inside | Comments in the aspect |
 | What one aspect gives you, and how to use it | The aspect's `description` |
-| What one option or quirk key means | Its `description` |
+| What one option or Den attribute means | Its `description` |
 | A procedure a person follows for one aspect | A `README.md` beside the aspect; it stays in the `description` when it interpolates Nix values or an error message points to it |
 | A term used across the repo | `GLOSSARY.md` |
 | A decision that's hard to reverse, surprising, and a real trade-off | An ADR in `docs/adr/` |

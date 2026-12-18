@@ -79,7 +79,7 @@ in
     enabled = lib.any (host: host.hasAspect den.aspects.services.pocket-id) garden.hosts;
   };
 
-  den.quirks.pocket-id-clients = {
+  den.attributes.pocket-id-clients = {
     description = ''
       OIDC clients to add to Pocket ID, from any host. A service adds its own,
       along with anything else it needs for Pocket ID, only if some host runs

@@ -1,13 +1,19 @@
-{ den, ... }:
+{ den, lib, ... }:
 let
   inherit (den.lib.policy) pipe;
 in
 {
-  den.quirks.identity = {
+  den.attributes.identity = {
     description = ''
       Author identity for version-control tools, as `{ name, email }`. Each
       user must emit exactly one; `apps.git` and `apps.jj` read it.
     '';
+    type = lib.types.submodule {
+      options = {
+        name = lib.mkOption { type = lib.types.str; };
+        email = lib.mkOption { type = lib.types.str; };
+      };
+    };
   };
 
   den.policies.single-identity =

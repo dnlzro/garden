@@ -25,7 +25,7 @@ in
         xdg.enable = true;
         home.preferXdgDirectories = true;
 
-        # TODO: Consider making a quirk key for this
+        # TODO: Consider making a Den attribute for this
         home.sessionVariables = {
           GOPATH = "${dataHome}/go";
 

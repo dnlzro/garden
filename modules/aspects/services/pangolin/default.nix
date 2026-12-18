@@ -29,9 +29,9 @@ in
     hostAlias = host: "${host.hostName}.${garden.lib.pangolin.hostDomain}";
   };
 
-  # TODO: Improve (unslop) the quirk and option descriptions
+  # TODO: Improve (unslop) the attribute and option descriptions
 
-  den.quirks.pangolin-sites = {
+  den.attributes.pangolin-sites = {
     description = ''
       Sites to create in Pangolin, from any host. The newt aspect emits its
       host's site. Pangolin's host leaves sites made in Pangolin's dashboard
@@ -59,7 +59,7 @@ in
     };
   };
 
-  den.quirks.pangolin-clients = {
+  den.attributes.pangolin-clients = {
     description = ''
       Machine clients to create in Pangolin, from any host: devices running
       Pangolin's CLI with their own ID and secret, rather than someone's
@@ -89,7 +89,7 @@ in
     };
   };
 
-  den.quirks.pangolin-resources = {
+  den.attributes.pangolin-resources = {
     description = ''
       Services on this host for Pangolin to serve.
 
@@ -210,7 +210,7 @@ in
       ])
     ];
 
-  # `pipe.withProvenance` wraps each quirk as `{ value; source; }`, so we know
+  # `pipe.withProvenance` wraps each value as `{ value; source; }`, so we know
   # which host emitted it.
   #
   # NOTE: `pipe.withProvenance` has to be the last pipe. Pipes after it expect
@@ -250,14 +250,14 @@ in
         traefikAcme = "${dataDir}/config/letsencrypt/acme.json";
         acmeCopy = "${dataDir}/config/acme-sync/acme.json";
         byName =
-          quirkKey: items:
+          attribute: items:
           let
             duplicates = lib.attrNames (
               lib.filterAttrs (_: named: lib.length named > 1) (lib.groupBy (item: item.name) items)
             );
           in
           lib.throwIf (duplicates != [ ])
-            "More than one ${quirkKey} quirk has these names: ${lib.concatStringsSep ", " duplicates}"
+            "More than one ${attribute} value has these names: ${lib.concatStringsSep ", " duplicates}"
             (lib.listToAttrs (map (item: lib.nameValuePair item.name item) items));
         sites = byName "pangolin-sites" pangolin-sites;
         # Prefixed, so it can't clash with an HTTP resource's subdomain

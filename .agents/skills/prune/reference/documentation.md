@@ -4,7 +4,7 @@ Documentation is for someone using what the code produces: a feature an aspect a
 
 A unit of documentation is one of these:
 
-- The `description` of an aspect, an option, or a quirk key, and an option's `defaultText` or `example`.
+- The `description` of an aspect, an option, or a Den attribute, and an option's `defaultText` or `example`.
 - A package's `meta.description`.
 - A section of a Markdown file: a `README.md`, `GLOSSARY.md`, or a page in `notes/`.
 
@@ -18,7 +18,7 @@ Documentation adds to what the reader sees without it:
 
 - **An option**: its name, type, default, and example, rendered beside the description. "The corten-matrix package to use." repeats all four.
 - **An aspect**: its name, and the options it declares, each with its own description.
-- **A quirk key**: its name.
+- **A Den attribute**: its name.
 
 ## The test
 

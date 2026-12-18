@@ -7,15 +7,15 @@ let
 
   # The walker skips keys that are never nested aspects: Den's structural keys
   # (which include reserved keys like `settings`), and, below the root, class
-  # names and quirk keys. Inside an aspect, Den reads those as that class's
-  # module or that key's quirks. Every key of `den.aspects` is an aspect name,
-  # so at the root, `den.aspects.my` can share a name with `den.quirks.my`.
-  reserved = k: (den.classes or { }) ? ${k} || (den.quirks or { }) ? ${k};
+  # names and Den attributes. Inside an aspect, Den reads those as that class's
+  # module or that attribute's data. Every key of `den.aspects` is an aspect name,
+  # so at the root, `den.aspects.my` can share a name with `den.attributes.my`.
+  reserved = k: (den.classes or { }) ? ${k} || (den.attributes or { }) ? ${k};
   skipKey = isRoot: k: isStructuralKey k || (!isRoot && reserved k);
 
-  # A below-root aspect named like a class or quirk key that declares real
-  # options in `settings`. Den reads it as that class's module or that key's
-  # quirks, so its settings would vanish, leaving only a "does not exist" error
+  # A below-root aspect named like a class or Den attribute that declares real
+  # options in `settings`. Den reads it as that class's module or that attribute's
+  # data, so its settings would vanish, leaving only a "does not exist" error
   # where the value is set. The walker keeps these so `nodeModule` can throw a
   # clear error instead.
   hasOptions =
@@ -51,7 +51,7 @@ let
       children = lib.filterAttrs (
         k: v: (!(skipKey isRoot k) && builtins.isAttrs v && hasSettingsDeep false v) || collides isRoot k v
       ) node;
-      kindOf = name: if (den.quirks or { }) ? ${name} then "quirk key" else "class";
+      kindOf = name: if (den.attributes or { }) ? ${name} then "Den attribute" else "class";
     in
     {
       imports = own.imports or [ ];

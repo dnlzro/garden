@@ -6,19 +6,25 @@
 let
   description = ''
     Install agent skills globally, from the packs that aspects produce under
-    the `agent-skills` quirk key.
+    the `agent-skills` Den attribute.
 
     Each skill is linked into your `~/.agents/skills` directory and into
     Claude Code's skills directory.
   '';
 
-  normalize =
-    v:
-    {
-      namespace = null;
-      exclude = [ ];
-    }
-    // (if builtins.isAttrs v then v else { path = v; });
+  packType = lib.types.submodule {
+    options = {
+      path = lib.mkOption { type = lib.types.path; };
+      namespace = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+      };
+      exclude = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+      };
+    };
+  };
 
   skillsIn =
     pack:
@@ -40,19 +46,23 @@ let
       }) (lib.subtractLists pack.exclude dirs);
 in
 {
-  den.quirks.agent-skills.description = ''
-    Skill packs to expose to every agent. A pack is a directory of skill
-    directories. Give it as a path, or as an attrset:
+  den.attributes.agent-skills = {
+    # A bare path is a pack with no namespace or exclusions
+    type = lib.types.coercedTo lib.types.path (path: { inherit path; }) packType;
+    description = ''
+      Skill packs to expose to every agent. A pack is a directory of skill
+      directories. Give it as a path, or as an attrset:
 
-      agent-skills = {
-        path = "''${inputs.foo}/skills";
-        namespace = "foo";           # Optional: Prefixes each skill name
-        exclude = [ "internal" ];    # Optional: Skills to leave out
-      };
+        agent-skills = {
+          path = "''${inputs.foo}/skills";
+          namespace = "foo";           # Optional: Prefixes each skill name
+          exclude = [ "internal" ];    # Optional: Skills to leave out
+        };
 
-    Evaluation fails if `exclude` names a skill the pack doesn't have, or if
-    two skills across all packs end up with the same name.
-  '';
+      Evaluation fails if `exclude` names a skill the pack doesn't have, or if
+      two skills across all packs end up with the same name.
+    '';
+  };
 
   den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
@@ -60,7 +70,7 @@ in
     homeManager =
       { agent-skills, ... }:
       let
-        skills = lib.concatMap (pack: skillsIn (normalize pack)) agent-skills;
+        skills = lib.concatMap skillsIn agent-skills;
 
         duplicates = lib.filterAttrs (_: group: builtins.length group > 1) (
           lib.groupBy (skill: skill.name) skills
