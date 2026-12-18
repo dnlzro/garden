@@ -8,6 +8,8 @@ let
   pleasanceUrl = lib.removePrefix "git+" config.flake-file.inputs.pleasance.url;
 in
 {
+  den.users.daniel.settings.apps.obsidian.vaultsDirectory = "notes";
+
   den.aspects.daniel = {
     includes = [
       den.batteries.host-aspects

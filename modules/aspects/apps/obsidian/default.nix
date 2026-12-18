@@ -7,7 +7,8 @@
 let
   description = ''
     Install Obsidian, with appearance and hotkeys shared by every vault
-    directly under `~/notes`. Each activation links every vault's
+    directly under the directory in the user's `apps.obsidian.vaultsDirectory`
+    setting (required). Each activation links every vault's
     `.obsidian/appearance.json` and `.obsidian/hotkeys.json` to the shared
     copies in `~/.config/obsidian-shared`, so a new vault gets them at the
     next switch. A vault that already has its own copy of a file keeps it, with
@@ -18,6 +19,17 @@ in
   den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
 
+    settings.vaultsDirectory = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "Documents/Obsidian";
+      description = ''
+        Directory that holds your Obsidian vaults, each directly inside it. A
+        relative path is relative to your home directory. Required for every
+        user who includes `apps.obsidian`.
+      '';
+    };
+
     includes = with den.aspects; [
       (den.batteries.unfree [ "obsidian" ])
       # Fonts are named in ./appearance.json
@@ -26,11 +38,18 @@ in
     ];
 
     homeManager =
-      { config, ... }:
+      { config, user, ... }:
       let
         inherit (config.lib.file) mkSymlink;
 
-        vaultsDir = "${config.home.homeDirectory}/notes";
+        cfg = lib.getAttrFromPath aspectPath user.settings;
+        vaultsDir =
+          if cfg.vaultsDirectory == null then
+            throw "apps.obsidian: user ${user.name} includes apps.obsidian, but doesn't set where their vaults are. Set `settings.apps.obsidian.vaultsDirectory` on the user (e.g., in `den.users.${user.name}`)."
+          else if lib.hasPrefix "/" cfg.vaultsDirectory then
+            cfg.vaultsDirectory
+          else
+            "${config.home.homeDirectory}/${cfg.vaultsDirectory}";
         sharedDir = "${config.xdg.configHome}/obsidian-shared";
 
         shared = [
