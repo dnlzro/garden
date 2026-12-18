@@ -28,13 +28,27 @@ let
       schedule = [
         ({ cron = job.schedule; } // lib.optionalAttrs (job.timezone != null) { inherit (job) timezone; })
       ];
+    }
+    // lib.optionalAttrs (job.pushBranches != [ ]) {
+      push.branches = job.pushBranches;
+    }
+    // lib.optionalAttrs job.pullRequests {
+      pull_request = { };
     };
     permissions.contents = if job.pushes then "write" else "read";
-    # Never run two at once, and never cancel one that may be pushing
-    concurrency = {
-      group = name;
-      cancel-in-progress = false;
-    };
+    concurrency =
+      if job.pushes then
+        # Never run two at once, and never cancel one that may be pushing
+        {
+          group = name;
+          cancel-in-progress = false;
+        }
+      else
+        # Only the newest run on each branch matters
+        {
+          group = "${name}-\${{ github.ref }}";
+          cancel-in-progress = true;
+        };
     jobs.${name} = {
       runs-on = "ubuntu-latest";
       timeout-minutes = job.timeout;
@@ -81,8 +95,9 @@ in
   options.garden.ci.jobs = lib.mkOption {
     description = ''
       CI jobs, declared independently of any CI service that might run them.
-      Each is little more than a shell command on a schedule. Keep the work in
-      a flake package, so you can run it locally with `nix run .#<package>`.
+      Each is little more than a shell command, run on a schedule, on a push,
+      or on a pull request. Keep the work in a flake package, so you can run it
+      locally with `nix run .#<package>`.
     '';
     default = { };
     type = lib.types.attrsOf (
@@ -106,6 +121,17 @@ in
             default = null;
             example = "America/Toronto";
             description = "IANA time zone for `schedule` (UTC if null).";
+          };
+          pushBranches = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [ ];
+            example = [ "main" ];
+            description = "Branches that start the job whenever they're pushed to.";
+          };
+          pullRequests = lib.mkOption {
+            type = lib.types.bool;
+            default = false;
+            description = "Whether opening or updating a pull request starts the job.";
           };
           pushes = lib.mkOption {
             type = lib.types.bool;

@@ -1,0 +1,30 @@
+# DO-NOT-EDIT. This file was generated from Nix (see modules/meta/ci).
+# Use `nix run .#write-files` to regenerate it.
+concurrency:
+  cancel-in-progress: true
+  group: check-${{ github.ref }}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.PLEASANCE_DEPLOY_KEY }}
+      - uses: cachix/install-nix-action@v32
+        with:
+          extra_nix_config: access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+      - env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        name: Check the flake
+        run: nix flake check --print-build-logs
+    timeout-minutes: 60
+name: check
+"on":
+  pull_request: {}
+  push:
+    branches:
+      - main
+  workflow_dispatch: {}
+permissions:
+  contents: read
