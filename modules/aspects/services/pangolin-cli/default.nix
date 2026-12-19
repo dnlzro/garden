@@ -1,5 +1,6 @@
 {
   aspectPath,
+  den,
   garden,
   lib,
   ...
@@ -35,8 +36,6 @@ let
   label = "net.pangolin.client";
   logFile = "/var/log/pangolin/pangolin-client.log";
 
-  hostsWithKeys = lib.filter (host: builtins.pathExists host.keys.ssh.pub) garden.hosts;
-
   hostAspect =
     { host, ... }:
     let
@@ -53,9 +52,15 @@ let
       };
 
       darwin =
-        { config, pkgs, ... }:
+        {
+          config,
+          pkgs,
+          ssh-host-keys,
+          ...
+        }:
         let
           secret = config.age.secrets.pangolin-cli-env.path;
+          hostKeys = garden.lib.ssh.sortHostKeys ssh-host-keys;
         in
         {
           environment.systemPackages = [ pkgs.pangolin-cli ];
@@ -64,7 +69,7 @@ let
           # garden.lib.pangolin.hostAlias). Only for the fleet's bare names,
           # so other names never wait on an extra lookup.
           programs.ssh.extraConfig = ''
-            Host ${lib.concatMapStringsSep " " (host: host.hostName) garden.hosts}
+            Host ${lib.concatMapStringsSep " " (key: key.hostName) hostKeys}
               CanonicalizeHostname yes
               CanonicalDomains ${garden.lib.pangolin.hostDomain}
               CanonicalizeMaxDots 0
@@ -72,9 +77,9 @@ let
 
           # SSH checks the host's key under the name it ends up using
           programs.ssh.knownHosts = lib.listToAttrs (
-            map (
-              host: lib.nameValuePair host.name { hostNames = [ (garden.lib.pangolin.hostAlias host) ]; }
-            ) hostsWithKeys
+            map (key: lib.nameValuePair key.name { hostNames = [ (garden.lib.pangolin.hostAlias key) ]; }) (
+              garden.lib.ssh.generated hostKeys
+            )
           );
 
           launchd.daemons.pangolin-client = {
@@ -120,7 +125,11 @@ in
 {
   den.aspects = lib.setAttrByPath aspectPath {
     inherit description;
-    includes = [ hostAspect ];
+    includes = [
+      hostAspect
+      # Every host's key and name, from secrets.ssh-keys.hosts
+      den.aspects.secrets.ssh-keys.fleet
+    ];
 
     nixos.assertions = [
       {

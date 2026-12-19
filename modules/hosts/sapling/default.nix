@@ -19,13 +19,6 @@
   lib,
   ...
 }:
-let
-  sshKeys = lib.pipe garden.users [
-    (map (user: user.keys.ssh.pub))
-    lib.unique
-    (lib.filter builtins.pathExists)
-  ];
-in
 {
   flake.nixosConfigurations.sapling = inputs.nixpkgs.lib.nixosSystem {
     modules = [
@@ -96,7 +89,7 @@ in
           };
 
           services.openssh.enable = true;
-          users.users.root.openssh.authorizedKeys.keyFiles = sshKeys;
+          users.users.root.openssh.authorizedKeys.keyFiles = garden.lib.ssh.userKeys;
 
           # Lets you poke around from the console if it doesn't come online
           services.getty.autologinUser = "root";

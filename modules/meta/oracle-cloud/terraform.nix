@@ -21,12 +21,7 @@ let
 
   # Every user's public SSH key. Oracle's Ubuntu image authorizes them for
   # `ubuntu`, so nixos-anywhere can sign in and replace it.
-  userKeys = lib.pipe garden.users [
-    (map (user: user.keys.ssh.pub))
-    lib.unique
-    (lib.filter builtins.pathExists)
-    (map (pub: lib.trim (builtins.readFile pub)))
-  ];
+  userKeys = map (pub: lib.trim (builtins.readFile pub)) garden.lib.ssh.userKeys;
 
   # Ports the host's NixOS firewall opens (on every interface), as
   # [{ protocol, min, max }]

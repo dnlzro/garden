@@ -1,16 +1,10 @@
 {
   aspectPath,
+  den,
   garden,
   lib,
   ...
 }:
-let
-  userKeys = lib.pipe garden.users [
-    (map (user: user.keys.ssh.pub))
-    lib.unique
-    (lib.filter builtins.pathExists)
-  ];
-in
 {
   den.aspects = lib.setAttrByPath aspectPath {
     description = ''
@@ -26,24 +20,32 @@ in
       port = 22;
     };
 
-    nixos = {
-      services.openssh = {
-        enable = true;
-        settings = {
-          PasswordAuthentication = false;
-          KbdInteractiveAuthentication = false;
-          PermitRootLogin = "prohibit-password";
+    # Every user's key, from secrets.ssh-keys.users
+    includes = [ den.aspects.secrets.ssh-keys.fleet ];
+
+    nixos =
+      { ssh-user-keys, ... }:
+      let
+        userKeys = garden.lib.ssh.sortUserKeys ssh-user-keys;
+      in
+      {
+        services.openssh = {
+          enable = true;
+          settings = {
+            PasswordAuthentication = false;
+            KbdInteractiveAuthentication = false;
+            PermitRootLogin = "prohibit-password";
+          };
         };
+
+        users.users.root.openssh.authorizedKeys.keyFiles = userKeys;
+
+        assertions = [
+          {
+            assertion = userKeys != [ ];
+            message = "core.sshd: no user has an SSH key, so nobody could log in as root (run `agenix generate`)";
+          }
+        ];
       };
-
-      users.users.root.openssh.authorizedKeys.keyFiles = userKeys;
-
-      assertions = [
-        {
-          assertion = userKeys != [ ];
-          message = "core.sshd: no user has an SSH key, so nobody could log in as root (run `agenix generate`)";
-        }
-      ];
-    };
   };
 }
