@@ -148,6 +148,12 @@
       "driver": "opencode",
       "enabled": true,
       "usageAccess": "allowed"
+    },
+    "antigravity": {
+      "driver": "antigravity",
+      "displayName": "Antigravity",
+      "enabled": true,
+      "usageAccess": "allowed"
     }
   }
 }
