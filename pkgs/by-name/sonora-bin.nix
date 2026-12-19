@@ -9,11 +9,11 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "sonora-bin";
-  version = "0.54.0";
+  version = "0.55.0";
 
   src = fetchurl {
     url = "https://github.com/sonorahq/sonora/releases/download/v${finalAttrs.version}/sonora-v${finalAttrs.version}-macos.dmg";
-    hash = "sha256-4Q+9adXEbWzXoIZdU6LeexXb//ct1kPfA4MKM6R/5mo=";
+    hash = "sha256-0d3C7kirjkTxkAckNNP6B8yySyHHx86mB57MYF0qW5E=";
   };
 
   nativeBuildInputs = [
