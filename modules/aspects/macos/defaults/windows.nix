@@ -4,6 +4,12 @@
 }:
 {
   den.aspects.macos.defaults.windows = {
+    description = ''
+      Windows: clicking the wallpaper doesn't hide them, dragging one to a
+      screen edge doesn't tile it, and save dialogs open expanded, saving to the
+      Mac instead of iCloud.
+    '';
+
     includes = [ den.aspects.macos.defaults.apply ];
 
     homeDarwin = {

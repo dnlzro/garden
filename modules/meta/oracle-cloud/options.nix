@@ -1,4 +1,5 @@
 {
+  config,
   den,
   garden,
   lib,
@@ -27,5 +28,11 @@
       default = null;
       description = "The OCID of the user that the API key belongs to.";
     };
+  };
+
+  # Set in Pleasance (see ./default.nix), so kept out of generated files
+  config.garden.privateValues = lib.filterAttrs (_: value: value != null) {
+    "Oracle Cloud tenancy" = config.garden.oracle-cloud.tenancy;
+    "Oracle Cloud user" = config.garden.oracle-cloud.user;
   };
 }

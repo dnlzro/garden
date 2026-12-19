@@ -371,12 +371,18 @@ in
     inherit description;
 
     hosts = {
-      inherit description;
+      description = ''
+        The part of `secrets.agenix` for each host. Every host gets it through
+        `den.schema.host.includes`, so you don't include it yourself.
+      '';
       includes = [ hostAspect ];
     };
 
     users = {
-      inherit description;
+      description = ''
+        The part of `secrets.agenix` for each user. Every user gets it through
+        `den.schema.user.includes`, so you don't include it yourself.
+      '';
       includes = [ userAspect ];
     };
   };

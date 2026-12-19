@@ -4,6 +4,11 @@
 }:
 {
   den.aspects.macos.defaults.screenshots = {
+    description = ''
+      Screenshots go to the clipboard, not to files, and have no window
+      shadow.
+    '';
+
     includes = [ den.aspects.macos.defaults.apply ];
 
     homeDarwin = {

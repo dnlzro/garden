@@ -5,6 +5,13 @@
 }:
 {
   den.aspects.apps.gram = {
+    description = ''
+      Gram, a code editor, set as your `EDITOR`. Its settings and keymap are
+      linked in place, so you can edit them without a rebuild, and on a Mac, its
+      data lives where it would on Linux. It brings the fonts its settings name,
+      and works with OpenCode (see `integrations.gram-opencode`).
+    '';
+
     includes = with den.aspects; [
       integrations.gram-opencode
       # Fonts are named in ./settings.jsonc

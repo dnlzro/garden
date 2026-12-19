@@ -27,6 +27,10 @@ let
 in
 {
   den.aspects.macos.defaults.trackpad = {
+    description = ''
+      The trackpad: tap to click, no Force Click, and quieter clicks.
+    '';
+
     includes = [
       den.aspects.macos.defaults.apply
       tapToClick

@@ -8,6 +8,13 @@
   flake-file.inputs.nix-index-database.url = "github:nix-community/nix-index-database";
 
   den.aspects.apps.comma = {
+    description = ''
+      comma, which runs a program from nixpkgs without installing it, like
+      `, cowsay hi`. It comes with a prebuilt nix-index database, so it doesn't
+      have to index nixpkgs first, and `, -s` opens your own shell, even on
+      macOS.
+    '';
+
     homeManager =
       { pkgs, ... }:
       let

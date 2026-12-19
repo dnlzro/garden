@@ -22,6 +22,13 @@ in
   };
 
   den.aspects.apps.browsers.zen = {
+    description = ''
+      Zen, a Firefox browser, from its beta releases, with its add-ons,
+      bookmarks, keyboard shortcuts, policies, and profiles. The app is renamed to
+      just "Zen". It can be pinned to the Dock (see `macos.dock-apps`) and opened
+      for web links (see `macos.file-handlers`).
+    '';
+
     homeManager =
       { config, inputs', ... }:
       {

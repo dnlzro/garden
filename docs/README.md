@@ -1,5 +1,10 @@
 # Docs
 
+## Aspects
+
+- [Aspect catalogue](catalogue/README.md): every aspect, with what it's for, generated from their descriptions.
+- Each Host's aspects, and which of them its Users get: [`aloe`](catalogue/aloe.md), [`dew`](catalogue/dew.md), [`rose`](catalogue/rose.md), and [`rose-linux`](catalogue/rose-linux.md).
+
 ## Terms
 
 - [Glossary](../GLOSSARY.md): the words this repo uses for hosts, users, aspects, and the rest, and the words it avoids.

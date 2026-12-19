@@ -1,6 +1,12 @@
 { lib, ... }:
 {
   den.aspects.apps.yt-dlp = {
+    description = ''
+      yt-dlp, for downloading videos (as `yt`), with a plugin that gets past
+      YouTube's bot checks. Downloads keep their metadata, chapters, and
+      thumbnail, and never overwrite a file.
+    '';
+
     homeManager =
       { pkgs, ... }:
       let

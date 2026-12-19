@@ -1,5 +1,11 @@
 {
   den.aspects.apps.rift = {
+    description = ''
+      Rift, a tiling window manager for macOS, started at sign-in, and
+      restarted if it crashes. Its config is linked in place so you can edit it
+      without a rebuild.
+    '';
+
     homeManager =
       { config, self', ... }:
       let

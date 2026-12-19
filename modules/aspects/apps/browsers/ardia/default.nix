@@ -3,6 +3,13 @@ let
 in
 {
   den.aspects.apps.browsers.ardia = {
+    description = ''
+      Ardia, a Chromium browser with a sidebar, uBlock Origin, and a CLI for
+      agents, with its bookmarks, policies, and settings. It can be pinned to the
+      Dock (see `macos.dock-apps`) and opened for web links (see
+      `macos.file-handlers`).
+    '';
+
     homeManager = { self', ... }: {
       imports = [
         ./_module.nix

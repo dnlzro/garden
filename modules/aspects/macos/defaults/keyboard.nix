@@ -4,6 +4,12 @@
 }:
 {
   den.aspects.macos.defaults.keyboard = {
+    description = ''
+      The keyboard: a fast key repeat (instead of the accent pop-up), full
+      keyboard navigation, no autocorrect, auto-capitalization, or smart
+      punctuation, and the Globe (fn) key and dictation turned off.
+    '';
+
     includes = [ den.aspects.macos.defaults.apply ];
 
     homeDarwin = {

@@ -4,6 +4,12 @@
 }:
 {
   den.aspects.apps.vicinae = {
+    description = ''
+      Vicinae, a launcher, with its server started at sign-in. Its settings
+      and scripts are linked in place, so you can edit them without a rebuild,
+      and it brings the font its settings name.
+    '';
+
     # Font is named in ./settings.jsonc
     includes = [ den.aspects.fonts.unifora ];
 

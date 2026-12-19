@@ -33,10 +33,11 @@ in
     description = ''
       Runs BookOrbit, a library and reader for ebooks, PDFs, audiobooks, and
       comics. Put your books in `${settings.libraryDirectory.default}` on its
-      host. It's served at `https://${hostName}` through Pangolin, or on port
-      ${toString settings.port.default} of the host when neither Newt nor
-      Pangolin runs there. The host's `services.bookorbit.libraryDirectory`
-      and `services.bookorbit.port` settings change the folder and the port.
+      host. It's served at `garden.domains.anonymous.bookorbit` through
+      Pangolin, or on port ${toString settings.port.default} of the host when
+      neither Newt nor Pangolin runs there. The host's
+      `services.bookorbit.libraryDirectory` and `services.bookorbit.port`
+      settings change the folder and the port.
 
       On the first visit, BookOrbit asks for its setup token to create the
       admin account. The token is `SETUP_BOOTSTRAP_TOKEN` in

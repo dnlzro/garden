@@ -1,6 +1,13 @@
 { lib, ... }:
 {
   den.aspects.apps.jj = {
+    description = ''
+      Jujutsu (`jj`), a version-control tool that works on Git repos, with
+      jjui. It uses your name and email from your `identity`, signs commits with
+      your SSH key when you push them, and `jj push` runs the repo's pre-push
+      hooks first.
+    '';
+
     homeManager =
       {
         config,

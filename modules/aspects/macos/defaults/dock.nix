@@ -4,6 +4,11 @@
 }:
 {
   den.aspects.macos.defaults.dock = {
+    description = ''
+      The Dock: hidden until you need it, with no recent apps, a fixed size,
+      and Spaces kept in the order you put them.
+    '';
+
     includes = [ den.aspects.macos.defaults.apply ];
 
     homeDarwin = {

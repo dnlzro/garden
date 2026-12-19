@@ -1,5 +1,10 @@
 {
   den.aspects.apps.iina = {
+    description = ''
+      IINA, a video and audio player for macOS. It can open video and audio
+      files (see `macos.file-handlers`).
+    '';
+
     homeManager = { pkgs, ... }: { home.packages = [ pkgs.iina ]; };
 
     file-types = { pkgs, ... }: {

@@ -1,5 +1,11 @@
 {
   den.aspects.apps.git = {
+    description = ''
+      Git, with your name and email from your `identity`, commits signed with
+      your SSH key, and lazygit (as `lg`). On a Mac, it ignores Finder's
+      `.DS_Store` files.
+    '';
+
     homeManager =
       {
         config,

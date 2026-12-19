@@ -4,6 +4,11 @@
 }:
 {
   den.aspects.macos.defaults.menubar = {
+    description = ''
+      The menu bar: hidden until you need it, without the Spotlight or input
+      menu icons.
+    '';
+
     includes = [ den.aspects.macos.defaults.apply ];
 
     homeDarwin = {

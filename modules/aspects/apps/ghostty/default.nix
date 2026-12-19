@@ -4,6 +4,11 @@
 }:
 {
   den.aspects.apps.ghostty = {
+    description = ''
+      Ghostty, a terminal, with its config linked in place so you can edit it
+      without a rebuild. It brings the fonts its config names.
+    '';
+
     # Fonts are named in ./config.ghostty
     includes = with den.aspects; [
       fonts.cultivar

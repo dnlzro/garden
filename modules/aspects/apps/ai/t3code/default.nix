@@ -1,5 +1,10 @@
 {
   den.aspects.apps.ai.t3code = {
+    description = ''
+      T3 Code, a desktop app for coding agents. Its settings are linked in
+      place, and auto-updates and telemetry are turned off.
+    '';
+
     homeManager =
       { config, self', ... }:
       {

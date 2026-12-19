@@ -4,6 +4,12 @@
 }:
 {
   den.aspects.macos.defaults.appearance = {
+    description = ''
+      macOS's look: light and dark mode switching on their own, a graphite
+      accent, tinted icons, small sidebar icons, no wallpaper tint in windows,
+      and scroll bars only while scrolling.
+    '';
+
     includes = [ den.aspects.macos.defaults.apply ];
 
     homeDarwin = {

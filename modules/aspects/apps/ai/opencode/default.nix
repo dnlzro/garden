@@ -7,6 +7,13 @@
   flake-file.inputs.llm-agents.url = "github:numtide/llm-agents.nix";
 
   den.aspects.apps.ai.opencode = {
+    description = ''
+      OpenCode, a coding agent, from llm-agents. It runs Anthropic models
+      through Claude Code, uses the MCP servers Home Manager knows about, and
+      doesn't update itself. With Gram, it can read the editor's state (see
+      `integrations.gram-opencode`).
+    '';
+
     includes = [ den.aspects.integrations.gram-opencode ];
 
     homeManager =

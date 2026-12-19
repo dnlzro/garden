@@ -4,6 +4,12 @@
 }:
 {
   den.aspects.macos.defaults.finder = {
+    description = ''
+      Finder: every file extension shown, list view, folders first, searches in
+      the current folder, and the path bar. It also stops leaving `.DS_Store`
+      files on network and USB drives.
+    '';
+
     includes = [ den.aspects.macos.defaults.apply ];
 
     homeDarwin = {

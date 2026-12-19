@@ -4,6 +4,11 @@
 }:
 {
   den.aspects.macos.defaults.locale = {
+    description = ''
+      Canadian English, with metric units, 24-hour time, ISO dates
+      (`2026-12-31`), and weeks that start on Monday.
+    '';
+
     includes = [ den.aspects.macos.defaults.apply ];
 
     homeDarwin = {

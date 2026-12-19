@@ -5,6 +5,11 @@
 }:
 {
   den.aspects.apps.sonora = {
+    description = ''
+      Sonora, a music streaming app. Its settings are linked in place, so you
+      can edit them without a rebuild, and it brings the font they name.
+    '';
+
     includes = with den.aspects; [
       # Font is named in ./settings.json
       fonts.unifora

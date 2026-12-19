@@ -8,6 +8,11 @@ let
 in
 {
   den.aspects.core.nixpkgs = {
+    description = ''
+      Applies this flake's overlays to nixpkgs on every host, and has Home
+      Manager use the host's nixpkgs instead of its own.
+    '';
+
     os =
       { options, ... }:
       {

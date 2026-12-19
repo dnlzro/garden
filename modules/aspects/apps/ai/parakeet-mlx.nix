@@ -6,6 +6,11 @@
   flake-file.inputs.nix-hug.url = "github:eordano/nix-hug";
 
   den.aspects.apps.ai.parakeet-mlx = {
+    description = ''
+      parakeet-mlx, for turning speech into text on Apple silicon, with
+      Nvidia's Parakeet model built in, so it works offline. Run it as `pk`.
+    '';
+
     homeManager =
       {
         pkgs,
