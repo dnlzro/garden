@@ -1,5 +1,4 @@
 {
-  aspectPath,
   den,
   garden,
   lib,
@@ -140,7 +139,7 @@ let
     // lib.optionalAttrs (key != null) { ssh-user-keys = key; };
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.secrets.ssh-keys = {
     inherit description;
 
     hosts = {

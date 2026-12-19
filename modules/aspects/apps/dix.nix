@@ -1,4 +1,3 @@
-{ aspectPath, lib, ... }:
 let
   description = ''
     Let `nh os switch --target-host` show a package diff for this host. When
@@ -7,7 +6,7 @@ let
   '';
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.apps.dix = {
     inherit description;
 
     nixos =

@@ -1,4 +1,3 @@
-{ aspectPath, lib, ... }:
 let
   description = ''
     Sets environment variables in your launchd session, so GUI apps launched
@@ -28,7 +27,7 @@ let
   '';
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.macos.launchd-env = {
     inherit description;
 
     # Declared on every host, so aspects can set variables without checking

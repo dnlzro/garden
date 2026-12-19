@@ -1,5 +1,4 @@
 {
-  aspectPath,
   den,
   garden,
   lib,
@@ -123,7 +122,7 @@ let
     };
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.services.pangolin-cli = {
     inherit description;
     includes = [
       hostAspect

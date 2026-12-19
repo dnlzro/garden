@@ -1,5 +1,4 @@
 {
-  aspectPath,
   garden,
   inputs,
   lib,
@@ -368,7 +367,7 @@ in
 
   garden.optionalInputs.agenix-rekey.leavesOut = [ "the `agenix` command" ];
 
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.secrets.agenix = {
     inherit description;
 
     hosts = {

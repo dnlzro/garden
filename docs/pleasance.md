@@ -10,7 +10,7 @@ Importantly, private isn't the same as secret. Files in `pleasance` aren't encry
 
 ## Private aspects
 
-`pleasance`'s `modules` directory is laid out like this flake's, and imported the same way, so a private aspect file adds to the public aspect at the same path. For example, `pleasance`'s `modules/aspects/apps/browsers/zen/default.nix` adds to `den.aspects.apps.browsers.zen`.
+`pleasance`'s `modules` directory is laid out like this flake's, and imported the same way. Each private aspect file names its aspect after its path, like the public ones do (see [Aspect names](aspect-names.md)), so it adds to the public aspect at the same path. For example, `pleasance`'s `modules/aspects/apps/browsers/zen/default.nix` defines `den.aspects.apps.browsers.zen`, and adds to the public aspect of the same name.
 
 ## Trying out changes
 

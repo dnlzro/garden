@@ -9,15 +9,14 @@ in
     flake = false;
   };
 
-  # Skipped if Pleasance has no modules, so the flake still evaluates with it
-  # stubbed out (e.g., with `--override-input pleasance path:/var/empty`, as the
-  # bootstrap does; see ./bootstrap)
-  imports = lib.optionals hasModules (
-    import ./_import-modules.nix {
-      inherit lib;
-      inherit (inputs) import-tree;
-    } { dir = "${inputs.pleasance}/modules"; }
-  );
+  # Imported like this flake's own modules, so a Private aspect adds to the
+  # public aspect it names. Skipped if Pleasance has no modules, so the flake
+  # still evaluates with it stubbed out (e.g., with
+  # `--override-input pleasance path:/var/empty`, as the bootstrap does; see
+  # ./bootstrap)
+  imports = lib.optional hasModules (inputs.import-tree "${inputs.pleasance}/modules");
+
+  garden.aspectDirectories = lib.optional hasModules "${inputs.pleasance}/modules/aspects";
 
   garden.optionalInputs.pleasance = {
     available = hasModules;

@@ -1,6 +1,5 @@
-{ aspectPath, lib, ... }:
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.apps.iina = {
     homeManager = { pkgs, ... }: { home.packages = [ pkgs.iina ]; };
 
     file-types = { pkgs, ... }: {

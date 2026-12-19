@@ -1,7 +1,5 @@
 {
-  aspectPath,
   inputs,
-  lib,
   ...
 }:
 let
@@ -23,7 +21,7 @@ in
     firefox-addons.url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
   };
 
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.apps.browsers.zen = {
     homeManager =
       { config, inputs', ... }:
       {

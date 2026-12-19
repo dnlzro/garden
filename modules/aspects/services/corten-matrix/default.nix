@@ -1,4 +1,4 @@
-{ aspectPath, lib, ... }:
+{ lib, ... }:
 let
   description = ''
     Corten-Matrix (https://corten-matrix.com), a Matrix to iMessage bridge.
@@ -7,7 +7,7 @@ let
   '';
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.services.corten-matrix = {
     inherit description;
 
     nixos =

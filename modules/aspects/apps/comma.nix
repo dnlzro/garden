@@ -1,6 +1,4 @@
 {
-  aspectPath,
-  lib,
   inputs,
   ...
 }:
@@ -9,7 +7,7 @@
   # nixpkgs locally before it can find programs
   flake-file.inputs.nix-index-database.url = "github:nix-community/nix-index-database";
 
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.apps.comma = {
     homeManager =
       { pkgs, ... }:
       let

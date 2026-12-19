@@ -1,7 +1,5 @@
 {
-  aspectPath,
   den,
-  lib,
   ...
 }:
 let
@@ -18,7 +16,7 @@ let
   '';
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.core.pleasance-key = {
     inherit description;
 
     includes = [ den.aspects.core.github-known-hosts ];

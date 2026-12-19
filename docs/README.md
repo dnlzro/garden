@@ -8,6 +8,7 @@
 
 - [Gardening](gardening.md): why the flake is called Garden, and why the hosts are named after plants.
 - [Meta-configuration](meta.md): what "meta" means here, and what lives in `modules/meta`.
+- [Aspect names](aspect-names.md): why each aspect file writes out its own name, instead of getting it from a custom importer.
 - [Pleasance](pleasance.md): the private companion flake, and how to try out changes to it.
 - [Roles](roles.md): what a role is, which roles there are, and where a host's and a user's choices go.
 - [Local packages](pkgs.md): why local packages follow the `nixpkgs` layout.

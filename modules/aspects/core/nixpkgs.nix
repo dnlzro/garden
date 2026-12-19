@@ -1,5 +1,4 @@
 {
-  aspectPath,
   config,
   lib,
   ...
@@ -8,7 +7,7 @@ let
   sharedOverlays = builtins.attrValues config.flake.overlays;
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.core.nixpkgs = {
     os =
       { options, ... }:
       {

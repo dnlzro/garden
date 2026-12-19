@@ -1,5 +1,4 @@
 {
-  aspectPath,
   den,
   garden,
   inputs,
@@ -113,7 +112,7 @@ in
       ])
     ];
 
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.services.pocket-id = {
     description = ''
       Runs Pocket ID, which signs you in to other services with a passkey.
       Services on any host add themselves as clients through
@@ -148,7 +147,7 @@ in
           pangolin-resources = {
             name = "Pocket ID";
             domain = garden.domains.anonymous.pocket-id;
-            inherit (lib.getAttrFromPath aspectPath host.settings) port;
+            inherit (host.settings.services.pocket-id) port;
             # Services and Pangolin's clients sign in through it from anywhere
             access = "public";
           };
@@ -206,7 +205,7 @@ in
             APP_URL = garden.lib.pocket-id.url;
             # Only local services, like the reverse proxy, can reach it
             HOST = "127.0.0.1";
-            PORT = (lib.getAttrFromPath aspectPath host.settings).port;
+            PORT = host.settings.services.pocket-id.port;
             TRUST_PROXY = true;
             ANALYTICS_DISABLED = true;
             VERSION_CHECK_DISABLED = true;

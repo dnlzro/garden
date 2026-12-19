@@ -1,6 +1,5 @@
-{ aspectPath, lib, ... }:
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.macos.touchid-auth = {
     description = ''
       Lets you approve `sudo` with Touch ID instead of your password, including
       inside tmux and screen.

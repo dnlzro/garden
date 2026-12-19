@@ -1,11 +1,10 @@
 {
-  aspectPath,
   garden,
   lib,
   ...
 }:
 let
-  comin = garden.lib.requireInput "comin" (lib.concatStringsSep "." aspectPath);
+  comin = garden.lib.requireInput "comin" "core.comin";
 
   description = ''
     Pull-based deploys with comin (https://github.com/nlewo/comin).
@@ -34,7 +33,7 @@ in
 {
   flake-file.inputs.comin.url = "github:nlewo/comin";
 
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.core.comin = {
     inherit description;
 
     settings.url = lib.mkOption {
@@ -50,7 +49,7 @@ in
     os =
       { host, ... }:
       let
-        inherit (lib.getAttrFromPath aspectPath host.settings) url;
+        inherit (host.settings.core.comin) url;
       in
       {
         services.comin = {

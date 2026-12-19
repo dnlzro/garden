@@ -1,5 +1,4 @@
 {
-  aspectPath,
   lib,
   ...
 }:
@@ -64,7 +63,7 @@ in
     '';
   };
 
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.apps.ai.skills = {
     inherit description;
 
     homeManager =

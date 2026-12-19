@@ -1,6 +1,4 @@
 {
-  aspectPath,
-  lib,
   inputs,
   ...
 }:
@@ -18,7 +16,7 @@ in
     inputs.nixpkgs.autoFollow = false;
   };
 
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.macos.pared = {
     inherit description;
 
     homeDarwin =

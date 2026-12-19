@@ -1,5 +1,4 @@
 {
-  aspectPath,
   garden,
   lib,
   ...
@@ -15,7 +14,7 @@ in
 {
   flake-file.inputs.disko.url = "github:nix-community/disko";
 
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.core.oracle-cloud = {
     inherit description;
 
     # The defaults are the smallest Ampere A1 VM that nixos-anywhere can install
@@ -56,7 +55,7 @@ in
           name = "core/oracle-cloud/${host.name}";
           nixos.assertions =
             let
-              inherit (lib.getAttrFromPath aspectPath host.settings) ocpus memoryGBs;
+              inherit (host.settings.core.oracle-cloud) ocpus memoryGBs;
             in
             [
               {
@@ -74,7 +73,7 @@ in
         imports = [
           "${modulesPath}/profiles/qemu-guest.nix"
         ]
-        ++ [ (garden.lib.requireInput "disko" (lib.concatStringsSep "." aspectPath)).nixosModules.disko ];
+        ++ [ (garden.lib.requireInput "disko" "core.oracle-cloud").nixosModules.disko ];
 
         # The firmware's boot entries don't stick, so boot from the fallback
         # path (EFI/BOOT/BOOTAA64.EFI), which systemd-boot also installs to

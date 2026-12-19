@@ -1,6 +1,5 @@
-{ aspectPath, lib, ... }:
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.apps.rift = {
     homeManager =
       { config, self', ... }:
       let

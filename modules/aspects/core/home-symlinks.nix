@@ -1,7 +1,5 @@
 {
-  aspectPath,
   inputs,
-  lib,
   ...
 }:
 let
@@ -279,7 +277,7 @@ let
   };
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.core.home-symlinks = {
     inherit description;
     includes = [ symlinks ];
   };

@@ -1,5 +1,4 @@
 {
-  aspectPath,
   den,
   lib,
   ...
@@ -29,7 +28,7 @@ let
     "${pad (total / 60)}:${pad (lib.mod total 60)}:00";
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.core.comin.nightly = {
     inherit description;
 
     includes = [ den.aspects.core.comin ];

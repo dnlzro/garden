@@ -1,11 +1,10 @@
 {
-  aspectPath,
   den,
   lib,
   ...
 }:
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.apps.sonora = {
     includes = with den.aspects; [
       # Font is named in ./settings.json
       fonts.unifora

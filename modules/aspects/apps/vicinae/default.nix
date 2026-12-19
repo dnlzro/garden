@@ -1,11 +1,9 @@
 {
-  aspectPath,
   den,
-  lib,
   ...
 }:
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.apps.vicinae = {
     # Font is named in ./settings.jsonc
     includes = [ den.aspects.fonts.unifora ];
 

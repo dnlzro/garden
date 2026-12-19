@@ -1,5 +1,4 @@
 {
-  aspectPath,
   den,
   garden,
   lib,
@@ -242,7 +241,7 @@ in
       ])
     ];
 
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.services.pangolin.fleet = {
     inherit description;
 
     includes = [

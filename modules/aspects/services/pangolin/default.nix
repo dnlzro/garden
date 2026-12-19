@@ -1,5 +1,4 @@
 {
-  aspectPath,
   den,
   garden,
   inputs,
@@ -17,7 +16,7 @@ in
 {
   flake-file.inputs.declarative-runtime.url = "github:applicative-systems/declarative-runtime";
 
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.services.pangolin = {
     description = ''
       Runs Pangolin, with Traefik in front of it and a wildcard certificate
       for `garden.domains.anonymous`. It serves the sites, clients, and

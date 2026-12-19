@@ -1,5 +1,4 @@
 {
-  aspectPath,
   den,
   garden,
   lib,
@@ -26,7 +25,7 @@ let
   };
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.services.bookorbit = {
     description = ''
       Runs BookOrbit, a library and reader for ebooks, PDFs, audiobooks, and
       comics. Put your books in `${settings.libraryDirectory.default}` on its
@@ -52,7 +51,7 @@ in
     nixos =
       { config, host, ... }:
       let
-        inherit (lib.getAttrFromPath aspectPath host.settings) port libraryDirectory;
+        inherit (host.settings.services.bookorbit) port libraryDirectory;
         proxied = config.services.newt.enable || config.services.pangolin.enable;
       in
       {
@@ -127,7 +126,7 @@ in
           pangolin-resources = {
             name = "BookOrbit";
             domain = hostName;
-            inherit (lib.getAttrFromPath aspectPath host.settings) port;
+            inherit (host.settings.services.bookorbit) port;
           };
         }
       )

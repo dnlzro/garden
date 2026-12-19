@@ -1,9 +1,9 @@
-{ aspectPath, lib, ... }:
+{ lib, ... }:
 let
   hostName = "eu.nixbuild.net";
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.core.nixbuild = {
     description = ''
       Send Linux builds to nixbuild.net. The host's `core.nixbuild.systems`
       setting chooses which systems' builds go there. The nix-daemon signs in
@@ -33,7 +33,7 @@ in
     os =
       { config, host, ... }:
       let
-        cfg = lib.getAttrFromPath aspectPath host.settings;
+        cfg = host.settings.core.nixbuild;
       in
       {
         age.secrets.nixbuild-ssh-key = {

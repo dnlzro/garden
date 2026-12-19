@@ -1,6 +1,6 @@
-{ aspectPath, lib, ... }:
+{ lib, ... }:
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.apps.jj = {
     homeManager =
       {
         config,

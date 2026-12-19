@@ -1,4 +1,3 @@
-{ aspectPath, lib, ... }:
 let
   description = ''
     Make a NixOS host reachable as `<hostname>.local` on the LAN, and let it
@@ -6,7 +5,7 @@ let
   '';
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.core.mdns = {
     inherit description;
 
     nixos.services.avahi = {

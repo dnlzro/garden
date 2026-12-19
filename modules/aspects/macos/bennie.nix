@@ -1,6 +1,5 @@
-{ aspectPath, lib, ... }:
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.macos.bennie = {
     description = ''
       Sets your wallpaper to a solid colour that follows light and dark mode,
       using bennie. It's applied when you switch, and only if you're signed in

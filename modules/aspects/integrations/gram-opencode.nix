@@ -1,5 +1,4 @@
 {
-  aspectPath,
   den,
   lib,
   ...
@@ -15,7 +14,7 @@ let
   '';
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.integrations.gram-opencode = {
     inherit description;
 
     homeManager =

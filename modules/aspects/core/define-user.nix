@@ -1,5 +1,4 @@
 {
-  aspectPath,
   den,
   lib,
   ...
@@ -53,7 +52,7 @@ let
   };
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.core.define-user = {
     inherit description;
 
     includes = [

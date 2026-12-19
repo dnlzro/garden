@@ -1,5 +1,4 @@
 {
-  aspectPath,
   garden,
   lib,
   ...
@@ -126,7 +125,7 @@ in
   # instead, and checks it against `fileTypes`.
   den.reservedKeys = [ "file-types" ];
 
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.macos.file-handlers = {
     inherit description;
 
     __functor = _self: apps: {

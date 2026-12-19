@@ -1,4 +1,4 @@
-{ aspectPath, lib, ... }:
+{ lib, ... }:
 let
   description = ''
     Hardware detection on NixOS, from the host's nixos-facter report (see
@@ -7,7 +7,7 @@ let
   '';
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.core.facter = {
     inherit description;
 
     includes = [

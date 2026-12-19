@@ -1,7 +1,5 @@
 {
-  aspectPath,
   den,
-  lib,
   ...
 }:
 let
@@ -28,7 +26,7 @@ let
   };
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.macos.defaults.trackpad = {
     includes = [
       den.aspects.macos.defaults.apply
       tapToClick

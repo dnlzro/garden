@@ -1,11 +1,9 @@
 {
-  aspectPath,
   den,
-  lib,
   ...
 }:
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.apps.ghostty = {
     # Fonts are named in ./config.ghostty
     includes = with den.aspects; [
       fonts.cultivar

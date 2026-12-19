@@ -1,11 +1,9 @@
 {
-  aspectPath,
   den,
-  lib,
   ...
 }:
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.macos.defaults.dock = {
     includes = [ den.aspects.macos.defaults.apply ];
 
     homeDarwin = {

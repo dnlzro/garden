@@ -1,4 +1,4 @@
-{ aspectPath, lib, ... }:
+{ lib, ... }:
 let
   description = ''
     Clone repos into place, if they aren't there yet:
@@ -38,7 +38,7 @@ let
   };
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.core.checkouts = {
     inherit description;
 
     homeManager =

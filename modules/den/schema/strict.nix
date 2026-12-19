@@ -6,8 +6,8 @@
   #
   # NOTE: This is `inputs.den.flakeModules.strict` without `aspect`. A strict
   # aspect refuses nested aspects, like `den.aspects.apps.git`, and the
-  # file-based aspect layout (see modules/meta/_import-modules.nix) is full of
-  # them.
+  # aspect layout here, with names that follow file paths (see
+  # /docs/aspect-names.md), is full of them.
   den.schema.host = den.lib.strict;
   den.schema.user = den.lib.strict;
   den.schema.home = den.lib.strict;

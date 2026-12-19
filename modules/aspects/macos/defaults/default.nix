@@ -1,4 +1,3 @@
-{ aspectPath, lib, ... }:
 let
   description = ''
     macOS user defaults, with one nested aspect per area, such as
@@ -10,5 +9,5 @@ let
   '';
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath { inherit description; };
+  den.aspects.macos.defaults = { inherit description; };
 }

@@ -1,5 +1,4 @@
 {
-  aspectPath,
   den,
   garden,
   lib,
@@ -16,7 +15,7 @@ let
   callbackURL = "https://${hostName}/users/auth/openid_connect/callback";
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.services.dawarich = {
     description = ''
       When some host runs Pocket ID, people sign in to Dawarich through it.
       They get a Dawarich account on their first visit, but not as admins. To
@@ -52,7 +51,7 @@ in
           # The host's reverse proxy serves it instead (see pangolin-resources
           # below). Dawarich serves its own static files.
           configureNginx = false;
-          webPort = (lib.getAttrFromPath aspectPath host.settings).port;
+          webPort = host.settings.services.dawarich.port;
         };
 
         # Only local services, like the reverse proxy, can reach it
@@ -69,7 +68,7 @@ in
           pangolin-resources = {
             name = "Dawarich";
             domain = hostName;
-            inherit (lib.getAttrFromPath aspectPath host.settings) port;
+            inherit (host.settings.services.dawarich) port;
             # Private, except for shared location links
             pathAccess = lib.genAttrs [
               "/s/*"

@@ -1,5 +1,4 @@
 {
-  aspectPath,
   den,
   garden,
   lib,
@@ -51,7 +50,7 @@ in
   # instead, and checks it against `dockApps`.
   den.reservedKeys = [ "dock-apps" ];
 
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.macos.dock-apps = {
     inherit description;
 
     __functor = _self: apps: {

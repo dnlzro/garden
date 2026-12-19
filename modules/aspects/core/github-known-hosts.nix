@@ -1,5 +1,4 @@
 {
-  aspectPath,
   garden,
   lib,
   ...
@@ -11,7 +10,7 @@ let
   '';
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.core.github-known-hosts = {
     inherit description;
 
     os.programs.ssh.knownHosts = lib.mapAttrs' (

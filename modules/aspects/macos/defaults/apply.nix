@@ -1,4 +1,3 @@
-{ aspectPath, lib, ... }:
 let
   description = ''
     Applies changes to macOS user defaults (`targets.darwin.defaults` and
@@ -28,7 +27,7 @@ let
   };
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.macos.defaults.apply = {
     inherit description;
 
     homeDarwin =

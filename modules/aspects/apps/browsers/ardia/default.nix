@@ -1,9 +1,8 @@
-{ aspectPath, lib, ... }:
 let
   ardiaApp = self': "${self'.packages.ardia-bin}/Applications/Ardia.app";
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.apps.browsers.ardia = {
     homeManager = { self', ... }: {
       imports = [
         ./_module.nix

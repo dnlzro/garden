@@ -1,4 +1,3 @@
-{ aspectPath, lib, ... }:
 let
   description = ''
     Keep app-owned files in the XDG base directories instead of in dotfiles
@@ -8,7 +7,7 @@ let
   '';
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.core.xdg = {
     inherit description;
 
     homeManager =

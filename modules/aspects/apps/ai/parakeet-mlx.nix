@@ -1,13 +1,11 @@
 {
-  aspectPath,
-  lib,
   inputs,
   ...
 }:
 {
   flake-file.inputs.nix-hug.url = "github:eordano/nix-hug";
 
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.apps.ai.parakeet-mlx = {
     homeManager =
       {
         pkgs,

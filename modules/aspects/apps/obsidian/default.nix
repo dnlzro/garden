@@ -1,5 +1,4 @@
 {
-  aspectPath,
   den,
   lib,
   ...
@@ -16,7 +15,7 @@ let
   '';
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.apps.obsidian = {
     inherit description;
 
     settings.vaultsDirectory = lib.mkOption {
@@ -47,7 +46,7 @@ in
       let
         inherit (config.lib.file) mkSymlink;
 
-        cfg = lib.getAttrFromPath aspectPath user.settings;
+        cfg = user.settings.apps.obsidian;
         vaultsDir =
           if cfg.vaultsDirectory == null then
             throw "apps.obsidian: user ${user.name} includes apps.obsidian, but doesn't set where their vaults are. Set `settings.apps.obsidian.vaultsDirectory` on the user (e.g., in `den.users.${user.name}`)."

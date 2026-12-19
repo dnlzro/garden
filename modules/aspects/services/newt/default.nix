@@ -1,5 +1,4 @@
 {
-  aspectPath,
   garden,
   lib,
   ...
@@ -45,7 +44,7 @@ let
     };
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.services.newt = {
     description = ''
       Runs Newt, which joins this host to Pangolin as a site, so Pangolin can
       reach the services the host lists in `pangolin-resources`.

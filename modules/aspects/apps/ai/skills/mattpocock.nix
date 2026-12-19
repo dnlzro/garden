@@ -1,7 +1,5 @@
 {
-  aspectPath,
   den,
-  lib,
   inputs,
   ...
 }:
@@ -11,7 +9,7 @@
     flake = false;
   };
 
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.apps.ai.skills.mattpocock = {
     includes = [ den.aspects.apps.ai.skills ];
     agent-skills = [
       "${inputs.mattpocock-skills}/skills/engineering"

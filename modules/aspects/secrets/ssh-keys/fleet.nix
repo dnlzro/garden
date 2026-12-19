@@ -1,5 +1,4 @@
 {
-  aspectPath,
   den,
   garden,
   lib,
@@ -113,7 +112,7 @@ in
       ])
     ];
 
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.secrets.ssh-keys.fleet = {
     inherit description;
 
     includes = [

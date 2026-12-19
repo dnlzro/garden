@@ -1,6 +1,5 @@
-{ aspectPath, lib, ... }:
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.apps.ai.t3code = {
     homeManager =
       { config, self', ... }:
       {

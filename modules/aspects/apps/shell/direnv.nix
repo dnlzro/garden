@@ -1,8 +1,7 @@
-{ aspectPath, lib, ... }:
 {
   flake-file.inputs.nix-direnv.url = "github:nix-community/nix-direnv";
 
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.apps.shell.direnv = {
     homeManager = { config, inputs', ... }: {
       programs = {
         direnv = {

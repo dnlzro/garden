@@ -1,4 +1,3 @@
-{ aspectPath, lib, ... }:
 let
   description = ''
     Symlinks Home Manager's apps into `~/Applications/Home Manager Apps`
@@ -6,7 +5,7 @@ let
   '';
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.macos.link-apps = {
     inherit description;
 
     homeDarwin = {

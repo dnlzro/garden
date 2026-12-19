@@ -1,11 +1,10 @@
 {
-  aspectPath,
   den,
   lib,
   ...
 }:
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.apps.gram = {
     includes = with den.aspects; [
       integrations.gram-opencode
       # Fonts are named in ./settings.jsonc

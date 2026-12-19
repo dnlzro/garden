@@ -1,4 +1,4 @@
-{ aspectPath, lib, ... }:
+{ lib, ... }:
 let
 
   gc = {
@@ -22,7 +22,7 @@ let
     ];
 in
 {
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.core.nix = {
     description = ''
       Turns on flakes, and lets any user add numtide's cache
       (`https://cache.numtide.com`) as a substituter. Nix doesn't use the cache

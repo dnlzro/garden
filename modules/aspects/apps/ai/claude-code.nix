@@ -1,8 +1,7 @@
-{ aspectPath, lib, ... }:
 {
   flake-file.inputs.llm-agents.url = "github:numtide/llm-agents.nix";
 
-  den.aspects = lib.setAttrByPath aspectPath {
+  den.aspects.apps.ai.claude-code = {
     homeManager =
       { inputs', ... }:
       {
