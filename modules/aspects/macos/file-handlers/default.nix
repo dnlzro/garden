@@ -10,8 +10,8 @@ let
     Makes the given aspects the macOS default handlers for the file types they
     support.
 
-    Each app aspect declares what it can open under `file-types` (see the
-    `fileTypes` option below for its fields):
+    Each app aspect declares what it can open under `file-types` (its fields
+    are listed in the aspect catalogue, in docs/catalogue/README.md):
 
       den.aspects.apps.foo = {
         file-types = { pkgs, ... }: {
@@ -73,9 +73,13 @@ let
     "schemes"
   ];
 
-  fileTypes = garden.lib.readAspectMetadata {
-    selector = "file-handlers";
-    key = "file-types";
+  fileTypes = garden.lib.readAspectMetadata "file-types";
+in
+{
+  # App aspects carry `file-types` as metadata, which the selector below reads
+  # (see ../../../meta/garden/aspect-metadata.nix)
+  garden.aspectMetadata.file-types = {
+    selector = "macos.file-handlers";
     option = lib.mkOption {
       description = ''
         What an app aspect's app can open, as a function called with only
@@ -118,12 +122,6 @@ let
       };
     };
   };
-in
-{
-  # App aspects carry `file-types` as metadata. Reserving it stops Den from
-  # dispatching it as a class or nested aspect; the selector below reads it
-  # instead, and checks it against `fileTypes`.
-  den.reservedKeys = [ "file-types" ];
 
   den.aspects.macos.file-handlers = {
     inherit description;

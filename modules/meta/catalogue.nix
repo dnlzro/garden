@@ -1,8 +1,9 @@
-# The aspect catalogue: every aspect, with what it's for, a page per Host
-# showing which aspects it and each of its Users get, and a page of every
-# setting. They're generated from the aspects' descriptions and the settings'
-# declarations, and written by `write-files` (the files generator), so
-# `nix flake check` fails if they're out of date.
+# The aspect catalogue: every aspect, with what it's for and the fields of any
+# metadata it reads from other aspects, a page per Host showing which aspects it
+# and each of its Users get, and a page of every setting. They're generated from
+# the aspects' descriptions and the metadata's and settings' declarations, and
+# written by `write-files` (the files generator), so `nix flake check` fails if
+# they're out of date.
 #
 # The `aspect-descriptions` check fails if an aspect has no description.
 # Hosts' and Users' aspects don't need one, and aren't in the catalogue.
@@ -154,6 +155,94 @@ let
 
   row = aspect: "| ${link aspect} | ${summary aspect} |";
 
+  # The metadata keys that this flake's own files declare (see
+  # ./garden/aspect-metadata.nix), as `{ key; selector; option; }`
+  metadata = lib.sort (a: b: a.key < b.key) (
+    lib.concatMap (
+      def:
+      lib.concatMap (lib.mapAttrsToList (
+        key: declared:
+        lib.throwIfNot (aspects ? ${declared.selector})
+          "garden.aspectMetadata.${key}: its selector, `${declared.selector}`, isn't a catalogued aspect"
+          {
+            inherit key;
+            inherit (declared) selector option;
+          }
+      )) (contentsOf def.value)
+    ) (lib.filter (def: isPublic def.file) options.garden.aspectMetadata.definitionsWithLocations)
+  );
+
+  # An option's fields, if its type has any (like a submodule's), as
+  # `{ path; option; }`, each followed by its own fields
+  fieldsOf = path: option: fieldsIn path (option.type.getSubOptions [ ]);
+  fieldsIn =
+    path: options:
+    lib.concatLists (
+      lib.mapAttrsToList (
+        name: value:
+        let
+          path' = path ++ [ name ];
+        in
+        # A "shallow" field is shown, but not its own fields
+        if lib.isOption value then
+          lib.optionals (value.visible or true != false && !(value.internal or false)) (
+            [
+              {
+                path = path';
+                option = value;
+              }
+            ]
+            ++ lib.optionals (value.visible or true == true) (fieldsOf path' value)
+          )
+        else if builtins.isAttrs value then
+          fieldsIn path' value
+        else
+          [ ]
+      ) (removeAttrs options [ "_module" ])
+    );
+
+  descriptionOf =
+    option: lib.trim (option.description.text or option.description or "No description yet.");
+
+  # Text on one line, to fit in a table
+  oneLine =
+    text:
+    lib.replaceStrings [ "|" ] [ "\\|" ] (
+      lib.concatStringsSep " " (lib.filter (line: line != "") (map lib.trim (lib.splitString "\n" text)))
+    );
+
+  fieldRow =
+    field:
+    "| `${lib.concatStringsSep "." field.path}` | `${field.option.type.description}` | ${oneLine (defaultOf field.option)} | ${oneLine (descriptionOf field.option)}${
+      lib.optionalString (
+        field.option ? example
+      ) " For example, ${oneLine (render field.option.example)}."
+    } |";
+
+  metadataSection =
+    declared:
+    let
+      fields = fieldsOf [ ] declared.option;
+    in
+    ''
+
+      ### `${declared.key}`, for `${declared.selector}`
+
+      Declared by the aspects you give ${link aspects.${declared.selector}}.
+
+      ${descriptionOf declared.option}
+      ${
+        if lib.length fields == 0 then
+          "\n- Type: `${declared.option.type.description}`\n"
+        else
+          ''
+
+            | Field | Type | Default | What it's for |
+            | ----- | ---- | ------- | ------------- |
+            ${lib.concatMapStringsSep "\n" fieldRow fields}
+          ''
+      }'';
+
   groups = lib.groupBy (aspect: lib.head aspect.path) (lib.attrValues aspects);
 
   catalogue = ''
@@ -165,7 +254,9 @@ let
     ${lib.concatMapStrings (host: "- [`${host.name}`](${host.name}.md)\n") hosts}
     For the settings that aspects take from each Host or User, see [Settings](settings.md).
 
-    This page is generated from the aspects' descriptions (see [`modules/meta/catalogue.nix`](../../modules/meta/catalogue.nix)), so edit those, not this.
+    A few aspects read metadata from the aspects you give them, like the file types that an app can open. What each one reads, and its fields, are after its group's table.
+
+    This page is generated from the aspects' descriptions and the metadata's declarations (see [`modules/meta/catalogue.nix`](../../modules/meta/catalogue.nix)), so edit those, not this.
     ${lib.concatStrings (
       lib.mapAttrsToList (group: members: ''
 
@@ -174,7 +265,9 @@ let
         | Aspect | What it's for |
         | ------ | ------------- |
         ${lib.concatMapStringsSep "\n" row (lib.sort (a: b: a.name < b.name) members)}
-      '') groups
+        ${lib.concatMapStrings metadataSection (
+          lib.filter (declared: lib.head (lib.splitString "." declared.selector) == group) metadata
+        )}'') groups
     )}'';
 
   hosts = lib.sort (a: b: a.name < b.name) garden.hosts;

@@ -12,7 +12,9 @@ Every aspect in this flake, apart from the Hosts' and Users' own, with the first
 
 For the settings that aspects take from each Host or User, see [Settings](settings.md).
 
-This page is generated from the aspects' descriptions (see [`modules/meta/catalogue.nix`](../../modules/meta/catalogue.nix)), so edit those, not this.
+A few aspects read metadata from the aspects you give them, like the file types that an app can open. What each one reads, and its fields, are after its group's table.
+
+This page is generated from the aspects' descriptions and the metadata's declarations (see [`modules/meta/catalogue.nix`](../../modules/meta/catalogue.nix)), so edit those, not this.
 
 ## `apps`
 
@@ -102,6 +104,29 @@ This page is generated from the aspects' descriptions (see [`modules/meta/catalo
 | [`macos.link-apps`](../../modules/aspects/macos/link-apps.nix) | Symlinks Home Manager's apps into `~/Applications/Home Manager Apps` instead of copying them, to save space. |
 | [`macos.pared`](../../modules/aspects/macos/pared.nix) | Installs Pared, which chooses which of macOS's AI features to keep. Every feature is off unless you turn it back on with `programs.pared.features.<name> = true`. |
 | [`macos.touchid-auth`](../../modules/aspects/macos/touchid-auth.nix) | Lets you approve `sudo` with Touch ID instead of your password, including inside tmux and screen. |
+
+### `dock-apps`, for `macos.dock-apps`
+
+Declared by the aspects you give [`macos.dock-apps`](../../modules/aspects/macos/dock-apps.nix).
+
+The `.app` paths an app aspect pins to the Dock, in order, as a
+function called with only `pkgs`, `inputs'`, and `self'`.
+
+- Type: `list of string`
+
+### `file-types`, for `macos.file-handlers`
+
+Declared by the aspects you give [`macos.file-handlers`](../../modules/aspects/macos/file-handlers/default.nix).
+
+What an app aspect's app can open, as a function called with only
+`pkgs`, `inputs'`, and `self'`.
+
+| Field | Type | Default | What it's for |
+| ----- | ---- | ------- | ------------- |
+| `app` | `string` | none, required | The app to open these with: an `.app` path, or a bundle ID for apps installed outside Nix. |
+| `extensions` | `list of string` | `[ ]` | File name extensions, without the leading dot. For example, `[ "md" "json" ]`. |
+| `schemes` | `list of string` | `[ ]` | URL schemes, without the `:`. For example, `[ "https" ]`. |
+| `utis` | `list of string` | `[ ]` | Uniform type identifiers (see https://developer.apple.com/documentation/uniformtypeidentifiers/system-declared-uniform-type-identifiers). For example, `[ "public.plain-text" ]`. |
 
 ## `roles`
 

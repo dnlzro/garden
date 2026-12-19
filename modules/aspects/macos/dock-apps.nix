@@ -7,24 +7,14 @@
 let
   inherit (garden.lib) nameOfAspect;
 
-  dockApps = garden.lib.readAspectMetadata {
-    selector = "dock-apps";
-    key = "dock-apps";
-    option = lib.mkOption {
-      type = with lib.types; listOf str;
-      description = ''
-        The `.app` paths an app aspect pins to the Dock, in order, as a
-        function called with only `pkgs`, `inputs'`, and `self'`.
-      '';
-    };
-  };
+  dockApps = garden.lib.readAspectMetadata "dock-apps";
 
   description = ''
     Pins the given aspects' apps to the macOS Dock. It replaces the whole list
     of pinned apps, so each switch unpins any app you pinned by hand.
 
-    Each aspect declares its `.app` paths under `dock-apps` (see the
-    `dockApps` option below):
+    Each aspect declares its `.app` paths under `dock-apps` (the aspect
+    catalogue, in docs/catalogue/README.md, has the details):
 
       den.aspects.apps.foo = {
         dock-apps = { pkgs, ... }: [
@@ -45,10 +35,18 @@ let
   '';
 in
 {
-  # App aspects carry `dock-apps` as metadata. Reserving it stops Den from
-  # dispatching it as a class or nested aspect; the selector below reads it
-  # instead, and checks it against `dockApps`.
-  den.reservedKeys = [ "dock-apps" ];
+  # App aspects carry `dock-apps` as metadata, which the selector below reads
+  # (see ../../meta/garden/aspect-metadata.nix)
+  garden.aspectMetadata.dock-apps = {
+    selector = "macos.dock-apps";
+    option = lib.mkOption {
+      type = with lib.types; listOf str;
+      description = ''
+        The `.app` paths an app aspect pins to the Dock, in order, as a
+        function called with only `pkgs`, `inputs'`, and `self'`.
+      '';
+    };
+  };
 
   den.aspects.macos.dock-apps = {
     inherit description;
