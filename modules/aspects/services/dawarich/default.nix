@@ -6,7 +6,6 @@
   ...
 }:
 let
-  port = 3001;
   hostName = garden.domains.anonymous.dawarich;
 
   client = {
@@ -26,8 +25,22 @@ in
         sudo dawarich-rails runner "User.find_by!(email: '<email>').update!(admin: true)"
     '';
 
+    settings.port = lib.mkOption {
+      type = lib.types.port;
+      default = 3001;
+      description = ''
+        Port Dawarich listens on, on 127.0.0.1. Pangolin serves it from this
+        port too.
+      '';
+    };
+
     nixos =
-      { config, self', ... }:
+      {
+        config,
+        host,
+        self',
+        ...
+      }:
       let
         cfg = config.services.dawarich;
       in
@@ -39,7 +52,7 @@ in
           # The host's reverse proxy serves it instead (see pangolin-resources
           # below). Dawarich serves its own static files.
           configureNginx = false;
-          webPort = port;
+          webPort = (lib.getAttrFromPath aspectPath host.settings).port;
         };
 
         # Only local services, like the reverse proxy, can reach it
@@ -48,22 +61,27 @@ in
         ];
       };
 
-    pangolin-resources = {
-      name = "Dawarich";
-      domain = hostName;
-      inherit port;
-      # Private, except for shared location links
-      pathAccess = lib.genAttrs [
-        "/s/*"
-        "/api/v1/shared/*"
-        "/cable"
-        "/assets/*"
-        "/maplibre/*"
-        "/maps_maplibre/*"
-      ] (_: "public");
-    };
-
     includes = [
+      (
+        { host, ... }:
+        {
+          name = "services/dawarich/${host.name}";
+          pangolin-resources = {
+            name = "Dawarich";
+            domain = hostName;
+            inherit (lib.getAttrFromPath aspectPath host.settings) port;
+            # Private, except for shared location links
+            pathAccess = lib.genAttrs [
+              "/s/*"
+              "/api/v1/shared/*"
+              "/cable"
+              "/assets/*"
+              "/maplibre/*"
+              "/maps_maplibre/*"
+            ] (_: "public");
+          };
+        }
+      )
       (den.lib.policy.when ({ host, ... }: garden.lib.pocket-id.enabled) {
         nixos =
           { config, ... }:

@@ -127,22 +127,39 @@ in
       email>` on Pocket ID's host for a one-time sign-in link.
     '';
 
-    includes = [ den.policies.pocket-id-clients-from-fleet ];
+    settings.port = mkOption {
+      type = types.port;
+      default = 1411;
+      description = ''
+        Port Pocket ID listens on, on 127.0.0.1. Pangolin serves it from this
+        port too.
+      '';
+    };
 
-    # Passkeys only work over HTTPS, which the host's reverse proxy provides
-    pangolin-resources =
-      { config, ... }:
-      {
-        name = "Pocket ID";
-        domain = garden.domains.anonymous.pocket-id;
-        port = config.services.pocket-id.settings.PORT;
-        # Services and Pangolin's clients sign in through it from anywhere
-        access = "public";
-      };
+    includes = [
+      den.policies.pocket-id-clients-from-fleet
+
+      (
+        { host, ... }:
+        {
+          name = "services/pocket-id/${host.name}";
+          # Passkeys only work over HTTPS, which the host's reverse proxy
+          # provides
+          pangolin-resources = {
+            name = "Pocket ID";
+            domain = garden.domains.anonymous.pocket-id;
+            inherit (lib.getAttrFromPath aspectPath host.settings) port;
+            # Services and Pangolin's clients sign in through it from anywhere
+            access = "public";
+          };
+        }
+      )
+    ];
 
     nixos =
       {
         config,
+        host,
         pkgs,
         pocket-id-clients,
         self',
@@ -189,7 +206,7 @@ in
             APP_URL = garden.lib.pocket-id.url;
             # Only local services, like the reverse proxy, can reach it
             HOST = "127.0.0.1";
-            PORT = 1411;
+            PORT = (lib.getAttrFromPath aspectPath host.settings).port;
             TRUST_PROXY = true;
             ANALYTICS_DISABLED = true;
             VERSION_CHECK_DISABLED = true;

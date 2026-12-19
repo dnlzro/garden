@@ -6,17 +6,34 @@
   ...
 }:
 let
-  port = 3000;
-  libraryRoot = "/srv/books";
+  inherit (lib) mkOption types;
+
   hostName = garden.domains.anonymous.bookorbit;
+
+  settings = {
+    port = mkOption {
+      type = types.port;
+      default = 3000;
+      description = ''
+        Port BookOrbit listens on. Pangolin serves it from this port too.
+      '';
+    };
+    libraryDirectory = mkOption {
+      type = types.strMatching "/.*";
+      default = "/srv/books";
+      description = "Absolute path of the folder BookOrbit reads your books from.";
+    };
+  };
 in
 {
   den.aspects = lib.setAttrByPath aspectPath {
     description = ''
       Runs BookOrbit, a library and reader for ebooks, PDFs, audiobooks, and
-      comics. Put your books in `${libraryRoot}` on its host. It's served at
-      `https://${hostName}` through Pangolin, or on port ${toString port} of
-      the host when neither Newt nor Pangolin runs there.
+      comics. Put your books in `${settings.libraryDirectory.default}` on its
+      host. It's served at `https://${hostName}` through Pangolin, or on port
+      ${toString settings.port.default} of the host when neither Newt nor
+      Pangolin runs there. The host's `services.bookorbit.libraryDirectory`
+      and `services.bookorbit.port` settings change the folder and the port.
 
       On the first visit, BookOrbit asks for its setup token to create the
       admin account. The token is `SETUP_BOOTSTRAP_TOKEN` in
@@ -30,9 +47,12 @@ in
       password sign-in.
     '';
 
+    inherit settings;
+
     nixos =
-      { config, ... }:
+      { config, host, ... }:
       let
+        inherit (lib.getAttrFromPath aspectPath host.settings) port libraryDirectory;
         proxied = config.services.newt.enable || config.services.pangolin.enable;
       in
       {
@@ -47,7 +67,7 @@ in
                 "https://${hostName}"
               else
                 "http://${config.networking.hostName}.local:${toString port}";
-            LIBRARY_BROWSE_ROOT = libraryRoot;
+            LIBRARY_BROWSE_ROOT = libraryDirectory;
           };
           environmentFile = config.age.secrets.bookorbit-env.path;
         };
@@ -82,7 +102,7 @@ in
           };
         };
 
-        systemd.tmpfiles.settings.bookorbit.${libraryRoot}.d = {
+        systemd.tmpfiles.settings.bookorbit.${libraryDirectory}.d = {
           inherit (config.services.bookorbit) user group;
           mode = "0700";
         };
@@ -99,13 +119,18 @@ in
         };
       };
 
-    pangolin-resources = {
-      name = "BookOrbit";
-      domain = hostName;
-      inherit port;
-    };
-
     includes = [
+      (
+        { host, ... }:
+        {
+          name = "services/bookorbit/${host.name}";
+          pangolin-resources = {
+            name = "BookOrbit";
+            domain = hostName;
+            inherit (lib.getAttrFromPath aspectPath host.settings) port;
+          };
+        }
+      )
       (den.lib.policy.when ({ host, ... }: garden.lib.pocket-id.enabled) {
         nixos.age.secrets.bookorbit-oidc-secret = {
           rekeyFile = ./oidc-secret.age;
