@@ -90,4 +90,20 @@ A guard's downside is that it's quiet. Once the flake is locked, a missing input
 
 Pleasance counts as missing when it has no modules, as when the bootstrap stubs it out with `--override-input pleasance path:/var/empty`. Its hosts then build without the private aspects, and warn about it.
 
+Pleasance also sets `garden.domains.anonymous`, so without it, reading that domain fails with "garden.domains.anonymous isn't set". A host whose configuration needs the domain (like one that runs Pangolin or serves through it) can't build without Pleasance, and says so. The bootstrap is only for hosts that can. Since Den checks every Attribute value for every output, a value that needs the domain is left out without Pleasance, and registered like the other guards:
+
+```nix
+garden.optionalInputs.pleasance.leavesOut = [ "BookOrbit's Pangolin resource and Pocket ID client" ];
+
+pangolin-resources = lib.optionals garden.optionalInputs.pleasance.available [
+  {
+    name = "BookOrbit";
+    domain = garden.domains.anonymous.bookorbit;
+    port = 3000;
+  }
+];
+```
+
+Den flattens a list of values, so an empty one emits nothing. The same goes for a part of a host's configuration that a bootstrapped host would otherwise need the domain for, like Pangolin's CLI client on Rose.
+
 _See [modules/meta/inputs.nix](../modules/meta/inputs.nix)._

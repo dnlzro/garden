@@ -15,6 +15,8 @@ let
   callbackURL = "https://${hostName}/users/auth/openid_connect/callback";
 in
 {
+  garden.optionalInputs.pleasance.leavesOut = [ "Dawarich's Pangolin resource and Pocket ID client" ];
+
   den.aspects.services.dawarich = {
     description = ''
       When some host runs Pocket ID, people sign in to Dawarich through it.
@@ -65,20 +67,25 @@ in
         { host, ... }:
         {
           name = "services/dawarich/${host.name}";
-          pangolin-resources = {
-            name = "Dawarich";
-            domain = hostName;
-            inherit (host.settings.services.dawarich) port;
-            # Private, except for shared location links
-            pathAccess = lib.genAttrs [
-              "/s/*"
-              "/api/v1/shared/*"
-              "/cable"
-              "/assets/*"
-              "/maplibre/*"
-              "/maps_maplibre/*"
-            ] (_: "public");
-          };
+          # Den checks these values for every output, so leave them out
+          # without Pleasance, whose domain they need (see
+          # /docs/inputs-chicken-or-the-egg.md)
+          pangolin-resources = lib.optionals garden.optionalInputs.pleasance.available [
+            {
+              name = "Dawarich";
+              domain = hostName;
+              inherit (host.settings.services.dawarich) port;
+              # Private, except for shared location links
+              pathAccess = lib.genAttrs [
+                "/s/*"
+                "/api/v1/shared/*"
+                "/cable"
+                "/assets/*"
+                "/maplibre/*"
+                "/maps_maplibre/*"
+              ] (_: "public");
+            }
+          ];
         }
       )
       (den.lib.policy.when ({ host, ... }: garden.lib.pocket-id.enabled) {
@@ -124,12 +131,18 @@ in
             };
           };
 
-        pocket-id-clients = client // {
-          callbackURLs = [ callbackURL ];
-          logoURL = "https://dawarich.app/img/logo.svg";
-          darkLogoURL = "https://dawarich.app/img/press-kit/dawarich-logo-darkmode.svg";
-          secretRekeyFile = ./oidc-secret.age;
-        };
+        # Like its Pangolin resource
+        pocket-id-clients = lib.optionals garden.optionalInputs.pleasance.available [
+          (
+            client
+            // {
+              callbackURLs = [ callbackURL ];
+              logoURL = "https://dawarich.app/img/logo.svg";
+              darkLogoURL = "https://dawarich.app/img/press-kit/dawarich-logo-darkmode.svg";
+              secretRekeyFile = ./oidc-secret.age;
+            }
+          )
+        ];
       })
     ];
   };

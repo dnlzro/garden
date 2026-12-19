@@ -81,7 +81,9 @@ let
             )
           );
 
-          launchd.daemons.pangolin-client = {
+          # Its endpoint is Pleasance's domain (see
+          # /docs/inputs-chicken-or-the-egg.md)
+          launchd.daemons.pangolin-client = lib.mkIf garden.optionalInputs.pleasance.available {
             # launchd can't read an environment file, so take the secret out
             # of it here. At boot, launchd can start this before agenix has
             # decrypted the file.
@@ -122,6 +124,8 @@ let
     };
 in
 {
+  garden.optionalInputs.pleasance.leavesOut = [ "Pangolin's CLI client" ];
+
   den.aspects.services.pangolin-cli = {
     inherit description;
     includes = [

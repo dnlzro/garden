@@ -73,6 +73,8 @@ in
 {
   flake-file.inputs.declarative-runtime.url = "github:applicative-systems/declarative-runtime";
 
+  garden.optionalInputs.pleasance.leavesOut = [ "Pocket ID's Pangolin resource" ];
+
   garden.lib.pocket-id = {
     url = "https://${garden.domains.anonymous.pocket-id}";
     enabled = lib.any (host: host.hasAspect den.aspects.services.pocket-id) garden.hosts;
@@ -144,13 +146,19 @@ in
           name = "services/pocket-id/${host.name}";
           # Passkeys only work over HTTPS, which the host's reverse proxy
           # provides
-          pangolin-resources = {
-            name = "Pocket ID";
-            domain = garden.domains.anonymous.pocket-id;
-            inherit (host.settings.services.pocket-id) port;
-            # Services and Pangolin's clients sign in through it from anywhere
-            access = "public";
-          };
+          #
+          # Den checks these values for every output, so leave them out
+          # without Pleasance, whose domain they need (see
+          # /docs/inputs-chicken-or-the-egg.md)
+          pangolin-resources = lib.optionals garden.optionalInputs.pleasance.available [
+            {
+              name = "Pocket ID";
+              domain = garden.domains.anonymous.pocket-id;
+              inherit (host.settings.services.pocket-id) port;
+              # Services and Pangolin's clients sign in through it from anywhere
+              access = "public";
+            }
+          ];
         }
       )
     ];

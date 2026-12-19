@@ -32,13 +32,21 @@ in
 
         `domains.anonymous` is set in Pleasance to keep it out of this repo.
       '';
-      apply = lib.mapAttrs (
-        name: domain:
-        let
-          apex = domain."@" or (throw "garden.domains.${name} needs \"@\", the domain itself");
-        in
-        lib.mapAttrs (service: label: if service == "@" then label else "${label}.${apex}") domain
-      );
+      apply =
+        domains:
+        {
+          anonymous = throw ''
+            garden.domains.anonymous isn't set. Pleasance sets it, so Pleasance is
+            missing or stubbed out (see /docs/inputs-chicken-or-the-egg.md).
+          '';
+        }
+        // lib.mapAttrs (
+          name: domain:
+          let
+            apex = domain."@" or (throw "garden.domains.${name} needs \"@\", the domain itself");
+          in
+          lib.mapAttrs (service: label: if service == "@" then label else "${label}.${apex}") domain
+        ) domains;
     };
 
     lib = lib.mkOption {

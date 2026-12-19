@@ -20,7 +20,7 @@ in
 
   garden.optionalInputs.pleasance = {
     available = hasModules;
-    leavesOut = [ "Pleasance's private aspects" ];
+    leavesOut = lib.mkBefore [ "Pleasance's private aspects" ];
   };
 
   # CI needs a deploy key to fetch Pleasance

@@ -25,6 +25,10 @@ let
   };
 in
 {
+  garden.optionalInputs.pleasance.leavesOut = [
+    "BookOrbit's Pangolin resource and Pocket ID client"
+  ];
+
   den.aspects.services.bookorbit = {
     description = ''
       Runs BookOrbit, a library and reader for ebooks, PDFs, audiobooks, and
@@ -123,11 +127,16 @@ in
         { host, ... }:
         {
           name = "services/bookorbit/${host.name}";
-          pangolin-resources = {
-            name = "BookOrbit";
-            domain = hostName;
-            inherit (host.settings.services.bookorbit) port;
-          };
+          # Den checks these values for every output, so leave them out
+          # without Pleasance, whose domain they need (see
+          # /docs/inputs-chicken-or-the-egg.md)
+          pangolin-resources = lib.optionals garden.optionalInputs.pleasance.available [
+            {
+              name = "BookOrbit";
+              domain = hostName;
+              inherit (host.settings.services.bookorbit) port;
+            }
+          ];
         }
       )
       (den.lib.policy.when ({ host, ... }: garden.lib.pocket-id.enabled) {
@@ -136,16 +145,19 @@ in
           generator.script = "hex";
         };
 
-        pocket-id-clients = {
-          id = "bookorbit";
-          name = "BookOrbit";
-          callbackURLs = [
-            "https://${hostName}/oauth2-callback"
-            "bookorbit://oauth2-callback"
-          ];
-          logoURL = "https://raw.githubusercontent.com/bookorbit/bookorbit/refs/heads/main/docs/images/bookorbit-icon.png";
-          secretRekeyFile = ./oidc-secret.age;
-        };
+        # Like its Pangolin resource
+        pocket-id-clients = lib.optionals garden.optionalInputs.pleasance.available [
+          {
+            id = "bookorbit";
+            name = "BookOrbit";
+            callbackURLs = [
+              "https://${hostName}/oauth2-callback"
+              "bookorbit://oauth2-callback"
+            ];
+            logoURL = "https://raw.githubusercontent.com/bookorbit/bookorbit/refs/heads/main/docs/images/bookorbit-icon.png";
+            secretRekeyFile = ./oidc-secret.age;
+          }
+        ];
       })
     ];
   };
