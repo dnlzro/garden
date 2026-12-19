@@ -124,11 +124,16 @@ in
           port = 22;
         };
 
-      An HTTP service should listen only on 127.0.0.1.
+      A value can also be a function of `config`. Den evaluates it against the
+      emitting host's config, not Pangolin's:
 
-      NOTE: Use plain values, not a function of config, on any host other than
-      Pangolin's. Pangolin's host reads them while that host's config is still
-      being evaluated, which is an infinite recursion.
+        pangolin-resources =
+          { config, ... }:
+          {
+            name = "My App";
+            domain = garden.domains.anonymous.my-app;
+            port = config.services.my-app.port;
+          };
     '';
     type = types.submodule {
       options = {
