@@ -6,11 +6,11 @@ Nearly every host includes `base`, though a host can opt out. Anything every hos
 
 A role only includes other aspects. It has no class config of its own, so everything it does can be found (and reused) in the aspects it lists. A host file then reads as its roles, plus its own hardware and services.
 
-| Role              | For                                     | Includes                                                                                                      |
-| ----------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `base`            | Nearly every host                       | Nix settings, nixpkgs, and hardware facts                                                                     |
-| `server`          | Headless NixOS hosts, like Aloe and Dew | Pull deploys (comin), an SSH server, and remote package diffs (dix)                                           |
-| `mac-workstation` | Macs that someone sits at, like Rose    | Nightly pull deploys, macOS defaults, Touch ID for `sudo`, linked Home Manager apps, the wallpaper, and Pared |
+| Role | For | Includes |
+| - | - | - |
+| `base` | Nearly every host | Nix settings, nixpkgs, and hardware facts |
+| `server` | Headless NixOS hosts, like Aloe and Dew | Pull deploys (comin), an SSH server, and remote package diffs (dix) |
+| `mac-workstation` | Macs that someone sits at, like Rose | Nightly pull deploys, macOS defaults, Touch ID for `sudo`, linked Home Manager apps, the wallpaper, and Pared |
 
 Whether a host publishes itself over mDNS depends on its network, not its role, so `core.mdns` is included by each host on a LAN.
 

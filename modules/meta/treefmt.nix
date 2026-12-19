@@ -22,16 +22,17 @@
               plugins =
                 pkgs.dprint-plugins.getPluginList (
                   plugins: with plugins; [
-                    dprint-plugin-markdown
                     dprint-plugin-json
                     dprint-plugin-toml
                   ]
                 )
                 ++ [
+                  "${pkgs.callPackage ../../pkgs/by-name/dprint-plugin-markdown.nix { }}/plugin.wasm"
                   "${pkgs.callPackage ../../pkgs/by-name/dprint-plugin-shuck.nix { }}/plugin.wasm"
                 ];
               markdown = {
                 textWrap = "never";
+                "table.cellPadding" = "space";
               };
               json = {
                 trailingCommas = "maintain";

@@ -76,9 +76,9 @@ bot="%40$(yq .appservice.bot.username $cfg)%3A$(yq .homeserver.domain $cfg)"
 room=$(runuser -u corten-matrix -- sqlite3 -readonly /var/lib/corten-matrix/corten-matrix.db 'SELECT management_room FROM "user"' | sed 's/^!/%21/')
 
 put() {
-  curl -sS -X PUT -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
-    "$hs/_matrix/client/v3/rooms/$room/state/$1?user_id=$bot" -d "$2"
-  echo
+	curl -sS -X PUT -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+		"$hs/_matrix/client/v3/rooms/$room/state/$1?user_id=$bot" -d "$2"
+	echo
 }
 put m.room.name '{"name":"iMessage bridge bot"}'
 put m.room.avatar '{"url":"mxc://maunium.net/tManJEpANASZvDVzvRvhILdX"}'

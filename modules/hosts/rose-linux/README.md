@@ -7,7 +7,7 @@
 
    ```sh
    sudo nix run github:dnlzro/garden#bootstrap \
-     --override-input pleasance path:/var/empty -- rose-linux
+   	--override-input pleasance path:/var/empty -- rose-linux
    ```
 
 See `modules/meta/bootstrap` for what the bootstrap does.
