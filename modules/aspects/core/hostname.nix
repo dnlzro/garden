@@ -5,12 +5,12 @@
 }:
 let
   description = ''
-    Den's hostname battery, plus:
+    Den's hostname battery, plus a formatted display name and a NixOS
+    `networking.hostId` derived from the hostname.
 
-    1. A pretty name, with capitals and spaces (e.g., `rose-linux` becomes
-       "Rose Linux"): the computer name on nix-darwin, and `PRETTY_HOSTNAME`
-       on NixOS
-    2. On NixOS, a `networking.hostId` derived from the hostname
+    The display name capitalizes words and turns hyphens or underscores into
+    spaces (e.g., `rose-linux` becomes "Rose Linux"), setting the computer name
+    on nix-darwin and `PRETTY_HOSTNAME` on NixOS.
 
     NOTE: Renaming a NixOS host changes its hostId, so its ZFS pools refuse to
     import until forced once (boot with `zfs_force=1`, or `zpool import -f`).

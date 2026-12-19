@@ -44,7 +44,7 @@ in
         layout.hide = [ "newTab" ];
       };
       description = ''
-        A theme (colours, type, metrics, layout and icons). Every key is
+        A theme (colours, type, metrics, layout, and icons). Every key is
         optional; a block left out is Ardia's own look.
       '';
     };

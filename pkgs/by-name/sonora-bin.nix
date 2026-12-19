@@ -47,7 +47,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   passthru.updateScript = nix-update-script { extraArgs = [ "--use-github-releases" ]; };
 
   meta = {
-    description = "Native, familiar music streaming client";
+    description = "Native music streaming client";
     homepage = "https://github.com/sonorahq/sonora";
     changelog = "https://github.com/sonorahq/sonora/releases/tag/v${finalAttrs.version}";
     license = lib.licenses.gpl3Plus;

@@ -19,6 +19,11 @@ in
 
   den.aspects.services.dawarich = {
     description = ''
+      Runs Dawarich, a location-tracking app, on `127.0.0.1` (default port
+      3001; change it with `services.dawarich.port`). Pangolin serves it at
+      `garden.domains.anonymous.dawarich`, keeping it private except for shared
+      location links.
+
       When some host runs Pocket ID, people sign in to Dawarich through it.
       They get a Dawarich account on their first visit, but not as admins. To
       make one an admin, run this on Dawarich's host:

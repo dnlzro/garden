@@ -512,7 +512,7 @@ in
             # The admin account's email and password (see
             # adminCredentialsFile). The email doesn't have to receive mail.
             # Pangolin wants the password to have an uppercase and a
-            # lowercase letter, a digit and a special character, which the
+            # lowercase letter, a digit, and a special character, which the
             # "-Aa1" on the end makes sure of.
             pangolin-admin = {
               rekeyFile = ./admin.age;

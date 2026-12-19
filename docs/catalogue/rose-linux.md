@@ -28,7 +28,7 @@ These are the aspects rose-linux gets, from its own aspect, its Roles, the Defau
 | [`core.define-user`](../../modules/aspects/core/define-user.nix) | ✓ | Den's define-user battery, plus parity on nix-darwin, where users would otherwise get no home directory and stay hidden. Each user on a darwin host needs an explicit `uid`. |
 | [`core.facter`](../../modules/aspects/core/facter.nix) |  | Hardware detection on NixOS, from the host's nixos-facter report (see `host.facterReport`). `install-host` writes the report when it installs the host; until then, there's nothing to load. |
 | [`core.github-known-hosts`](../../modules/aspects/core/github-known-hosts.nix) |  | Trust GitHub's SSH host keys (see garden.githubHostKeys), so fetching from GitHub over SSH never stops at a prompt about an unknown host. |
-| [`core.hostname`](../../modules/aspects/core/hostname.nix) |  | Den's hostname battery, plus: |
+| [`core.hostname`](../../modules/aspects/core/hostname.nix) |  | Den's hostname battery, plus a formatted display name and a NixOS `networking.hostId` derived from the hostname. |
 | [`core.mdns`](../../modules/aspects/core/mdns.nix) |  | Make a NixOS host reachable as `<hostname>.local` on the LAN, and let it resolve other hosts' `.local` names. |
 | [`core.nix`](../../modules/aspects/core/nix.nix) |  | Turns on flakes, and lets any user add numtide's cache (`https://cache.numtide.com`) as a substituter. Nix doesn't use the cache unless you or a flake's `nixConfig` adds it. |
 | [`core.nixpkgs`](../../modules/aspects/core/nixpkgs.nix) |  | Applies this flake's overlays to nixpkgs on every host, and has Home Manager use the host's nixpkgs instead of its own. |

@@ -58,4 +58,4 @@ Terms used here are either Den's (defined as this repo uses them) or this repo's
 
 ### The flake itself
 
-**Meta-configuration**: Configuration of the flake itself (its helpers, dev shell, CI and formatting), as opposed to configuration of **Hosts** and **Users**. _Avoid_: infra, tooling
+**Meta-configuration**: Configuration of the flake itself (its helpers, dev shell, CI, and formatting), as opposed to configuration of **Hosts** and **Users**. _Avoid_: infra, tooling

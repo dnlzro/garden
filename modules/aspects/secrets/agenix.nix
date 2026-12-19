@@ -104,7 +104,7 @@ let
   inherit (garden.agenix) identityPath;
 
   pub = rootPath + "/.secrets/pub";
-  # NOTE: This is actually an identity, not a public key; it holds a credential
+  # NOTE: This is an identity, not a public key; it holds a credential
   # ID and the relying party ID, which are useless without the security key (and
   # its PIN). agenix-rekey warns about identities in the Nix store unless they
   # end in `.pub`.
