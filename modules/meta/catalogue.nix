@@ -1,14 +1,15 @@
-# The aspect catalogue: every aspect, with what it's for, and a page per Host
-# showing which aspects it and each of its Users get. Both are generated from
-# the aspects' descriptions, and written by `write-files` (the files
-# generator), so `nix flake check` fails if they're out of date.
+# The aspect catalogue: every aspect, with what it's for, a page per Host
+# showing which aspects it and each of its Users get, and a page of every
+# setting. They're generated from the aspects' descriptions and the settings'
+# declarations, and written by `write-files` (the files generator), so
+# `nix flake check` fails if they're out of date.
 #
 # The `aspect-descriptions` check fails if an aspect has no description.
 # Hosts' and Users' aspects don't need one, and aren't in the catalogue.
 #
-# Only aspects that this flake's own files define are listed, with the
-# descriptions written there, so nothing from Pleasance (like a Private
-# aspect's name) ends up in a generated file.
+# Only aspects and settings that this flake's own files define are listed,
+# with the descriptions written there, so nothing from Pleasance (like a
+# Private aspect's name) ends up in a generated file.
 {
   config,
   den,
@@ -44,22 +45,30 @@ let
         !isStructuralKey k
     );
 
-  # Every aspect in one definition, as `{ path; description; }`, read from the
-  # definition as written. `path` is the aspect's name, as a list.
-  aspectsIn =
-    path: value:
+  # What a definition sets, as written: the values inside its `mkMerge`s,
+  # `mkIf`s (whose condition holds), `mkOverride`s, and `mkOrder`s
+  contentsOf =
+    value:
     if value._type or null == "merge" then
-      lib.concatMap (aspectsIn path) value.contents
+      lib.concatMap contentsOf value.contents
     else if value._type or null == "if" then
-      lib.optionals value.condition (aspectsIn path value.content)
+      lib.optionals value.condition (contentsOf value.content)
     else if
       lib.elem (value._type or null) [
         "override"
         "order"
       ]
     then
-      aspectsIn path value.content
-    else if builtins.isAttrs value then
+      contentsOf value.content
+    else
+      [ value ];
+
+  # Every aspect in one definition, as `{ path; description; }`, read from the
+  # definition as written. `path` is the aspect's name, as a list.
+  aspectsIn = path: value: lib.concatMap (aspectsIn' path) (contentsOf value);
+  aspectsIn' =
+    path: value:
+    if builtins.isAttrs value then
       # A folder of Nested aspects, with nothing of its own, isn't one
       lib.optional (path != [ ] && !lib.all (k: isNested k value.${k}) (lib.attrNames value)) {
         inherit path;
@@ -154,6 +163,8 @@ let
     Every aspect in this flake, apart from the Hosts' and Users' own, with the first paragraph of its description. The full description is in the aspect's file. For which aspects each Host and User gets, see its page:
 
     ${lib.concatMapStrings (host: "- [`${host.name}`](${host.name}.md)\n") hosts}
+    For the settings that aspects take from each Host or User, see [Settings](settings.md).
+
     This page is generated from the aspects' descriptions (see [`modules/meta/catalogue.nix`](../../modules/meta/catalogue.nix)), so edit those, not this.
     ${lib.concatStrings (
       lib.mapAttrsToList (group: members: ''
@@ -224,6 +235,144 @@ let
         }| ${summary aspect} |"
       ) (lib.sort (a: b: a < b) (selected host))}
     '';
+
+  # The settings page: every setting that this flake's own files declare.
+  # They're found the way the settings walker (../den/schema/_settings-type.nix)
+  # finds them, but in each public definition as written, so Pleasance's are
+  # left out. That walker reads only `den.aspects`, so the Seeds (which take
+  # Home Manager options instead) have none.
+
+  # Keys that the settings walker skips: Den's structural keys, and, below the
+  # top level, Class names and Attributes
+  skipKey =
+    isRoot: k:
+    isStructuralKey k || (!isRoot && (config.den.classes ? ${k} || config.den.attributes ? ${k}));
+
+  # Every setting in one definition, as `{ aspect; path; option; }`. `aspect`
+  # is the declaring aspect's name, and `path` the setting's, as lists.
+  settingsIn =
+    path: value:
+    lib.concatMap (
+      value:
+      lib.optionals (builtins.isAttrs value) (
+        lib.optionals (path != [ ]) (optionsIn path [ ] (ownSettings (value.settings or { })))
+        ++ lib.concatLists (
+          lib.mapAttrsToList (
+            k: child: lib.optionals (!skipKey (path == [ ]) k) (settingsIn (path ++ [ k ]) child)
+          ) value
+        )
+      )
+    ) (contentsOf value);
+
+  # An aspect's `settings` can be a module, like `{ options = …; }`
+  ownSettings =
+    raw: if raw ? options || raw ? config || raw ? imports then raw.options or { } else raw;
+
+  optionsIn =
+    aspect: path: value:
+    if value._type or null == "option" then
+      [
+        {
+          inherit aspect;
+          path = aspect ++ path;
+          option = value;
+        }
+      ]
+    else if builtins.isAttrs value then
+      lib.concatLists (lib.mapAttrsToList (k: optionsIn aspect (path ++ [ k ])) value)
+    else
+      [ ];
+
+  settings = lib.sort (a: b: a.name < b.name) (
+    lib.concatMap (
+      def:
+      map (
+        setting:
+        setting
+        // {
+          name = lib.concatStringsSep "." setting.path;
+          aspectName = lib.concatStringsSep "." setting.aspect;
+          file = lib.removePrefix root def.file;
+          text = builtins.readFile def.file;
+        }
+      ) (settingsIn [ ] (def.value.aspects or { }))
+    ) (lib.filter (def: isPublic def.file) options.den.definitionsWithLocations)
+  );
+
+  # Hosts and Users share one settings type, so whether a setting is a Host's
+  # or a User's isn't in it. It's in the aspect: which of
+  # `host.settings.<aspect>` and `user.settings.<aspect>` its file reads.
+  setOn =
+    setting:
+    let
+      reads =
+        entity:
+        lib.any (end: lib.hasInfix "${entity}.settings.${setting.aspectName}${end}" setting.text) [
+          "."
+          ")"
+          ";"
+          " "
+          "\n"
+        ];
+    in
+    if reads "host" && reads "user" then
+      "Host and User"
+    else if reads "host" then
+      "Host"
+    else if reads "user" then
+      "User"
+    else
+      "Host or User";
+
+  # An option's default or example, as Markdown
+  render =
+    value:
+    if value._type or null == "literalMD" then
+      value.text
+    else if value._type or null == "literalExpression" then
+      "`${value.text}`"
+    else
+      "`${lib.generators.toPretty { multiline = false; } value}`";
+
+  defaultOf =
+    option:
+    if option ? defaultText then
+      render option.defaultText
+    else if option ? default then
+      render option.default
+    else
+      "none, required";
+
+  # GitHub's anchor for a setting's heading
+  anchor = setting: lib.toLower (lib.replaceStrings [ "." ] [ "" ] setting.name);
+
+  settingsPage = ''
+    ${header}
+    # Settings
+
+    Every [setting](../../README.md#settings) that this flake's aspects declare. A Host setting goes under `den.hosts.<system>.<host>.settings`, and a User setting under `den.users.<user>.settings`, at the setting's path. Hosts and Users share one settings type, so whether a setting is a Host's or a User's comes from its aspect: whether it reads it from `host.settings` or `user.settings`.
+
+    This page is generated from the settings' declarations (see [`modules/meta/catalogue.nix`](../../modules/meta/catalogue.nix)), so edit those, not this. The [aspect catalogue](README.md) lists the aspects themselves.
+
+    | Setting | Set on | Default |
+    | ------- | ------ | ------- |
+    ${lib.concatMapStringsSep "\n" (
+      setting:
+      "| [`${setting.name}`](#${anchor setting}) | ${setOn setting} | ${
+        lib.replaceStrings [ "|" ] [ "\\|" ] (defaultOf setting.option)
+      } |"
+    ) settings}
+    ${lib.concatMapStrings (setting: ''
+
+      ## `${setting.name}`
+
+      A ${setOn setting} setting, from [`${setting.aspectName}`](../../${setting.file}).
+
+      - Type: `${setting.option.type.description}`
+      - Default: ${defaultOf setting.option}
+      ${lib.optionalString (setting.option ? example) "- Example: ${render setting.option.example}\n"}
+      ${lib.trim (setting.option.description.text or setting.option.description or "No description yet.")}
+    '') settings}'';
 in
 {
   perSystem =
@@ -231,6 +380,7 @@ in
     lib.optionalAttrs (inputs ? files) {
       files.file = {
         "docs/catalogue/README.md".text = catalogue;
+        "docs/catalogue/settings.md".text = settingsPage;
       }
       // lib.listToAttrs (
         map (host: lib.nameValuePair "docs/catalogue/${host.name}.md" { text = hostPage host; }) hosts

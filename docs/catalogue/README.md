@@ -10,6 +10,8 @@ Every aspect in this flake, apart from the Hosts' and Users' own, with the first
 - [`rose`](rose.md)
 - [`rose-linux`](rose-linux.md)
 
+For the settings that aspects take from each Host or User, see [Settings](settings.md).
+
 This page is generated from the aspects' descriptions (see [`modules/meta/catalogue.nix`](../../modules/meta/catalogue.nix)), so edit those, not this.
 
 ## `apps`

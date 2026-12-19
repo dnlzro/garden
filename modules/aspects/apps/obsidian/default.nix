@@ -20,7 +20,9 @@ in
 
     settings.vaultsDirectory = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
+      # Required, but null by default, so the aspect can say where to set it
       default = null;
+      defaultText = lib.literalMD "none, required";
       example = "Documents/Obsidian";
       description = ''
         Directory that holds your Obsidian vaults, each directly inside it. A

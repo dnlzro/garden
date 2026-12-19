@@ -38,7 +38,9 @@ in
 
     settings.url = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
+      # Required, but null by default, so the aspect can say where to set it
       default = null;
+      defaultText = lib.literalMD "none, required";
       example = "https://github.com/me/nix-config.git";
       description = ''
         URL of the Git repo that comin pulls this flake from. Required on every

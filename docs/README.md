@@ -3,6 +3,7 @@
 ## Aspects
 
 - [Aspect catalogue](catalogue/README.md): every aspect, with what it's for, generated from their descriptions.
+- [Settings](catalogue/settings.md): every setting that aspects take from a Host or User, generated from their declarations.
 - Each Host's aspects, and which of them its Users get: [`aloe`](catalogue/aloe.md), [`dew`](catalogue/dew.md), [`rose`](catalogue/rose.md), and [`rose-linux`](catalogue/rose-linux.md).
 
 ## Terms
