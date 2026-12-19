@@ -38,7 +38,12 @@ in
     ];
 
     homeManager =
-      { config, user, ... }:
+      {
+        config,
+        pkgs,
+        user,
+        ...
+      }:
       let
         inherit (config.lib.file) mkSymlink;
 
@@ -56,6 +61,18 @@ in
           "appearance.json"
           "hotkeys.json"
         ];
+
+        linkVaults = pkgs.writeShellApplication {
+          name = "link-obsidian-vaults";
+          runtimeEnv = {
+            VAULTS_DIR = vaultsDir;
+            SHARED_DIR = sharedDir;
+            SHARED = shared;
+          };
+          # Home Manager's `run`, `warnEcho`, and so on
+          excludeShellChecks = [ "SC1091" ];
+          text = config.lib.bash.initHomeManagerLib + builtins.readFile ./link-vaults.bash;
+        };
       in
       {
         programs.obsidian.enable = true;
@@ -64,25 +81,7 @@ in
         xdg.configFile."obsidian-shared/hotkeys.json" = mkSymlink ./hotkeys.json;
 
         home.activation.linkObsidianVaults = config.lib.dag.entryAfter [ "linkGeneration" ] ''
-          shopt -s nullglob
-          for config in ${lib.escapeShellArg vaultsDir}/*/.obsidian; do
-            [[ -d "$config" ]] || continue
-            for name in ${lib.escapeShellArgs shared}; do
-              link="$config/$name"
-              target=${lib.escapeShellArg sharedDir}/"$name"
-
-              [[ "$(readlink "$link" 2>/dev/null)" == "$target" ]] && continue
-
-              if [[ -e "$link" && ! -L "$link" ]]; then
-                warnEcho "Not linking $link: it already exists. Move it aside to use the shared $name."
-                continue
-              fi
-
-              verboseEcho "Linking $link"
-              run ln -sfn "$target" "$link"
-            done
-          done
-          shopt -u nullglob
+          ${lib.getExe linkVaults}
         '';
       };
   };

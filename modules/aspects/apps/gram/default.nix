@@ -45,10 +45,26 @@
     # `~/.config/gram`, and Gram doesn't get it when opened from the Dock or
     # Finder. So a symlink is the only option.
     homeDarwin =
-      { config, lib, ... }:
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
       let
         library = "${config.home.homeDirectory}/Library/Application Support/Gram";
         data = "${config.xdg.dataHome}/gram";
+
+        moveData = pkgs.writeShellApplication {
+          name = "move-gram-data";
+          runtimeEnv = {
+            LIBRARY = library;
+            DATA = data;
+          };
+          # Home Manager's `run`, `errorEcho`, and so on
+          excludeShellChecks = [ "SC1091" ];
+          text = config.lib.bash.initHomeManagerLib + builtins.readFile ./move-data.bash;
+        };
       in
       {
         home.file."Library/Application Support/Gram".source = config.lib.file.mkOutOfStoreSymlink data;
@@ -59,21 +75,7 @@
         home.activation.moveGramData =
           lib.hm.dag.entryBefore [ "checkSymlinkTargets" "checkLinkTargets" ]
             ''
-              library=${lib.escapeShellArg library}
-              data=${lib.escapeShellArg data}
-
-              if [[ -d $library && ! -L $library ]]; then
-                if [[ -e $data ]]; then
-                  errorEcho "moveGramData: both $library and $data exist; merge them by hand, then remove $library"
-                  exit 1
-                fi
-                noteEcho "Moving $library to $data"
-                run mkdir -p "$(dirname "$data")"
-                run mv "$library" "$data"
-              fi
-              run mkdir -p "$data"
-
-              unset library data
+              ${lib.getExe moveData}
             '';
       };
 

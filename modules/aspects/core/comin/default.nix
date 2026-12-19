@@ -83,32 +83,12 @@ in
         userNames = lib.attrNames host.users;
         notifyUser = if lib.length userNames == 1 then lib.head userNames else config.system.primaryUser;
 
-        # comin runs its build and deploy hooks as root, with `COMIN_*`
-        # variables describing what happened, so this shows the notification
-        # as `notifyUser`.
+        # comin runs its build and deploy hooks as root, so this shows the
+        # notification as `notifyUser`.
         notify = pkgs.writeShellApplication {
           name = "comin-notify";
-          text = ''
-            sha=''${COMIN_GIT_SHA:-}
-            sha=''${sha:0:12}
-            subject=''${COMIN_GIT_MSG:-}
-            subject=''${subject%%$'\n'*}
-            case "''${COMIN_PHASE:-}/''${COMIN_STATUS:-}" in
-              deploy/done) message="Deployed $sha: $subject" ;;
-              deploy/failed) message="Deploying $sha failed: ''${COMIN_ERROR_MSG:-unknown error}" ;;
-              build/failed) message="Building $sha failed: ''${COMIN_ERROR_MSG:-unknown error}" ;;
-              nightly/failed) message="Nightly deploy failed: ''${COMIN_ERROR_MSG:-unknown error}" ;;
-              *) exit 0 ;;
-            esac
-
-            uid=$(/usr/bin/id -u ${lib.escapeShellArg notifyUser})
-            /bin/launchctl asuser "$uid" /usr/bin/sudo --user=${lib.escapeShellArg notifyUser} -- \
-              /usr/bin/osascript \
-              -e 'on run argv' \
-              -e 'display notification (item 2 of argv) with title (item 1 of argv)' \
-              -e 'end run' \
-              "comin" "$message" >/dev/null 2>&1 || true
-          '';
+          runtimeEnv.NOTIFY_USER = notifyUser;
+          text = builtins.readFile ./notify.bash;
         };
       in
       {

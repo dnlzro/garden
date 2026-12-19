@@ -373,31 +373,23 @@ in
           description = "Copy Traefik's wildcard certificate for Pangolin";
           wantedBy = [ "multi-user.target" ];
           after = [ "traefik.service" ];
-          path = [ pkgs.jq ];
-          serviceConfig.Type = "oneshot";
-          script = ''
-            if [[ ! -f ${traefikAcme} ]]; then
-              echo "Traefik has no certificates yet"
-              exit 0
-            fi
-            install -d -m 700 -o pangolin -g fossorial ${dirOf acmeCopy}
-            tmp=$(mktemp ${acmeCopy}.XXXXXX)
-            trap 'rm -f "$tmp"' EXIT
-            # Fails if the file is mid-write; Traefik's next write to it
-            # triggers this again
-            if ! jq -e --arg main ${apex} --arg wildcard '*.${apex}' '
-              [.[].Certificates[]? | select(.domain.main == $main and ((.domain.sans // []) | index($wildcard)))]
-              | first
-              | if . == null then error("no wildcard certificate yet") else . end
-              | {letsencrypt: {Certificates: [{domain: {main: $wildcard}, certificate, key}]}}
-            ' ${traefikAcme} >"$tmp"; then
-              echo "No wildcard certificate in ${traefikAcme} yet"
-              exit 0
-            fi
-            chown pangolin:fossorial "$tmp"
-            mv "$tmp" ${acmeCopy}
-            trap - EXIT
-          '';
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = lib.getExe (
+              pkgs.writeShellApplication {
+                name = "pangolin-acme-sync";
+                runtimeInputs = [ pkgs.jq ];
+                runtimeEnv = {
+                  TRAEFIK_ACME = traefikAcme;
+                  ACME_COPY = acmeCopy;
+                  DOMAIN = apex;
+                };
+                # jq programs use their own $variables
+                excludeShellChecks = [ "SC2016" ];
+                text = builtins.readFile ./acme-sync.bash;
+              }
+            );
+          };
         };
 
         # NixOS's Pangolin module gives Gerbil (Pangolin's tunnel server)

@@ -134,6 +134,7 @@ in
 
       homeDarwin =
         {
+          config,
           lib,
           pkgs,
           inputs',
@@ -153,52 +154,35 @@ in
 
           byApp = lib.groupBy (h: builtins.unsafeDiscardStringContext h.app) handlers;
 
-          # dutix prints its JSON report on stdout and its warnings on stderr,
-          # so only the report is collected.
-          setApp =
+          # One group of `dutix set` arguments per app, for ./file-handlers.bash
+          appArgs =
             _: group:
-            let
-              inherit ((builtins.head group)) app;
-              flagArgs = lib.concatLists (
-                lib.mapAttrsToList (flag: hs: [
-                  "--${flag}"
-                  (lib.concatMapStringsSep "," (h: h.value) hs)
-                ]) (lib.groupBy (h: h.flag) group)
-              );
-            in
-            ''
-              if report=$(run ${lib.getExe self'.packages.dutix} --output json set ${
-                lib.escapeShellArgs (
-                  [ app ]
-                  ++ flagArgs
-                  ++ [
-                    "--prune-others"
-                    "--yes"
-                  ]
-                )
-              }); then
-                fileHandlersReports+="$report"$'\n'
-              else
-                warnEcho ${lib.escapeShellArg "file-handlers: dutix failed for ${app}"}
-              fi
-            '';
+            [
+              "--"
+              (builtins.head group).app
+            ]
+            ++ lib.concatLists (
+              lib.mapAttrsToList (flag: hs: [
+                "--${flag}"
+                (lib.concatMapStringsSep "," (h: h.value) hs)
+              ]) (lib.groupBy (h: h.flag) group)
+            );
+
+          script = pkgs.writeShellApplication {
+            name = "file-handlers";
+            runtimeInputs = [
+              self'.packages.dutix
+              pkgs.jq
+            ];
+            runtimeEnv.SUMMARY = "${./summary.jq}";
+            # Home Manager's `run`, `warnEcho`, and so on
+            excludeShellChecks = [ "SC1091" ];
+            text = config.lib.bash.initHomeManagerLib + builtins.readFile ./file-handlers.bash;
+          };
         in
         {
           home.activation.file-handlers = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-            fileHandlersReports=""
-            ${lib.concatStrings (lib.mapAttrsToList setApp byApp)}
-            if [[ -v DRY_RUN ]]; then
-              printf '%s' "$fileHandlersReports"
-            elif [[ -n $fileHandlersReports ]]; then
-              if lines=$(${lib.getExe pkgs.jq} -rs -f ${./summary.jq} <<<"$fileHandlersReports"); then
-                {
-                  IFS= read -r line && [[ -n $line ]] && echo "$line"
-                  while IFS= read -r line; do warnEcho "$line"; done
-                } <<<"$lines"
-              else
-                warnEcho "file-handlers: could not summarize the dutix reports"
-              fi
-            fi
+            ${lib.getExe script} ${lib.escapeShellArgs (lib.concatLists (lib.mapAttrsToList appArgs byApp))}
           '';
         };
     };

@@ -58,106 +58,17 @@ let
     ];
     # jq programs use their own $variables
     excludeShellChecks = [ "SC2016" ];
-    text = ''
-      cd ${dataDir}
-      tmp=$(mktemp -d)
-      trap 'rm -rf "$tmp"' EXIT
-
-      link() {
-        local target=$1 link=$2
-        if [[ -e $link && ! -L $link ]]; then
-          echo "moving $link aside to $link.old" >&2
-          rm -rf "$link.old"
-          mv "$link" "$link.old"
-        fi
-        ln -sfn "$target" "$link"
-      }
-      link ${runtimeDir}/config.yaml config.yaml
-
-      ${
-        if cfg.environmentFile == null then
-          ''cp ${settingsFile} "$tmp/settings.yaml"''
-        else
-          ''envsubst -i ${settingsFile} -o "$tmp/settings.yaml"''
-      }
-      ${
-        if cfg.beeper.enable then
-          ''
-            if [[ ! -f beeper-config.yaml ]]; then
-              ${exe} bbctl config -o "$tmp/beeper.yaml" ${lib.escapeShellArg cfg.beeper.bridgeName}
-              install -m 600 "$tmp/beeper.yaml" beeper-config.yaml
-            fi
-            yq -y -s '.[0] * .[1]' beeper-config.yaml "$tmp/settings.yaml" >"$tmp/merged.yaml"
-          ''
-        else
-          ''
-            ${exe} -c "$tmp/example.yaml" -e >/dev/null
-            # `*` keeps keys from both sides, so drop the example's
-            # placeholder entries first
-            yq -y -s '
-              (
-                .[0]
-                | .bridge.permissions = {}
-                | .double_puppet.servers = {}
-                | .double_puppet.secrets = {}
-              ) * .[1]
-            ' "$tmp/example.yaml" "$tmp/settings.yaml" >"$tmp/merged.yaml"
-          ''
-      }
-
-      cp "$tmp/merged.yaml" "$tmp/generated.yaml"
-      if ${lib.boolToString (!cfg.beeper.enable)} || grep -q ': generate$' "$tmp/merged.yaml"; then
-        ${exe} -c "$tmp/generated.yaml" -g -r "$tmp/registration.yaml" >/dev/null
-      fi
-
-      [[ -f generated-secrets.yaml ]] || echo '{}' >generated-secrets.yaml
-      yq -y -s '
-        .[0] as $merged | .[1] as $generated | .[2] as $old
-        | reduce ($merged | paths(type == "string" and . == "generate")) as $path
-            ($old; setpath($path; ($old | getpath($path)) // ($generated | getpath($path))))
-      ' "$tmp/merged.yaml" "$tmp/generated.yaml" generated-secrets.yaml >"$tmp/secrets.yaml"
-      mv "$tmp/secrets.yaml" generated-secrets.yaml
-
-      yq -y -s '
-        .[0] as $merged | .[1] as $secrets
-        | reduce ($merged | paths(type == "string" and . == "generate")) as $path
-            ($merged; setpath($path; $secrets | getpath($path)))
-      ' "$tmp/merged.yaml" generated-secrets.yaml >"$tmp/config.yaml"
-
-      ${lib.optionalString (!cfg.beeper.enable) ''
-        old=registration.yaml
-        [[ -f $old ]] || old=$tmp/registration.yaml
-        yq -y -s '
-          .[0] + (.[1] | {as_token, hs_token, sender_localpart})
-        ' "$tmp/registration.yaml" "$old" >"$tmp/registration.new.yaml"
-        install -m 640 "$tmp/registration.new.yaml" registration.yaml
-
-        yq -y -s '
-          .[1] as $registration
-          | .[0]
-          | .appservice.as_token = $registration.as_token
-          | .appservice.hs_token = $registration.hs_token
-        ' "$tmp/config.yaml" registration.yaml >"$tmp/config.new.yaml"
-        mv "$tmp/config.new.yaml" "$tmp/config.yaml"
-      ''}
-      ${lib.optionalString (cfg.carddav.file != null) ''
-        # The bridge encrypts the password with its own key in carddav.key, so
-        # this has to happen on the host
-        account=$CREDENTIALS_DIRECTORY/carddav
-        mapfile -t flags < <(yq -r '
-          to_entries[]
-          | select((.key | IN("email", "url", "username", "password")) and (.value // "") != "")
-          | "--\(.key)", (.value | tostring)
-        ' "$account")
-        ${exe} carddav-setup "''${flags[@]}" >"$tmp/carddav.json"
-        yq -y -s '
-          .[1] as $account | .[2] as $encrypted
-          | .[0] | .network.carddav += ($account | del(.password)) + $encrypted
-        ' "$tmp/config.yaml" "$account" "$tmp/carddav.json" >"$tmp/config.new.yaml"
-        mv "$tmp/config.new.yaml" "$tmp/config.yaml"
-      ''}
-      install -m 600 "$tmp/config.yaml" ${runtimeDir}/config.yaml
-    '';
+    runtimeEnv = {
+      DATA_DIR = dataDir;
+      RUNTIME_DIR = runtimeDir;
+      SETTINGS_FILE = settingsFile;
+      SUBSTITUTE = lib.boolToString (cfg.environmentFile != null);
+      EXE = exe;
+      BEEPER = lib.boolToString cfg.beeper.enable;
+      BRIDGE_NAME = cfg.beeper.bridgeName;
+      CARDDAV = lib.boolToString (cfg.carddav.file != null);
+    };
+    text = builtins.readFile ./prepare.bash;
   };
 in
 {

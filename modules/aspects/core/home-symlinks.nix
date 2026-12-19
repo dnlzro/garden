@@ -135,9 +135,6 @@ let
           lib.unique
         ];
 
-        q = lib.escapeShellArg;
-        bashAssoc = f: lib.concatMapStringsSep " " (l: "[${q l.link}]=${q (f l)}") links;
-
         links = map (f: {
           link = "${cfg.flakeDirectory}/${f.rel}";
           target = "${cfg.privateDirectory}/${f.rel}";
@@ -150,42 +147,6 @@ let
         # private files are turned off, or after a rollback.
         manifestName = "home-symlinks-private-links";
         manifest = pkgs.writeText manifestName (lib.concatMapStrings (l: "${l.link}\t${l.target}\n") links);
-
-        # `home.checkouts` only exists when core.checkouts is included. See
-        # "Installing new hosts" in the description for what a missing
-        # checkout means.
-        checkoutPaths = map (c: c.path) (lib.attrValues (config.home.checkouts or { }));
-
-        pendingCheckoutFn = ''
-          pendingCheckout() {
-            local checkout
-            for checkout in ${lib.escapeShellArgs checkoutPaths}; do
-              if [[ ("$1" == "$checkout" || "$1" == "$checkout"/*) && ! -e "$checkout" ]]; then
-                printf '%s\n' "$checkout"
-                return 0
-              fi
-            done
-            return 1
-          }
-        '';
-
-        prelude = ''
-          ${pendingCheckoutFn}
-          flakeDir=${q cfg.flakeDirectory}
-          declare -A wantedLinks=(${bashAssoc (l: l.target)})
-
-          declare -A ownedLinks=()
-          oldManifest="''${oldGenPath:-}/${manifestName}"
-          if [[ -n "''${oldGenPath:-}" && -f "$oldManifest" ]]; then
-            while IFS=$'\t' read -r link target; do
-              ownedLinks["$link"]="$target"
-            done < "$oldManifest"
-          fi
-
-          isOwnedLink() {
-            [[ -L "$1" && "$(readlink "$1")" == "''${ownedLinks[$1]:-}" ]]
-          }
-        '';
 
         excludeLines = map (f: "/${lib.escape [ "\\" "*" "?" "[" ] f.rel}") privateFiles;
         excludeBlock = pkgs.writeText "home-symlinks-exclude" (
@@ -204,6 +165,27 @@ let
             nhFlake
           else
             null;
+
+        # The activation steps below, in ./home-symlinks.bash
+        script = pkgs.writeShellApplication {
+          name = "home-symlinks";
+          runtimeInputs = [ pkgs.git ];
+          runtimeEnv = {
+            FLAKE_DIR = cfg.flakeDirectory;
+            # `home.checkouts` only exists when core.checkouts is included. See
+            # "Installing new hosts" in the description for what a missing
+            # checkout means.
+            CHECKOUTS = map (c: c.path) (lib.attrValues (config.home.checkouts or { }));
+            WANTED_LINKS = lib.listToAttrs (map (l: lib.nameValuePair l.link l.target) links);
+            PRIVATE_INITIALS = lib.listToAttrs (map (l: lib.nameValuePair l.link "${l.initial}") links);
+            EXCLUDE_BLOCK = excludeBlock;
+            MANIFEST_NAME = manifestName;
+            STORE_DIR = builtins.storeDir;
+          };
+          # Home Manager's `run`, `errorEcho`, and so on
+          excludeShellChecks = [ "SC1091" ];
+          text = config.lib.bash.initHomeManagerLib + builtins.readFile ./home-symlinks.bash;
+        };
       in
       {
         options.home.flakeDirectory = lib.mkOption {
@@ -269,32 +251,7 @@ let
           # files already exist
           home.activation.preparePrivateFiles = lib.mkIf (links != [ ]) (
             lib.hm.dag.entryBefore [ "checkSymlinkTargets" ] ''
-              ${prelude}
-              declare -A privateInitials=(${bashAssoc (l: "${l.initial}")})
-              privateErrors=0
-
-              for link in "''${!wantedLinks[@]}"; do
-                target="''${wantedLinks[$link]}"
-
-                if [[ -e "$link" || -L "$link" ]] && ! isOwnedLink "$link"; then
-                  errorEcho "preparePrivateFiles: $link already exists and isn't a private link, refusing to replace it"
-                  privateErrors=1
-                  continue
-                fi
-
-                if checkout=$(pendingCheckout "$target"); then
-                  warnEcho "preparePrivateFiles: $checkout isn't cloned yet, so $target isn't created"
-                elif [[ ! -e "$target" ]]; then
-                  noteEcho "Creating private file $target"
-                  run mkdir -p "$(dirname "$target")"
-                  run install -m 644 "''${privateInitials[$link]}" "$target"
-                fi
-              done
-
-              if [[ $privateErrors -ne 0 ]]; then
-                exit 1
-              fi
-              unset privateErrors
+              ${lib.getExe script} prepare "''${oldGenPath:-}"
             ''
           );
 
@@ -305,113 +262,18 @@ let
           # Always runs (even with private files turned off) so links from the
           # previous generation get cleaned up
           home.activation.linkPrivateFiles = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-            ${prelude}
-
-            linkPrivateFiles() {
-              if checkout=$(pendingCheckout "$flakeDir"); then
-                if [[ ''${#wantedLinks[@]} -gt 0 ]]; then
-                  warnEcho "linkPrivateFiles: $checkout isn't cloned yet, so its private links are made on the next switch"
-                fi
-                return
-              fi
-
-              # Remove the previous generation's links that are no longer
-              # wanted, or now want a new target (e.g., after the private
-              # directory moved). isOwnedLink skips any link changed by hand.
-              for link in "''${!ownedLinks[@]}"; do
-                [[ "''${wantedLinks[$link]:-}" == "''${ownedLinks[$link]}" ]] && continue
-                if isOwnedLink "$link"; then
-                  verboseEcho "Removing old private link $link"
-                  run rm "$link"
-                fi
-              done
-
-              # Ignore the links before creating them, so version control never
-              # snapshots them
-              if exclude="$(${lib.getExe pkgs.git} -C "$flakeDir" rev-parse --path-format=absolute --git-path info/exclude 2>/dev/null)"; then
-                excludeTmp="$(mktemp)"
-                if [[ -f "$exclude" ]]; then
-                  sed '/^# BEGIN home-symlinks/,/^# END home-symlinks/d' "$exclude" > "$excludeTmp"
-                fi
-                cat ${excludeBlock} >> "$excludeTmp"
-                if ! cmp -s "$excludeTmp" "$exclude"; then
-                  run mkdir -p "$(dirname "$exclude")"
-                  run cp "$excludeTmp" "$exclude"
-                fi
-                rm "$excludeTmp"
-              elif [[ ''${#wantedLinks[@]} -gt 0 ]]; then
-                warnEcho "linkPrivateFiles: $flakeDir is not a Git repo, so private links won't be ignored"
-              fi
-
-              for link in "''${!wantedLinks[@]}"; do
-                target="''${wantedLinks[$link]}"
-                if [[ "$(readlink "$link" 2>/dev/null)" != "$target" ]]; then
-                  run mkdir -p "$(dirname "$link")"
-                  run ln -sfn "$target" "$link"
-                fi
-              done
-            }
-
-            linkPrivateFiles
-            unset -f linkPrivateFiles pendingCheckout isOwnedLink
-            unset wantedLinks ownedLinks
+            ${lib.getExe script} link "''${oldGenPath:-}"
           '';
 
           # mkOutOfStoreSymlink can't check its target, which is just a string
           # at eval time, so this fails the switch on any dangling link in the
           # new generation.
-          home.activation.checkSymlinkTargets = config.lib.dag.entryBefore [ "checkLinkTargets" ] (
-            let
-              storeDir = lib.escapeShellArg builtins.storeDir;
-              check = pkgs.writeShellScript "check-symlink-targets" ''
-                ${config.lib.bash.initHomeManagerLib}
-
-                ${pendingCheckoutFn}
-                newGenFiles="$1"
-                exitCode=0
-                declare -A pending=()
-
-                while IFS= read -r -d "" link; do
-                  target="$(readlink "$link")"
-
-                  # mkOutOfStoreSymlink builds a store path that is _itself_ a
-                  # symlink to the real target, so we must resolve one extra
-                  # level
-                  if [[ "$target" == ${storeDir}/* && -L "$target" ]]; then
-                    resolved="$(readlink "$target")"
-                    case "$resolved" in
-                      # Store-internal symlinks are valid by closure, so only
-                      # follow links that point outside the store
-                      ${storeDir}/*) ;;
-                      *) target="$resolved" ;;
-                    esac
-                  fi
-
-                  # -e follows symlinks, so this catches broken chains at any
-                  # depth
-                  if [[ -e "$target" ]]; then
-                    continue
-                  fi
-                  if checkout=$(pendingCheckout "$target"); then
-                    pending["$checkout"]=1
-                    continue
-                  fi
-                  errorEcho "checkSymlinkTargets: dangling link ''${link#"$newGenFiles"/} → $target"
-                  exitCode=1
-                done < <(find "$newGenFiles" -type l -print0)
-
-                for checkout in "''${!pending[@]}"; do
-                  warnEcho "checkSymlinkTargets: $checkout isn't cloned yet, so links into it won't work until it is (see home.checkouts)"
-                done
-
-                exit $exitCode
+          home.activation.checkSymlinkTargets =
+            config.lib.dag.entryBefore [ "checkLinkTargets" ]
+              # NOTE: newGenPath points at the generation that _will_ be linked
+              ''
+                ${lib.getExe script} check "$(readlink -e "$newGenPath/home-files")" || exit 1
               '';
-            in
-            # NOTE: newGenPath points at the generation that _will_ be linked
-            ''
-              bash ${check} "$(readlink -e "$newGenPath/home-files")" || exit 1
-            ''
-          );
         };
       };
   };

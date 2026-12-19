@@ -261,6 +261,7 @@ let
         config,
         lib,
         osConfig,
+        pkgs,
         self',
         ...
       }:
@@ -282,9 +283,10 @@ let
           inherit generators;
         };
 
-        home.activation.checkAgenixTargets = lib.hm.dag.entryBefore [ "writeBoundary" ] (
-          checkTargets config.age
-        );
+        home.activation.checkAgenixTargets = lib.hm.dag.entryBefore [ "writeBoundary" ] (checkTargets {
+          cfg = config.age;
+          inherit config pkgs;
+        });
       };
   };
 
@@ -296,45 +298,36 @@ let
   # false`) can't be told apart from a file that was there before, so it will be
   # overwritten silently.
   checkTargets =
-    cfg:
+    {
+      cfg,
+      config,
+      pkgs,
+    }:
     let
-      # NOTE: `secretsDir` is a shell expression, such as
-      # `${XDG_RUNTIME_DIR}/agenix`. It's left unescaped, so it expands at
-      # activation, just like in agenix's own script.
       linkedSecrets = lib.filter (s: s.enable && s.symlink && s.path != "${cfg.secretsDir}/${s.name}") (
         lib.attrValues cfg.secrets
       );
+      args = s: ''${lib.escapeShellArg s.name} "${s.path}" "${cfg.secretsDir}/${s.name}"'';
+      script = pkgs.writeShellApplication {
+        name = "check-agenix-targets";
+        # Home Manager's `errorEcho`
+        excludeShellChecks = [ "SC1091" ];
+        text = config.lib.bash.initHomeManagerLib + builtins.readFile ./agenix-check-targets.bash;
+      };
     in
+    # NOTE: `secretsDir` is a shell expression, such as
+    # `${XDG_RUNTIME_DIR}/agenix`, and so may be a secret's `path`. They're
+    # left unescaped, so they expand here at activation, just like in agenix's
+    # own script.
+    #
+    # agenix's systemd user service gets XDG_RUNTIME_DIR from systemd, but Home
+    # Manager's NixOS service may not have it. On macOS, `secretsDir` doesn't
+    # use it.
     ''
-      checkAgenixTargets() {
-        # agenix's systemd user service gets this from systemd, but Home
-        # Manager's NixOS service may not have it. On macOS, `secretsDir`
-        # doesn't use it.
-        local XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$UID}"
-        local target expected collisions=()
-
-        ${lib.concatMapStrings (s: ''
-          target="${s.path}"
-          expected="${cfg.secretsDir}/${s.name}"
-          if [[ -L "$target" ]]; then
-            if [[ "$(readlink -- "$target")" != "$expected" ]]; then
-              collisions+=("Existing link '$target' would be clobbered by agenix secret '${s.name}'")
-            fi
-          elif [[ -e "$target" ]]; then
-            collisions+=("Existing file '$target' would be clobbered by agenix secret '${s.name}'")
-          fi
-        '') linkedSecrets}
-
-        if [[ ''${#collisions[@]} -gt 0 ]]; then
-          errorEcho "Please move or delete the files below, then try again."
-          for collision in "''${collisions[@]}"; do
-            errorEcho "$collision"
-          done
-          exit 1
-        fi
-      }
-
-      checkAgenixTargets
+      (
+        XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$UID}"
+        ${lib.getExe script} ${lib.concatMapStringsSep " " args linkedSecrets}
+      )
     '';
 
   # Fails activation if the host's identity is missing or isn't the one its
@@ -346,31 +339,20 @@ let
       pkgs,
       hint ? "",
     }:
+    let
+      script = pkgs.writeShellApplication {
+        name = "check-agenix-identity";
+        runtimeInputs = [ pkgs.age ];
+        runtimeEnv = {
+          IDENTITY_PATH = identityPath;
+          EXPECTED_PUBKEY = lib.trim (builtins.readFile host.keys.age.pub);
+          HINT = hint;
+        };
+        text = builtins.readFile ./agenix-check-identity.bash;
+      };
+    in
     ''
-      checkAgenixIdentity() {
-        local expected=${lib.escapeShellArg (lib.trim (builtins.readFile host.keys.age.pub))}
-        local actual problem=""
-
-        if [[ ! -e ${identityPath} ]]; then
-          problem="is missing"
-        elif ! actual=$(${pkgs.age}/bin/age-keygen -y ${identityPath} 2>/dev/null); then
-          problem="isn't a valid age identity"
-        elif [[ "$actual" != "$expected" ]]; then
-          problem="doesn't match this host's public key"
-        fi
-
-        if [[ -n "$problem" ]]; then
-          printf >&2 '\e[1;31merror: agenix identity %s %s, aborting activation\e[0m\n' \
-            ${identityPath} "$problem"
-          printf >&2 'Without it, none of the secrets on this host can be decrypted. To install\n'
-          printf >&2 'it, see "Installing a host'\'''s key" in the secrets.agenix description\n'
-          printf >&2 '(modules/aspects/secrets/agenix.nix).\n'
-          ${lib.optionalString (hint != "") "printf >&2 '%s\\n' ${lib.escapeShellArg hint}"}
-          exit 1
-        fi
-      }
-
-      checkAgenixIdentity
+      ${lib.getExe script}
     '';
 in
 {
