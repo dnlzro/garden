@@ -8,11 +8,11 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "ardia-bin";
-  version = "0.2.51";
+  version = "0.2.52";
 
   src = fetchurl {
     url = "https://github.com/ardia-browser/ardia/releases/download/v${finalAttrs.version}/Ardia-${finalAttrs.version}.dmg";
-    hash = "sha256-hWR9nWSHdjNItRygKPOm9kYizq+MpJJtCV6EdLjPd5A=";
+    hash = "sha256-0cj98kfyyysnHJ4fOTcHhj3xvcOINlp/noslm8QofTU=";
   };
 
   nativeBuildInputs = [
