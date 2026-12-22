@@ -24,8 +24,8 @@ This page is generated from the aspects' descriptions and the metadata's declara
 | [`apps.ai.claude-code`](../../modules/aspects/apps/ai/claude-code.nix) | Claude Code, Anthropic's coding agent, from llm-agents. Its global instructions are the `AGENTS.md` in this aspect's folder. It uses the MCP servers Home Manager knows about, and has its bundled skills, Claude.ai connectors, and commit attribution turned off. |
 | [`apps.ai.opencode`](../../modules/aspects/apps/ai/opencode/default.nix) | OpenCode, a coding agent, from llm-agents. It runs Anthropic models through Claude Code, uses the MCP servers Home Manager knows about, and doesn't update itself. With Gram, it can read the editor's state (see `integrations.gram-opencode`). |
 | [`apps.ai.parakeet-mlx`](../../modules/aspects/apps/ai/parakeet-mlx.nix) | parakeet-mlx, for turning speech into text on Apple silicon, with Nvidia's Parakeet model built in, so it works offline. Run it as `pk`. |
-| [`apps.ai.skills`](../../modules/aspects/apps/ai/skills/default.nix) | Agent skill packs. Each nested aspect brings in one pack, through `seeds.agent-skills`, like `apps.ai.skills.mattpocock`. |
-| [`apps.ai.skills.mattpocock`](../../modules/aspects/apps/ai/skills/mattpocock.nix) | Matt Pocock's engineering and productivity skills, for every agent. |
+| [`apps.ai.skills`](../../modules/aspects/apps/ai/skills/default.nix) | Install agent skills globally, from the packs that aspects produce under the `agent-skills` Den attribute. |
+| [`apps.ai.skills.mattpocock`](../../modules/aspects/apps/ai/skills/mattpocock.nix) | Matt Pocock's engineering and productivity agent skills (`mattpocock/skills`). |
 | [`apps.ai.t3code`](../../modules/aspects/apps/ai/t3code/default.nix) | T3 Code, a desktop app for coding agents. Its settings are linked in place, and auto-updates and telemetry are turned off. |
 | [`apps.browsers.ardia`](../../modules/aspects/apps/browsers/ardia/default.nix) | Ardia, a Chromium browser with a sidebar, uBlock Origin, and a CLI for agents, with its bookmarks, policies, and settings. It can be pinned to the Dock (see `macos.dock-apps`) and opened for web links (see `macos.file-handlers`). |
 | [`apps.browsers.helium`](../../modules/aspects/apps/browsers/helium.nix) | Helium, a private Chromium browser. It can be pinned to the Dock (see `macos.dock-apps`) and opened for web links (see `macos.file-handlers`). |
@@ -40,6 +40,7 @@ This page is generated from the aspects' descriptions and the metadata's declara
 | [`apps.jj`](../../modules/aspects/apps/jj.nix) | Jujutsu (`jj`), a version-control tool that works on Git repos, with jjui. It uses your name and email from your `identity`, signs commits with your SSH key when you push them, and `jj push` runs the repo's pre-push hooks first. |
 | [`apps.mole`](../../modules/aspects/apps/mole.nix) | Mole, for cleaning up and checking on a Mac from the terminal. |
 | [`apps.nh`](../../modules/aspects/apps/nh.nix) | nh, a nicer front end for switching to a new configuration, pointed at your flake's checkout (`home.flakeDirectory`). |
+| [`apps.nixpkgs-track`](../../modules/aspects/apps/nixpkgs-track.nix) | nixpkgs-track, which shows the branches a nixpkgs pull request has reached. It can also save a list of pull requests to check later. |
 | [`apps.obsidian`](../../modules/aspects/apps/obsidian/default.nix) | Install Obsidian, with appearance and hotkeys shared by every vault directly under the directory in the user's `apps.obsidian.vaultsDirectory` setting (required). Each activation links every vault's `.obsidian/appearance.json` and `.obsidian/hotkeys.json` to the shared copies in `~/.config/obsidian-shared`, so a new vault gets them at the next switch. A vault that already has its own copy of a file keeps it, with a warning; move the file aside to use the shared one. |
 | [`apps.rift`](../../modules/aspects/apps/rift/default.nix) | Rift, a tiling window manager for macOS, started at sign-in, and restarted if it crashes. Its config is linked in place so you can edit it without a rebuild. |
 | [`apps.shell.direnv`](../../modules/aspects/apps/shell/direnv.nix) | direnv, with nix-direnv, so a project's dev shell loads when you `cd` into it, and stays cached. It's quiet about it, and Git ignores `.envrc` and `.direnv`. |
@@ -53,15 +54,17 @@ This page is generated from the aspects' descriptions and the metadata's declara
 
 | Aspect | What it's for |
 | ------ | ------------- |
+| [`core.checkouts`](../../modules/aspects/core/checkouts.nix) | Clone repos into place, if they aren't there yet: |
 | [`core.comin`](../../modules/aspects/core/comin/default.nix) | Pull-based deploys with comin (https://github.com/nlewo/comin). |
 | [`core.comin.nightly`](../../modules/aspects/core/comin/nightly.nix) | Runs comin only overnight. Include it instead of core.comin on hosts that shouldn't fetch, evaluate, or switch while you're using them (i.e., interactive, graphical environments). |
 | [`core.define-user`](../../modules/aspects/core/define-user.nix) | Den's define-user battery, plus parity on nix-darwin, where users would otherwise get no home directory and stay hidden. Each user on a darwin host needs an explicit `uid`. |
 | [`core.facter`](../../modules/aspects/core/facter.nix) | Hardware detection on NixOS, from the host's nixos-facter report (see `host.facterReport`). `install-host` writes the report when it installs the host; until then, there's nothing to load. |
 | [`core.github-known-hosts`](../../modules/aspects/core/github-known-hosts.nix) | Trust GitHub's SSH host keys (see garden.githubHostKeys), so fetching from GitHub over SSH never stops at a prompt about an unknown host. |
+| [`core.home-symlinks`](../../modules/aspects/core/home-symlinks.nix) | Link dotfiles to their copies in your local flake checkout, like GNU Stow, so you can edit them without a rebuild. |
 | [`core.hostname`](../../modules/aspects/core/hostname.nix) | Den's hostname battery, plus a formatted display name and a NixOS `networking.hostId` derived from the hostname. |
 | [`core.mdns`](../../modules/aspects/core/mdns.nix) | Make a NixOS host reachable as `<hostname>.local` on the LAN, and let it resolve other hosts' `.local` names. |
 | [`core.nix`](../../modules/aspects/core/nix.nix) | Turns on flakes, and lets any user add numtide's cache (`https://cache.numtide.com`) as a substituter. Nix doesn't use the cache unless you or a flake's `nixConfig` adds it. |
-| [`core.nixbuild`](../../modules/aspects/core/nixbuild/default.nix) | Send Linux builds to nixbuild.net. The host's `core.nixbuild.region` and `core.nixbuild.systems` settings choose the endpoint and which systems' builds go there. The nix-daemon signs in as root with `ssh-key.age`, so add `ssh-key.pub` to your nixbuild.net account. |
+| [`core.nixbuild`](../../modules/aspects/core/nixbuild/default.nix) | Send Linux builds to nixbuild.net. The host's `core.nixbuild.systems` setting chooses which systems' builds go there. The nix-daemon signs in as root with `ssh-key.age`, so add `ssh-key.pub` to your nixbuild.net account. |
 | [`core.nixpkgs`](../../modules/aspects/core/nixpkgs.nix) | Applies this flake's overlays to nixpkgs on every host, and has Home Manager use the host's nixpkgs instead of its own. |
 | [`core.oracle-cloud`](../../modules/aspects/core/oracle-cloud.nix) | Configure a NixOS host for its Oracle Cloud VM. `provision-oracle-cloud` creates a VM for every host that includes this aspect. |
 | [`core.pleasance-key`](../../modules/aspects/core/pleasance-key/default.nix) | A read-only deploy key for pleasance (see docs/pleasance.md), so that root can fetch it on any host (e.g., for `sudo nixos-rebuild`, or comin). Users still fetch it with their own SSH keys. |
@@ -89,6 +92,7 @@ This page is generated from the aspects' descriptions and the metadata's declara
 | [`macos.bennie`](../../modules/aspects/macos/bennie.nix) | Sets your wallpaper to a solid colour that follows light and dark mode, using bennie. It's applied when you switch, and only if you're signed in to the desktop; otherwise it waits for the next switch. |
 | [`macos.defaults`](../../modules/aspects/macos/defaults/default.nix) | macOS user defaults, with one nested aspect per area, such as `macos.defaults.dock`. |
 | [`macos.defaults.appearance`](../../modules/aspects/macos/defaults/appearance.nix) | macOS's look: light and dark mode switching on their own, a graphite accent, tinted icons, small sidebar icons, no wallpaper tint in windows, and scroll bars only while scrolling. |
+| [`macos.defaults.apply`](../../modules/aspects/macos/defaults/apply.nix) | Applies changes to macOS user defaults (`targets.darwin.defaults` and `targets.darwin.currentHostDefaults`) on switch, without logging out. |
 | [`macos.defaults.dock`](../../modules/aspects/macos/defaults/dock.nix) | The Dock: hidden until you need it, with no recent apps, a fixed size, and Spaces kept in the order you put them. |
 | [`macos.defaults.finder`](../../modules/aspects/macos/defaults/finder.nix) | Finder: every file extension shown, list view, folders first, searches in the current folder, and the path bar. It also stops leaving `.DS_Store` files on network and USB drives. |
 | [`macos.defaults.keyboard`](../../modules/aspects/macos/defaults/keyboard.nix) | The keyboard: a fast key repeat (instead of the accent pop-up), full keyboard navigation, no autocorrect, auto-capitalization, or smart punctuation, and the Globe (fn) key and dictation turned off. |
@@ -101,6 +105,7 @@ This page is generated from the aspects' descriptions and the metadata's declara
 | [`macos.dock-apps`](../../modules/aspects/macos/dock-apps.nix) | Pins the given aspects' apps to the macOS Dock. It replaces the whole list of pinned apps, so each switch unpins any app you pinned by hand. |
 | [`macos.file-handlers`](../../modules/aspects/macos/file-handlers/default.nix) | Makes the given aspects the macOS default handlers for the file types they support. |
 | [`macos.hushlogin`](../../modules/aspects/macos/hushlogin.nix) | Hides the "Last login" message when you open a terminal on a Mac. |
+| [`macos.launchd-env`](../../modules/aspects/macos/launchd-env.nix) | Sets environment variables in your launchd session, so GUI apps launched from Finder, Spotlight, or the Dock see them. Your shell environment doesn't reach those apps. |
 | [`macos.link-apps`](../../modules/aspects/macos/link-apps.nix) | Symlinks Home Manager's apps into `~/Applications/Home Manager Apps` instead of copying them, to save space. |
 | [`macos.pared`](../../modules/aspects/macos/pared.nix) | Installs Pared, which chooses which of macOS's AI features to keep. Every feature is off unless you turn it back on with `programs.pared.features.<name> = true`. |
 | [`macos.touchid-auth`](../../modules/aspects/macos/touchid-auth.nix) | Lets you approve `sudo` with Touch ID instead of your password, including inside tmux and screen. |
@@ -148,16 +153,6 @@ What an app aspect's app can open, as a function called with only
 | [`secrets.ssh-keys.hosts`](../../modules/aspects/secrets/ssh-keys/default.nix) | The part of `secrets.ssh-keys` for each host. Every host gets it through `den.schema.host.includes`, so you don't include it yourself. |
 | [`secrets.ssh-keys.users`](../../modules/aspects/secrets/ssh-keys/default.nix) | The part of `secrets.ssh-keys` for each user. Every user gets it through `den.schema.user.includes`, so you don't include it yourself. |
 
-## `seeds`
-
-| Aspect | What it's for |
-| ------ | ------------- |
-| [`seeds.agent-skills`](../../modules/aspects/seeds/agent-skills.nix) | Install agent skills globally, from the packs that aspects emit under the `agent-skills` Den attribute. |
-| [`seeds.apply-macos-defaults`](../../modules/aspects/seeds/apply-macos-defaults.nix) | Applies changes to macOS user defaults (`targets.darwin.defaults` and `targets.darwin.currentHostDefaults`) on switch, without logging out. |
-| [`seeds.checkouts`](../../modules/aspects/seeds/checkouts.nix) | Clone repos into place, if they aren't there yet. |
-| [`seeds.home-symlinks`](../../modules/aspects/seeds/home-symlinks.nix) | Link dotfiles to their copies in your local flake checkout, like GNU Stow, so you can edit them without a rebuild. |
-| [`seeds.launchd-env`](../../modules/aspects/seeds/launchd-env.nix) | Sets environment variables in your launchd session, so GUI apps launched from Finder, Spotlight, or the Dock see them. Your shell environment doesn't reach those apps. |
-
 ## `services`
 
 | Aspect | What it's for |
@@ -168,5 +163,5 @@ What an app aspect's app can open, as a function called with only
 | [`services.newt`](../../modules/aspects/services/newt/default.nix) | Runs Newt, which joins this host to Pangolin as a site, so Pangolin can reach the services the host lists in `pangolin-resources`. |
 | [`services.pangolin`](../../modules/aspects/services/pangolin/default.nix) | Runs Pangolin, with Traefik in front of it and a wildcard certificate for `garden.domains.anonymous`. It serves the sites, clients, and resources that `services.pangolin.fleet` gathers from the fleet. |
 | [`services.pangolin-cli`](../../modules/aspects/services/pangolin-cli/default.nix) | Pangolin's CLI (https://docs.pangolin.net/manage/clients/platforms/cli), connected as a machine client, so this host can reach private services (see pangolin-resources) without anyone signing in. |
-| [`services.pangolin.fleet`](../../modules/aspects/services/pangolin/fleet.nix) | What Pangolin's host gathers from the rest of the fleet: the Den attributes that hosts emit for Pangolin, and the policies that collect them from the hosts that belong to it (see the `pangolin` host option). |
+| [`services.pangolin.fleet`](../../modules/aspects/services/pangolin/fleet.nix) | What Pangolin's host gathers from the rest of the fleet: the Den attributes that hosts emit for Pangolin, and the policies that collect them from every host. |
 | [`services.pocket-id`](../../modules/aspects/services/pocket-id/default.nix) | Runs Pocket ID, which signs you in to other services with a passkey. Services on any host add themselves as clients through `pocket-id-clients`. |

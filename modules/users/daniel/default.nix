@@ -31,6 +31,7 @@ in
       apps.git
       apps.jj
       apps.nh
+      apps.nixpkgs-track
       apps.yt-dlp
     ]);
 
