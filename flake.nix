@@ -36,7 +36,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     declarative-runtime = {
-      url = "github:applicative-systems/declarative-runtime";
+      url = "github:dnlzro/declarative-runtime/dogfood";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     den = {

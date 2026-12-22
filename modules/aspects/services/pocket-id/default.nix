@@ -1,7 +1,6 @@
 {
   den,
   garden,
-  inputs,
   lib,
   ...
 }:
@@ -71,7 +70,8 @@ let
     };
 in
 {
-  flake-file.inputs.declarative-runtime.url = "github:applicative-systems/declarative-runtime";
+  # Same as in ../pangolin
+  flake-file.inputs.declarative-runtime.url = "github:dnlzro/declarative-runtime/dogfood";
 
   garden.optionalInputs.pleasance.leavesOut = [ "Pocket ID's Pangolin resource" ];
 
@@ -180,11 +180,7 @@ in
       in
       {
         imports = [
-          (import ./_runtime/module.nix {
-            inherit (inputs) declarative-runtime;
-            inherit (inputs.declarative-runtime.inputs) nix-tf-schema;
-            provider = self'.packages.terraform-provider-pocketid;
-          })
+          (garden.lib.requireInput "declarative-runtime" "services.pocket-id").nixosModules.pocket-id
         ];
 
         age.secrets = lib.mkMerge [

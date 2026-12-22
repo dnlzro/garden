@@ -1,7 +1,6 @@
 {
   den,
   garden,
-  inputs,
   lib,
   ...
 }:
@@ -14,7 +13,8 @@ let
   apex = garden.domains.anonymous."@";
 in
 {
-  flake-file.inputs.declarative-runtime.url = "github:applicative-systems/declarative-runtime";
+  # My fork, with the Pangolin and Pocket ID runtimes, until they're upstream
+  flake-file.inputs.declarative-runtime.url = "github:dnlzro/declarative-runtime/dogfood";
 
   den.aspects.services.pangolin = {
     description = ''
@@ -33,7 +33,6 @@ in
         pangolin-clients,
         pangolin-resources,
         pkgs,
-        self',
         ...
       }:
       let
@@ -121,11 +120,7 @@ in
       in
       {
         imports = [
-          (import ./_runtime/module.nix {
-            inherit (inputs) declarative-runtime;
-            inherit (inputs.declarative-runtime.inputs) nix-tf-schema;
-            provider = self'.packages.terraform-provider-pangolin;
-          })
+          (garden.lib.requireInput "declarative-runtime" "services.pangolin").nixosModules.pangolin
         ];
 
         services.pangolin = {
@@ -476,7 +471,7 @@ in
                 );
               message = ''
                 Pangolin ${config.services.pangolin.package.version} should include the fixes for:
-                - https://github.com/fosrl/pangolin/issues/4341: drop runtime.grantTokenActions (and the option itself from _runtime/module.nix)
+                - https://github.com/fosrl/pangolin/issues/4341: drop runtime.grantTokenActions (and the option itself from declarative-runtime)
                 - https://github.com/fosrl/pangolin/issues/4343: disable_private_http_placeholder now works; check whether settings.traefik.prefer_wildcard_cert is still needed
                 Then remove this assertion.
               '';

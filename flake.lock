@@ -176,15 +176,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1796384460,
-        "narHash": "sha256-pmsnANfeO9dekDBEiVYs3ge8OlzDj63I0gSz/ALrgxM=",
-        "owner": "applicative-systems",
+        "lastModified": 1797913485,
+        "narHash": "sha256-J3MG50YdKnPtOpdB4UqsJBdX4e7/WY6/dxivgj4rFXo=",
+        "owner": "dnlzro",
         "repo": "declarative-runtime",
-        "rev": "9b4b91bbf468115feb9685b9ba53808da1e5d019",
+        "rev": "e925461af735386684c7edb4b4e65496d0656407",
         "type": "github"
       },
       "original": {
-        "owner": "applicative-systems",
+        "owner": "dnlzro",
+        "ref": "dogfood",
         "repo": "declarative-runtime",
         "type": "github"
       }
