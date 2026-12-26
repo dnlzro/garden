@@ -49,13 +49,15 @@ in
     };
 
     os =
-      { host, ... }:
+      { host, pkgs, ... }:
       let
         inherit (host.settings.core.comin) url;
       in
       {
         services.comin = {
           enable = lib.mkDefault true;
+          # comin's modules expect an overlay to add it to `pkgs`
+          package = lib.mkDefault comin.packages.${pkgs.stdenv.hostPlatform.system}.comin;
           remotes = [
             {
               name = "origin";
