@@ -267,11 +267,11 @@
       },
       "locked": {
         "dir": "pkgs/firefox-addons",
-        "lastModified": 1798171359,
-        "narHash": "sha256-1RqIe9S60XSzEKCMxwzkfhLmXId6vwdvY7+IDrI4yOs=",
+        "lastModified": 1798257765,
+        "narHash": "sha256-FPDPYDoqLf9dgI4KdF4bC8UxRTcjbvARBmq6Pgyxgkg=",
         "owner": "rycee",
         "repo": "nur-expressions",
-        "rev": "eae51043545e96eb41f9bbb9348649ec91515eb3",
+        "rev": "c4da2830742fc9d94310ad306cb169c28056f6ce",
         "type": "gitlab"
       },
       "original": {
