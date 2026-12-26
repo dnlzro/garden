@@ -3,8 +3,21 @@
   ffmpeg,
   lib,
   nix-update-script,
-  python3Packages,
+  python3,
 }:
+let
+  # librosa needs scikit-learn, which needs narwhals. narwhals' tests pull in
+  # geos and fakeredis, whose own tests fail on macOS, and nothing here needs
+  # either one otherwise. Skipping narwhals' tests leaves them both out.
+  # TODO: Go back to plain python3Packages once those build on macOS again. For
+  # fakeredis, see https://github.com/NixOS/nixpkgs/issues/607050
+  python3Packages =
+    (python3.override {
+      packageOverrides = _final: prev: {
+        narwhals = prev.narwhals.overridePythonAttrs { doCheck = false; };
+      };
+    }).pkgs;
+in
 python3Packages.buildPythonApplication (finalAttrs: {
   pname = "parakeet-mlx";
   version = "0.8.2";
