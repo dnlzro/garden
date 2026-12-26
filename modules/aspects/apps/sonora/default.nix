@@ -11,7 +11,7 @@
     '';
 
     includes = with den.aspects; [
-      # Font is named in ./settings.json
+      # Font is named in ./settings.toml
       fonts.unifora
     ];
 
@@ -24,16 +24,13 @@
       }:
       let
         inherit (pkgs.stdenv.hostPlatform) isDarwin;
-        settings = config.lib.file.mkSymlink ./settings.json;
+        settings = config.lib.file.mkSymlink ./settings.toml;
       in
       {
         home.packages = [ self'.packages.sonora-bin ];
 
-        # TODO: Sonora's next release moves settings.json over to settings.toml
-        # (with some keys renamed) on its first launch, then renames the link
-        # out of the way. After that, link settings.toml instead.
-        home.file."Library/Application Support/sonora/settings.json" = lib.mkIf isDarwin settings;
-        xdg.configFile."sonora/settings.json" = lib.mkIf (!isDarwin) settings;
+        home.file."Library/Application Support/sonora/settings.toml" = lib.mkIf isDarwin settings;
+        xdg.configFile."sonora/settings.toml" = lib.mkIf (!isDarwin) settings;
       };
   };
 }

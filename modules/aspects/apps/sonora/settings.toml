@@ -1,0 +1,75 @@
+# Sonora keeps only the settings that differ from their defaults here.
+# See full configuration docs: https://sonorahq.org/docs/settings
+
+# Language, the first screen and how Sonora sits on the desktop
+[general]
+font = "Unifora"
+adaptive_menu = true
+tray_icon = false
+
+# How new releases are found and installed
+[updates]
+check = false
+install = false
+
+# Theme, icons and the shape of the interface
+[appearance]
+theme = "system"
+blur = false
+
+# The window frame and its controls
+[window]
+controls = false
+
+# Animation and frame rate
+[motion]
+pace = "quick"
+
+# The player bar
+[player_bar]
+layout = "compact"
+island = "fits"
+
+# The visualizer
+[visualizer]
+enabled = false
+
+# How tracks play
+[playback]
+skip_ai_music = true
+
+# Where lyrics come from and how they show
+[lyrics]
+sources = [
+  "Apple Music",
+  "Jellyfin",
+  "Local",
+  "LrcLib",
+  "Plex",
+  "Spotify",
+  "Subsonic",
+  "YouTube Music",
+]
+priority = [
+  "Local",
+  "Subsonic",
+  "Jellyfin",
+  "Plex",
+  "Spotify",
+  "YouTube Music",
+  "Apple Music",
+  "LrcLib",
+  "Kugou",
+  "NetEase",
+]
+
+# Spotify Connect
+[spotify]
+connect_name = "computer"
+
+# Keys chosen for shortcuts, by shortcut id. An empty list leaves one without a key
+[keybinds]
+song-next = ["cmd-right"]
+song-previous = ["cmd-left"]
+volume-down = ["cmd-down"]
+volume-up = ["cmd-up"]
