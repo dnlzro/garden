@@ -3,6 +3,8 @@
   den.hosts.aarch64-linux.dew.settings.core.comin.url = "https://github.com/dnlzro/garden.git";
 
   den.aspects.dew = {
+    description = "Oracle Cloud server (Pangolin, Pocket ID).";
+
     includes = with den.aspects; [
       roles.base
       roles.server

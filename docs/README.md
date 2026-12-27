@@ -1,5 +1,7 @@
 # Docs
 
+New to the flake? Start with the [README](../README.md), which walks through how it's laid out and how to add to it.
+
 ## Aspects
 
 - [Aspect catalogue](catalogue/README.md): every aspect, with what it's for, generated from their descriptions.

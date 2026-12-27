@@ -9,6 +9,8 @@
   };
 
   den.aspects.rose = {
+    description = "MacBook Air M1 (nix-darwin).";
+
     includes = with den.aspects; [
       roles.base
       roles.mac-workstation

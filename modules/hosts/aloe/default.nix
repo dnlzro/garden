@@ -9,6 +9,8 @@
   den.hosts.x86_64-linux.aloe.settings.core.comin.url = "https://github.com/dnlzro/garden.git";
 
   den.aspects.aloe = {
+    description = "Home server.";
+
     includes = with den.aspects; [
       roles.base
       roles.server
