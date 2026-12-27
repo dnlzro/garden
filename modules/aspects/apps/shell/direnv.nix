@@ -12,7 +12,11 @@
       programs = {
         direnv = {
           enable = true;
-          silent = true;
+
+          # Hide routine loading/export/cached-shell noise while still showing
+          # nix-direnv cache renewals, invalidations, and failures (errors
+          # bypass log_filter and are always shown).
+          config.global.log_filter = "^nix-direnv: (Renew|cache |Evaluating|Fallback)";
 
           enableFishIntegration = config.programs.fish.enable;
 
