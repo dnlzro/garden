@@ -1,8 +1,8 @@
 # Provision hosts as VMs on Oracle Cloud (see core.oracle-cloud).
 #
-# From the devshell, with your security key plugged in:
+# With your security key plugged in:
 #
-#   provision-oracle-cloud <host>
+#   nix run .#provision-oracle-cloud -- <host>
 #
 # After showing you the plan, it applies the OpenTofu configuration in
 # ./terraform.nix, which covers every Oracle host at once. If that creates a new
@@ -65,12 +65,5 @@ in
         };
         text = builtins.readFile ./provision-oracle-cloud.bash;
       };
-
-      devshells.default.commands = [
-        {
-          package = config.packages.provision-oracle-cloud;
-          help = "Provision VMs on Oracle Cloud, and install NixOS onto any new ones";
-        }
-      ];
     };
 }

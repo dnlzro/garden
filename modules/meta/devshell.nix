@@ -24,10 +24,28 @@
     { pkgs, ... }:
     {
       devshells = {
-        default.devshell = {
-          packages = with pkgs; [
+        default = {
+          devshell.packages = with pkgs; [
             nixd
             nh
+          ];
+
+          commands = [
+            {
+              name = "check";
+              help = "Run nix flake check";
+              command = ''exec nix flake check "$@"'';
+            }
+            {
+              name = "fmt";
+              help = "Format all files";
+              command = ''exec nix fmt "$@"'';
+            }
+            {
+              name = "write-flake";
+              help = "Regenerate flake.nix from flake-file.inputs";
+              command = ''exec nix run .#write-flake -- "$@"'';
+            }
           ];
         };
       };

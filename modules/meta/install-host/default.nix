@@ -44,12 +44,5 @@
         };
         text = selectHost + builtins.readFile ./install-host.bash;
       };
-
-      devshells.default.commands = [
-        {
-          package = config.packages.install-host;
-          help = "Install a NixOS host over SSH, with nixos-anywhere";
-        }
-      ];
     };
 }
