@@ -124,8 +124,14 @@
     }
   },
   "defaultModelSelection": {
-    "instanceId": "claudeAgent",
-    "model": "claude-opus-5-5"
+    "instanceId": "antigravity",
+    "model": "gemini-4-neon",
+    "options": [
+      {
+        "id": "thought_level",
+        "value": "medium"
+      }
+    ]
   },
   "projectSettingsFolded": true,
   "providerDisplayNamesMigrated": true,
