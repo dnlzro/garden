@@ -19,6 +19,7 @@
       services.newt
       services.corten-matrix
       services.dawarich
+      services.readeck
     ];
 
     nixos = {

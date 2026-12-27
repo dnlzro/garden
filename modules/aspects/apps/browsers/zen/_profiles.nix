@@ -70,6 +70,9 @@ in
           package = darkreader;
           privateBrowsing = true;
         }
+        {
+          package = readeck;
+        }
       ];
     };
     Shopping = {

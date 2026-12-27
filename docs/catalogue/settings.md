@@ -19,6 +19,7 @@ This page is generated from the settings' declarations (see [`modules/meta/catal
 | [`services.bookorbit.port`](#servicesbookorbitport) | Host | `3000` |
 | [`services.dawarich.port`](#servicesdawarichport) | Host | `3001` |
 | [`services.pocket-id.port`](#servicespocket-idport) | Host | `1411` |
+| [`services.readeck.port`](#servicesreadeckport) | Host | `8000` |
 
 ## `apps.obsidian.vaultsDirectory`
 
@@ -120,4 +121,14 @@ A Host setting, from [`services.pocket-id`](../../modules/aspects/services/pocke
 - Default: `1411`
 
 Port Pocket ID listens on, on 127.0.0.1. Pangolin serves it from this
+port too.
+
+## `services.readeck.port`
+
+A Host setting, from [`services.readeck`](../../modules/aspects/services/readeck/default.nix).
+
+- Type: `16 bit unsigned integer; between 0 and 65535 (both inclusive)`
+- Default: `8000`
+
+Port Readeck listens on, on 127.0.0.1. Pangolin serves it from this
 port too.
