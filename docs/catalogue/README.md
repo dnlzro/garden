@@ -48,6 +48,7 @@ This page is generated from the aspects' descriptions and the metadata's declara
 | [`apps.shell.fish`](../../modules/aspects/apps/shell/fish.nix) | The fish shell, without its greeting. To make it your login shell, also include `den.batteries.user-shell "fish"`. |
 | [`apps.shell.starship`](../../modules/aspects/apps/shell/starship/default.nix) | Starship, a shell prompt, with a transient prompt. Its config is linked in place so you can edit it without a rebuild. |
 | [`apps.sonora`](../../modules/aspects/apps/sonora/default.nix) | Sonora, a music streaming app. Its settings are linked in place, so you can edit them without a rebuild, and it brings the font they name. |
+| [`apps.sway`](../../modules/aspects/apps/sway/default.nix) | Sway, a tiling Wayland compositor for NixOS. Its config is linked in place so you can edit it without a rebuild. |
 | [`apps.vicinae`](../../modules/aspects/apps/vicinae/default.nix) | Vicinae, a launcher, with its server started at sign-in. Its settings and scripts are linked in place, so you can edit them without a rebuild, and it brings the font its settings name. |
 | [`apps.yt-dlp`](../../modules/aspects/apps/yt-dlp.nix) | yt-dlp, for downloading videos (as `yt`), with a plugin that gets past YouTube's bot checks. Downloads keep their metadata, chapters, and thumbnail, and never overwrite a file. |
 
@@ -70,6 +71,7 @@ This page is generated from the aspects' descriptions and the metadata's declara
 | [`core.oracle-cloud`](../../modules/aspects/core/oracle-cloud.nix) | Configure a NixOS host for its Oracle Cloud VM. `provision-oracle-cloud` creates a VM for every host that includes this aspect. |
 | [`core.pleasance-key`](../../modules/aspects/core/pleasance-key/default.nix) | A read-only deploy key for pleasance (see docs/pleasance.md), so that root can fetch it on any host (e.g., for `sudo nixos-rebuild`, or comin). Users still fetch it with their own SSH keys. |
 | [`core.sshd`](../../modules/aspects/core/sshd.nix) | Runs an SSH server on NixOS hosts, with password logins turned off. You log in as `root`, with the SSH key of any user in this flake. When the host runs Newt, you can also reach it through Pangolin. |
+| [`core.tuigreet`](../../modules/aspects/core/tuigreet.nix) | A terminal login greeter on NixOS, run by greetd. It discovers installed Wayland sessions and remembers the last user and session. |
 | [`core.xdg`](../../modules/aspects/core/xdg.nix) | Keep app-owned files in the XDG base directories instead of in dotfiles scattered across the home directory. |
 
 ## `fonts`
