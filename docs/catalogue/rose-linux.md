@@ -26,6 +26,7 @@ These are the aspects rose-linux gets, from its own aspect, its Roles, the Defau
 | [`apps.shell.direnv`](../../modules/aspects/apps/shell/direnv.nix) | ✓ | direnv, with nix-direnv, so a project's dev shell loads when you `cd` into it, and stays cached. It's quiet about it, and Git ignores `.envrc` and `.direnv`. |
 | [`apps.shell.fish`](../../modules/aspects/apps/shell/fish.nix) | ✓ | The fish shell, without its greeting. To make it your login shell, also include `den.batteries.user-shell "fish"`. |
 | [`apps.shell.starship`](../../modules/aspects/apps/shell/starship/default.nix) | ✓ | Starship, a shell prompt, with a transient prompt. Its config is linked in place so you can edit it without a rebuild. |
+| [`apps.sway`](../../modules/aspects/apps/sway/default.nix) |  | Sway, a tiling Wayland compositor for NixOS. Its config is linked in place so you can edit it without a rebuild. |
 | [`apps.yt-dlp`](../../modules/aspects/apps/yt-dlp.nix) | ✓ | yt-dlp, for downloading videos (as `yt`), with a plugin that gets past YouTube's bot checks. Downloads keep their metadata, chapters, and thumbnail, and never overwrite a file. |
 | [`core.checkouts`](../../modules/aspects/core/checkouts.nix) | ✓ | Clone repos into place, if they aren't there yet: |
 | [`core.define-user`](../../modules/aspects/core/define-user.nix) | ✓ | Den's define-user battery, plus parity on nix-darwin, where users would otherwise get no home directory and stay hidden. Each user on a darwin host needs an explicit `uid`. |
@@ -38,6 +39,7 @@ These are the aspects rose-linux gets, from its own aspect, its Roles, the Defau
 | [`core.nixpkgs`](../../modules/aspects/core/nixpkgs.nix) |  | Applies this flake's overlays to nixpkgs on every host, and has Home Manager use the host's nixpkgs instead of its own. |
 | [`core.pleasance-key`](../../modules/aspects/core/pleasance-key/default.nix) |  | A read-only deploy key for pleasance (see docs/pleasance.md), so that root can fetch it on any host (e.g., for `sudo nixos-rebuild`, or comin). Users still fetch it with their own SSH keys. |
 | [`core.sshd`](../../modules/aspects/core/sshd.nix) |  | Runs an SSH server on NixOS hosts, with password logins turned off. You log in as `root`, with the SSH key of any user in this flake. When the host runs Newt, you can also reach it through Pangolin. |
+| [`core.tuigreet`](../../modules/aspects/core/tuigreet.nix) |  | A terminal login greeter on NixOS, run by greetd. It discovers installed Wayland sessions and remembers the last user and session. |
 | [`core.xdg`](../../modules/aspects/core/xdg.nix) | ✓ | Keep app-owned files in the XDG base directories instead of in dotfiles scattered across the home directory. |
 | [`fonts.cultivar`](../../modules/aspects/fonts/cultivar.nix) | ✓ | Cultivar, a typeface made for developers. |
 | [`fonts.nerd-symbols`](../../modules/aspects/fonts/nerd-symbols.nix) | ✓ | Nerd Font symbols, as an icon-only font that apps fall back to, so no other font needs patching. |
@@ -45,6 +47,7 @@ These are the aspects rose-linux gets, from its own aspect, its Roles, the Defau
 | [`integrations.gram-opencode`](../../modules/aspects/integrations/gram-opencode.nix) | ✓ | Let OpenCode, started in Gram's terminal with fish, read Gram's open file and selection. Gram only saves selections when its `restore_on_startup` setting isn't `"empty_tab"`. |
 | [`macos.launchd-env`](../../modules/aspects/macos/launchd-env.nix) | ✓ | Sets environment variables in your launchd session, so GUI apps launched from Finder, Spotlight, or the Dock see them. Your shell environment doesn't reach those apps. |
 | [`roles.base`](../../modules/aspects/roles/base.nix) |  | The Base role, which nearly every host includes: Nix's own settings, nixpkgs with this flake's overlays, and hardware detection on NixOS. |
+| [`roles.linux-workstation`](../../modules/aspects/roles/linux-workstation.nix) |  | A NixOS machine that someone sits at, with the Sway window manager and tuigreet as its login greeter. |
 | [`secrets.agenix.hosts`](../../modules/aspects/secrets/agenix.nix) |  | The part of `secrets.agenix` for each host. Every host gets it through `den.schema.host.includes`, so you don't include it yourself. |
 | [`secrets.agenix.users`](../../modules/aspects/secrets/agenix.nix) | ✓ | The part of `secrets.agenix` for each user. Every user gets it through `den.schema.user.includes`, so you don't include it yourself. |
 | [`secrets.ssh-keys.fleet`](../../modules/aspects/secrets/ssh-keys/fleet.nix) |  | SSH trust across the fleet: the Den attributes that hosts and users emit their public SSH keys under, and the policies that collect them from every host and user. |

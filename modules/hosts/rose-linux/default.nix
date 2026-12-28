@@ -31,6 +31,7 @@ in
 
     includes = with den.aspects; [
       roles.base
+      roles.linux-workstation
       core.sshd
       core.mdns
       den.batteries.primary-user
