@@ -15,7 +15,7 @@ let
 
     - ssh-host-keys: secrets.ssh-keys.hosts emits each host's key.
       secrets.ssh-keys.hosts (known hosts, and logging into hosts without
-      users as root) and services.pangolin-cli read them.
+      users as root), apps.pangolin, and services.pangolin-cli read them.
     - ssh-user-keys: secrets.ssh-keys.users emits each user's key. core.sshd
       authorizes them for root.
 

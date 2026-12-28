@@ -15,7 +15,7 @@
       roles.base
       roles.mac-workstation
       core.nixbuild
-      services.pangolin-cli
+      apps.pangolin
     ];
   };
 }
