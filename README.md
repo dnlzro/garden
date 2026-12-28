@@ -42,7 +42,7 @@ Each host is named after a plant (see [Gardening](docs/gardening.md)).
 ## How a host is composed
 
 1. **Defaults** ([`modules/den/defaults.nix`](modules/den/defaults.nix)): `den.default` and `den.schema.{host,user}.includes` apply to every host/user.
-2. **Roles** ([`docs/roles.md`](docs/roles.md)): reusable bundles (`base`, `mac-workstation`, `server`).
+2. **Roles** ([`docs/roles.md`](docs/roles.md)): reusable bundles (`base`, `linux-workstation`, `mac-workstation`, `server`).
 3. **Host aspect**: `den.aspects.<host>` in `modules/hosts/<host>/default.nix`.
 4. **User aspects**: a user's own aspect in `modules/users/<user>/default.nix`, plus any host-specific overrides in `modules/users/<user>/<host>.nix`. Users with `den.batteries.host-aspects` also inherit Home Manager config from their host's aspects.
 5. **Settings & attributes**: aspects declare typed `settings` ([settings page](docs/catalogue/settings.md)) and communicate across hosts via Den attributes and policies (e.g., [`services/pangolin/fleet.nix`](modules/aspects/services/pangolin/fleet.nix), [`secrets/ssh-keys/fleet.nix`](modules/aspects/secrets/ssh-keys/fleet.nix)).
