@@ -19,29 +19,48 @@
       fonts.unifora
     ];
 
-    homeManager = { config, pkgs, ... }: {
-      home.packages = [ pkgs.gram ];
+    homeManager =
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
+      {
+        home.packages = [ pkgs.gram ];
 
-      home.sessionVariables = {
-        EDITOR = "${lib.getExe pkgs.gram} --wait";
-        VISUAL = "${lib.getExe pkgs.gram} --wait";
-      };
+        # Gram finds fonts by reading fontconfig's files itself, and NixOS's
+        # don't mention the user's profile
+        fonts.fontconfig.enable = lib.mkIf pkgs.stdenv.hostPlatform.isLinux true;
 
-      # Gram layers `settings.jsonc` over `global_settings.jsonc`, over its
-      # defaults. It never writes `global_settings.jsonc`, so Nix owns that
-      # file, and `settings.jsonc` stays editable.
-      xdg.configFile."gram/global_settings.jsonc".text = builtins.toJSON {
-        lsp = {
-          json-language-server.binary = {
-            path = lib.getExe pkgs.vscode-json-languageserver;
-            arguments = [ "--stdio" ];
+        # Gram's font cache only notices changes in folders it already lists, so
+        # it misses new fonts, which land in new store paths
+        home.activation.clearGramFontCache = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
+          lib.hm.dag.entryAfter [ "linkGeneration" "installPackages" ] ''
+            run rm -f ${lib.escapeShellArg "${config.xdg.cacheHome}/cosmic-text/fonts.cache"}
+          ''
+        );
+
+        home.sessionVariables = {
+          EDITOR = "${lib.getExe pkgs.gram} --wait";
+          VISUAL = "${lib.getExe pkgs.gram} --wait";
+        };
+
+        # Gram layers `settings.jsonc` over `global_settings.jsonc`, over its
+        # defaults. It never writes `global_settings.jsonc`, so Nix owns that
+        # file, and `settings.jsonc` stays editable.
+        xdg.configFile."gram/global_settings.jsonc".text = builtins.toJSON {
+          lsp = {
+            json-language-server.binary = {
+              path = lib.getExe pkgs.vscode-json-languageserver;
+              arguments = [ "--stdio" ];
+            };
           };
         };
-      };
 
-      xdg.configFile."gram/settings.jsonc" = config.lib.file.mkSymlink ./settings.jsonc;
-      xdg.configFile."gram/keymap.jsonc" = config.lib.file.mkSymlink ./keymap.jsonc;
-    };
+        xdg.configFile."gram/settings.jsonc" = config.lib.file.mkSymlink ./settings.jsonc;
+        xdg.configFile."gram/keymap.jsonc" = config.lib.file.mkSymlink ./keymap.jsonc;
+      };
 
     # Gram keeps its data (database, extensions, etc.) in `$XDG_DATA_HOME/gram`
     # on Linux, but `~/Library/Application Support/Gram` on macOS. Link the
