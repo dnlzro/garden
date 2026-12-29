@@ -90,16 +90,53 @@ for user in "${users[@]}"; do
 		die "there's no user named $user; create it first, so you can still sign in after switching"
 done
 
+# A host with core.impermanence whose disk isn't laid out for it yet
+lay_out=false
+if [[ $impermanence == true ]] && ! mountpoint -q /nix; then
+	lay_out=true
+	device=$(findmnt -nvo SOURCE /)
+	step "Making subvolumes for impermanence"
+	withTop "$device" makeSubvolumes persist cache
+	for name in persist cache; do
+		mkdir -p "/$name"
+		mountpoint -q "/$name" || mount -o "subvol=$name,compress=zstd:1" "$device" "/$name"
+	done
+fi
+
 step "Installing $host's agenix identity"
 installIdentity
 
 read -ra private_inputs <<<"$PRIVATE_INPUTS"
+stubs=()
+for input in "${private_inputs[@]}"; do
+	stubs+=(--override-input "$input" path:/var/empty)
+done
+
+# A switch would mount /nix and the kept state over files that the running
+# system is using, so this only sets up the next boot
+if [[ $lay_out == true ]]; then
+	step "Building $host"
+	build=$(mktemp -d)
+	(cd "$build" && "$rebuild" build --flake "$FLAKE#$host" --no-write-lock-file "${stubs[@]}")
+	system=$(readlink -f "$build/result")
+
+	step "Moving to the new subvolumes"
+	"$system/sw/bin/copy-state"
+	nix-env -p /nix/var/nix/profiles/system --set "$system"
+	withTop "$device" makeNixSubvolume
+	"$system/bin/switch-to-configuration" boot
+	rm -r "$build"
+
+	cat >&2 <<-EOF
+
+		Reboot now, since anything that changes before then may be lost. Sign in with
+		the password from $host's configuration, then run this again to finish.
+	EOF
+	exit
+fi
+
 if ((${#private_inputs[@]} > 0)); then
 	step "Switching to $host, without ${private_inputs[*]}"
-	stubs=()
-	for input in "${private_inputs[@]}"; do
-		stubs+=(--override-input "$input" path:/var/empty)
-	done
 	"$rebuild" switch --flake "$FLAKE#$host" --no-write-lock-file "${stubs[@]}"
 fi
 

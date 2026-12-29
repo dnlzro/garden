@@ -1,5 +1,6 @@
 {
   config,
+  den,
   garden,
   inputs,
   lib,
@@ -55,6 +56,9 @@ in
                 users=(${lib.escapeShellArgs (requiredUsers host)})
                 secret="$FLAKE/"${lib.escapeShellArg (relative host.keys.age.secret)}
                 pub="$FLAKE/"${lib.escapeShellArg (relative host.keys.age.pub)}
+                impermanence=${
+                  lib.boolToString (host.class == "nixos" && host.hasAspect den.aspects.core.impermanence)
+                }
                 identity_path=${lib.escapeShellArg host.keys.age.path}
                 ;;
             '') hosts}
@@ -69,6 +73,11 @@ in
         runtimeInputs = [
           pkgs.age
           config.packages.age-plugin-fido2prf-fixed
+        ]
+        ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+          pkgs.btrfs-progs
+          pkgs.e2fsprogs
+          pkgs.util-linux
         ];
         runtimeEnv = {
           FLAKE = "${self}";
@@ -76,7 +85,11 @@ in
           MASTER_IDENTITY = garden.agenix.masterIdentity;
           PRIVATE_INPUTS = lib.concatStringsSep " " cfg.privateInputs;
         };
-        text = selectHost + builtins.readFile ./bootstrap.bash;
+        text = selectHost + builtins.readFile ./impermanence.bash + builtins.readFile ./bootstrap.bash;
+      };
+
+      checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+        bootstrap-impermanence = pkgs.testers.runNixOSTest ./_test.nix;
       };
     };
 }

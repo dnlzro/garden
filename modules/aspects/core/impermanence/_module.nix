@@ -149,16 +149,28 @@ let
     text = builtins.readFile ./wipe-preview.bash;
   };
 
+  keptEnv.KEPT = lib.concatMap (entry: [
+    entry.path
+    entry.store
+  ]) kept;
+
+  copyState = pkgs.writeShellApplication {
+    name = "copy-state";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.util-linux
+    ];
+    runtimeEnv = keptEnv;
+    text = builtins.readFile ./copy-state.bash;
+  };
+
   checkHidden = pkgs.writeShellApplication {
     name = "check-hidden-state";
     runtimeInputs = [
       pkgs.coreutils
       pkgs.util-linux
     ];
-    runtimeEnv.KEPT = lib.concatMap (entry: [
-      entry.path
-      entry.store
-    ]) kept;
+    runtimeEnv = keptEnv;
     text = builtins.readFile ./check-hidden-state.bash;
   };
 in
@@ -270,7 +282,10 @@ in
 
     system.preSwitchChecks.impermanence = lib.getExe checkHidden;
 
-    environment.systemPackages = [ wipePreview ];
+    environment.systemPackages = [
+      copyState
+      wipePreview
+    ];
 
     boot.initrd.supportedFilesystems.btrfs = true;
     boot.initrd.systemd = {

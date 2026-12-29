@@ -24,7 +24,7 @@ done
 if ((${#hidden[@]} > 0)); then
 	printf >&2 '\e[1;31merror: these paths have data that is not kept yet, aborting activation\e[0m\n'
 	printf >&2 '  %s\n' "${hidden[@]}"
-	printf >&2 'Stop whatever uses each one, copy it over with "cp -a --reflink=auto", then\n'
+	printf >&2 'Stop whatever uses each one, run "copy-state" from the new system, then\n'
 	printf >&2 'switch again (see core.impermanence).\n'
 	exit 1
 fi

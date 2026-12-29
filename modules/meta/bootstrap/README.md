@@ -17,6 +17,8 @@ The script:
 
 Then, at sign-in, each user's checkouts (this flake and Pleasance) are cloned with their own SSH key (see `core.checkouts`).
 
+If the host includes `core.impermanence`, but its OS installer left `/nix` in the root filesystem, the script needs two runs. The first makes the `persist`, `cache`, and `nix` subvolumes, copies the host's state and `/nix` to them, and sets up the new system for the next boot. Reboot as soon as it asks, since later changes may be lost, then run it again to finish. The disk must be btrfs, with the root filesystem in a subvolume named `root`.
+
 It's safe to run again if it stops partway, or to replace the host's current identity.
 
 ## Notes

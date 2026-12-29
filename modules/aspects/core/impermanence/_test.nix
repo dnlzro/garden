@@ -178,5 +178,10 @@ in
             "echo 1 > /var/lib/kept/file",
         )
         assert "/var/lib/kept" in trial.fail("check-hidden-state 2>&1")
+
+    with subtest("copy-state copies it, with its owner and mode"):
+        trial.succeed("copy-state", "check-hidden-state")
+        trial.succeed("diff -r /var/lib/kept /persist/var/lib/kept")
+        assert trial.succeed("stat -c '%U %a' /persist/var/lib/kept").strip() == trial.succeed("stat -c '%U %a' /var/lib/kept").strip()
   '';
 }

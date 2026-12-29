@@ -12,6 +12,8 @@
    	--override-input pleasance path:/var/empty -- rose-linux
    ```
 
+5. When it asks you to, reboot. Sign in with the password that `daniel-password-hash.age` is the hash of, not the one from the first-boot wizard. Then run the same command again.
+
 See `modules/meta/bootstrap` for what the bootstrap does.
 
 ## Volume names

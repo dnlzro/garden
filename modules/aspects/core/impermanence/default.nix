@@ -90,8 +90,9 @@ let
       delete.
     - A switch fails if a path to keep already has files, but no copy in
       `/persist` or `/cache` yet, since keeping the path would hide those files.
-      Stop the service, copy the files over (`cp -a --reflink=auto`), then
-      switch again.
+      Stop the service, copy the files with `sudo copy-state`, then switch again.
+      If the host doesn't have `copy-state` yet, run `nixos-rebuild build`, then
+      `sudo ./result/sw/bin/copy-state`.
 
     ## Disk layout
 
