@@ -24,13 +24,19 @@ in
   den.aspects.apps.browsers.zen = {
     description = ''
       Zen, a Firefox browser, from its beta releases, with its add-ons,
-      bookmarks, keyboard shortcuts, policies, and profiles. The app is renamed to
-      just "Zen". It can be pinned to the Dock (see `macos.dock-apps`) and opened
-      for web links (see `macos.file-handlers`).
+      bookmarks, keyboard shortcuts, policies, and profiles. On macOS, the app is
+      renamed to just "Zen". It can be pinned to the Dock (see
+      `macos.dock-apps`) and opened for web links (see `macos.file-handlers`).
     '';
 
     homeManager =
-      { config, inputs', ... }:
+      {
+        config,
+        inputs',
+        lib,
+        pkgs,
+        ...
+      }:
       {
         imports = [
           inputs.zen-browser.homeModules.beta
@@ -47,7 +53,10 @@ in
 
         programs.zen-browser = {
           enable = true;
-          unwrappedPackage = zenPackage inputs';
+          # NOTE: On Linux, setting this would drop our policies, because Zen's
+          # module only adds them to its own package. Linux doesn't show the
+          # app's name anyway.
+          unwrappedPackage = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (zenPackage inputs');
         };
 
         home.file."${config.programs.zen-browser.configPath}/profiles.ini".force = true;
