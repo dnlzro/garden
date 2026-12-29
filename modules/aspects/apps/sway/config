@@ -157,6 +157,9 @@ bindsym --locked $mod+XF86MonBrightnessUp exec brightnessctl --device=kbd_backli
 # release, since the button is also the Touch ID sensor, which would unlock it.
 bindsym --release XF86PowerOff exec lock-screen
 
+# Lock before any sleep, including closing the lid
+exec lock-on-sleep
+
 # Screenshots (copied to clipboard)
 bindsym Print exec grim - | wl-copy
 bindsym $mod+Shift+s exec grim -g "$(slurp)" - | wl-copy
