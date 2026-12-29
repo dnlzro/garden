@@ -48,7 +48,7 @@ This page is generated from the aspects' descriptions and the metadata's declara
 | [`apps.shell.fish`](../../modules/aspects/apps/shell/fish.nix) | The fish shell, without its greeting. To make it your login shell, also include `den.batteries.user-shell "fish"`. |
 | [`apps.shell.starship`](../../modules/aspects/apps/shell/starship/default.nix) | Starship, a shell prompt, with a transient prompt. Its config is linked in place so you can edit it without a rebuild. |
 | [`apps.sonora`](../../modules/aspects/apps/sonora/default.nix) | Sonora, a music streaming app. Its settings are linked in place, so you can edit them without a rebuild, and it brings the font they name. |
-| [`apps.sway`](../../modules/aspects/apps/sway/default.nix) | Sway, a tiling Wayland compositor for NixOS. Its config is linked in place so you can edit it without a rebuild. It brings the cursor its config names. |
+| [`apps.sway`](../../modules/aspects/apps/sway/default.nix) | Sway, a tiling Wayland compositor for NixOS. Its config is linked in place so you can edit it without a rebuild. It brings the cursor and font its config names. |
 | [`apps.vicinae`](../../modules/aspects/apps/vicinae/default.nix) | Vicinae, a launcher, with its server started at sign-in. Its settings and scripts are linked in place, so you can edit them without a rebuild, and it brings the font its settings name. |
 | [`apps.yt-dlp`](../../modules/aspects/apps/yt-dlp.nix) | yt-dlp, for downloading videos (as `yt`), with a plugin that gets past YouTube's bot checks. Downloads keep their metadata, chapters, and thumbnail, and never overwrite a file. |
 
@@ -81,6 +81,7 @@ This page is generated from the aspects' descriptions and the metadata's declara
 | ------ | ------------- |
 | [`fonts.cultivar`](../../modules/aspects/fonts/cultivar.nix) | Cultivar, a typeface made for developers. |
 | [`fonts.nerd-symbols`](../../modules/aspects/fonts/nerd-symbols.nix) | Nerd Font symbols, as an icon-only font that apps fall back to, so no other font needs patching. |
+| [`fonts.system-ui`](../../modules/aspects/fonts/system-ui.nix) | Unifora as the system UI font on Linux: in GTK apps, and wherever an app or website asks for `system-ui`. The generic `sans-serif` is left alone. |
 | [`fonts.unifora`](../../modules/aspects/fonts/unifora.nix) | Unifora, a typeface. It isn't free to share, so Pleasance adds the font itself, and without Pleasance, this does nothing. |
 
 ## `integrations`

@@ -3,12 +3,15 @@
   den.aspects.apps.sway = {
     description = ''
       Sway, a tiling Wayland compositor for NixOS. Its config is linked in
-      place so you can edit it without a rebuild. It brings the cursor
+      place so you can edit it without a rebuild. It brings the cursor and font
       its config names.
     '';
 
-    # The cursor is named in ./config
-    includes = [ den.aspects.core.cursor ];
+    # The cursor and font are named in ./config
+    includes = with den.aspects; [
+      core.cursor
+      fonts.system-ui
+    ];
 
     nixos =
       { pkgs, ... }:
