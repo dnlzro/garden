@@ -47,6 +47,9 @@ seat * xcursor_theme macOS 28
 ### Key bindings
 # Basics
 bindsym $mod+Return exec $term
+# Quit the app (all its windows); the second half is for X11 apps
+bindsym $mod+q [app_id="__focused__"] kill; [class="__focused__"] kill
+# Close just this window
 bindsym $mod+Shift+q kill
 bindsym $mod+d exec $menu
 
