@@ -81,11 +81,11 @@
         "nuschtos-search": "nuschtos-search"
       },
       "locked": {
-        "lastModified": 1798407332,
-        "narHash": "sha256-LvKIcA2mnvRjb+kvc9p9O+3CPPfYoPE6IyYb9kQkNqs=",
+        "lastModified": 1798515299,
+        "narHash": "sha256-3PvsdVDz9a4db3xDSUa4E8o0Qukj1XkzYjBmcvJx9DY=",
         "owner": "aurora-silicon",
         "repo": "nixos-aurora",
-        "rev": "237b0c14da4a044c163801a143f6719f2a28400d",
+        "rev": "dca4b06b41b67e2b4e531fac464476a0535f8874",
         "type": "github"
       },
       "original": {
