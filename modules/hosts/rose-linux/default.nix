@@ -78,6 +78,10 @@ in
       # this is enabled)
       aurora.openssh.startAtBoot = true;
 
+      # Aurora leaves Touch ID off at login. ReGreet logs in through greetd,
+      # which uses the `login` PAM service.
+      security.pam.services.login.fprintAuth = true;
+
       system.stateVersion = "26.05";
     };
   };
