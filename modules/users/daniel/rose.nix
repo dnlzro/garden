@@ -16,7 +16,6 @@
       ])
       apps.aerospace
       apps.ai.parakeet-mlx
-      apps.ai.t3code
       apps.browsers.ardia
       apps.iina
       apps.mole

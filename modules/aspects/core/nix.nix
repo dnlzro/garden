@@ -24,9 +24,8 @@ in
 {
   den.aspects.core.nix = {
     description = ''
-      Turns on flakes, and lets any user add numtide's cache
-      (`https://cache.numtide.com`) as a substituter. Nix doesn't use the cache
-      unless you or a flake's `nixConfig` adds it.
+      Turns on flakes, and adds numtide's cache (`https://cache.numtide.com`)
+      as a substituter, so packages from llm-agents don't have to be built.
 
       Every night, Nix deletes generations older than 30 days at 04:30, then
       deduplicates the store at 05:00. You can't roll back to anything older.
@@ -40,7 +39,7 @@ in
             "flakes"
           ];
 
-          trusted-substituters = [ "https://cache.numtide.com" ];
+          substituters = [ "https://cache.numtide.com" ];
           trusted-public-keys = [
             "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
           ];

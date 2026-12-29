@@ -82,8 +82,8 @@
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
       inputs = {
+        bun2nix.inputs.nixpkgs.follows = "nixpkgs";
         flake-parts.follows = "flake-parts";
-        nixpkgs.follows = "nixpkgs";
       };
     };
     mattpocock-skills = {

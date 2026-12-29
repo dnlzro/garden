@@ -19,6 +19,7 @@ in
       apps.ai.claude-code
       apps.ai.opencode
       apps.ai.skills.mattpocock
+      apps.ai.t3code
       apps.browsers.zen
       apps.comma
       apps.ghostty
