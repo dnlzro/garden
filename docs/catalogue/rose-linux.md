@@ -46,7 +46,7 @@ These are the aspects rose-linux gets, from its own aspect, its Roles, the Defau
 | [`core.xdg`](../../modules/aspects/core/xdg.nix) | ✓ | Keep app-owned files in the XDG base directories instead of in dotfiles scattered across the home directory. |
 | [`fonts.cultivar`](../../modules/aspects/fonts/cultivar.nix) | ✓ | Cultivar, a typeface made for developers. |
 | [`fonts.nerd-symbols`](../../modules/aspects/fonts/nerd-symbols.nix) | ✓ | Nerd Font symbols, as an icon-only font that apps fall back to, so no other font needs patching. |
-| [`fonts.system-ui`](../../modules/aspects/fonts/system-ui.nix) |  | Unifora as the system UI font on Linux: in GTK apps, and wherever an app or website asks for `system-ui`. The generic `sans-serif` is left alone. |
+| [`fonts.system-ui`](../../modules/aspects/fonts/system-ui.nix) |  | The default fonts on Linux: Unifora in GTK apps, and wherever an app or website asks for `system-ui` or `sans-serif`, and Cultivar for `monospace`. |
 | [`fonts.unifora`](../../modules/aspects/fonts/unifora.nix) | ✓ | Unifora, a typeface. It isn't free to share, so Pleasance adds the font itself, and without Pleasance, this does nothing. |
 | [`integrations.gram-opencode`](../../modules/aspects/integrations/gram-opencode.nix) | ✓ | Let OpenCode, started in Gram's terminal with fish, read Gram's open file and selection. Gram only saves selections when its `restore_on_startup` setting isn't `"empty_tab"`. |
 | [`macos.launchd-env`](../../modules/aspects/macos/launchd-env.nix) | ✓ | Sets environment variables in your launchd session, so GUI apps launched from Finder, Spotlight, or the Dock see them. Your shell environment doesn't reach those apps. |

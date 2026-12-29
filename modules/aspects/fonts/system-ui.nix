@@ -2,11 +2,15 @@
 {
   den.aspects.fonts.system-ui = {
     description = ''
-      Unifora as the system UI font on Linux: in GTK apps, and wherever an app
-      or website asks for `system-ui`. The generic `sans-serif` is left alone.
+      The default fonts on Linux: Unifora in GTK apps, and wherever an app or
+      website asks for `system-ui` or `sans-serif`, and Cultivar for
+      `monospace`.
     '';
 
-    includes = [ den.aspects.fonts.unifora ];
+    includes = with den.aspects; [
+      fonts.cultivar
+      fonts.unifora
+    ];
 
     homeManager = {
       gtk = {
@@ -20,6 +24,10 @@
 
       fonts.fontconfig = {
         enable = true;
+        defaultFonts = {
+          sansSerif = [ "Unifora" ];
+          monospace = [ "Cultivar" ];
+        };
         configFile.system-ui = {
           enable = true;
           # Before the system's own preferences (52 and up)

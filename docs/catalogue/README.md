@@ -83,7 +83,7 @@ This page is generated from the aspects' descriptions and the metadata's declara
 | ------ | ------------- |
 | [`fonts.cultivar`](../../modules/aspects/fonts/cultivar.nix) | Cultivar, a typeface made for developers. |
 | [`fonts.nerd-symbols`](../../modules/aspects/fonts/nerd-symbols.nix) | Nerd Font symbols, as an icon-only font that apps fall back to, so no other font needs patching. |
-| [`fonts.system-ui`](../../modules/aspects/fonts/system-ui.nix) | Unifora as the system UI font on Linux: in GTK apps, and wherever an app or website asks for `system-ui`. The generic `sans-serif` is left alone. |
+| [`fonts.system-ui`](../../modules/aspects/fonts/system-ui.nix) | The default fonts on Linux: Unifora in GTK apps, and wherever an app or website asks for `system-ui` or `sans-serif`, and Cultivar for `monospace`. |
 | [`fonts.unifora`](../../modules/aspects/fonts/unifora.nix) | Unifora, a typeface. It isn't free to share, so Pleasance adds the font itself, and without Pleasance, this does nothing. |
 
 ## `integrations`
