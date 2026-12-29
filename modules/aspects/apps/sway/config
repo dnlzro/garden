@@ -160,7 +160,11 @@ bar {
     font pango:$font #tnum=1
     # With the bar's own 3 px margin, one space after the time matches the two
     # before it
-    status_command while date +'%b %-d  %H:%M '; do sleep 5; done
+    #
+    # Batteries are named BAT0 or similar on most laptops, and macsmc-battery on
+    # Apple silicon. Without one, only the time shows.
+    # Sway strips quotes around a whole word, so keep the + outside them.
+    status_command while date +"$(sed 's/$/%%  /' /sys/class/power_supply/BAT*/capacity /sys/class/power_supply/macsmc-battery/capacity 2>/dev/null)%b %-d  %H:%M "; do sleep 5; done
 
     colors {
         statusline #ffffff
