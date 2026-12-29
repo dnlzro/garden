@@ -64,6 +64,10 @@ in
         ];
       };
 
+      # Not `services.automatic-timezoned`: on a phone hotspot, it goes by the
+      # carrier's IP address, which can be in another province
+      time.timeZone = "America/Toronto";
+
       aurora.desktop = "minimal";
 
       # New Aurora installer images (Beta 4+) assign per-install UUIDs and
