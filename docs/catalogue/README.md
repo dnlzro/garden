@@ -49,7 +49,7 @@ This page is generated from the aspects' descriptions and the metadata's declara
 | [`apps.shell.starship`](../../modules/aspects/apps/shell/starship/default.nix) | Starship, a shell prompt, with a transient prompt. Its config is linked in place so you can edit it without a rebuild. |
 | [`apps.sonora`](../../modules/aspects/apps/sonora/default.nix) | Sonora, a music streaming app. Its settings are linked in place, so you can edit them without a rebuild, and it brings the font they name. |
 | [`apps.sway`](../../modules/aspects/apps/sway/default.nix) | Sway, a tiling Wayland compositor for NixOS. Its config is linked in place so you can edit it without a rebuild. It brings the cursor and font its config names. |
-| [`apps.vicinae`](../../modules/aspects/apps/vicinae/default.nix) | Vicinae, a launcher, with its server started at sign-in. Its settings and scripts are linked in place, so you can edit them without a rebuild, and it brings the font its settings name. |
+| [`apps.vicinae`](../../modules/aspects/apps/vicinae/default.nix) | Vicinae, a launcher, with its server started at sign-in. Its settings are linked in place, so you can edit them without a rebuild, and it brings the font its settings name. On macOS, its scripts are linked too. |
 | [`apps.yt-dlp`](../../modules/aspects/apps/yt-dlp.nix) | yt-dlp, for downloading videos (as `yt`), with a plugin that gets past YouTube's bot checks. Downloads keep their metadata, chapters, and thumbnail, and never overwrite a file. |
 
 ## `core`
@@ -146,7 +146,7 @@ What an app aspect's app can open, as a function called with only
 | Aspect | What it's for |
 | ------ | ------------- |
 | [`roles.base`](../../modules/aspects/roles/base.nix) | The Base role, which nearly every host includes: Nix's own settings, nixpkgs with this flake's overlays, and hardware detection on NixOS. |
-| [`roles.linux-workstation`](../../modules/aspects/roles/linux-workstation.nix) | A NixOS machine that someone sits at, with the Sway window manager, macOS-style Cmd shortcuts, and ReGreet as its login greeter. |
+| [`roles.linux-workstation`](../../modules/aspects/roles/linux-workstation.nix) | A NixOS machine that someone sits at, with the Sway window manager, macOS-style Cmd shortcuts, the Vicinae launcher, and ReGreet as its login greeter. |
 | [`roles.mac-workstation`](../../modules/aspects/roles/mac-workstation.nix) | A Mac that someone sits at. It sets up macOS (defaults, Touch ID for `sudo`, Home Manager apps linked into `~/Applications`, and so on), and deploys itself only overnight, so it never switches while in use. |
 | [`roles.server`](../../modules/aspects/roles/server.nix) | A headless NixOS machine that you reach over SSH. It deploys itself from this flake's main branch, and lets `nh` show package diffs when you deploy to it by hand. |
 
