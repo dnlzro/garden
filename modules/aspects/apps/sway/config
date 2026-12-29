@@ -35,6 +35,10 @@ input type:touchpad {
     tap enabled
     natural_scroll enabled
     dwt enabled
+    # Faster than the default, closer to macOS (from -1 to 1)
+    pointer_accel 0.1
+    # Two-finger scrolling speed (the default is 1)
+    scroll_factor 0.5
 }
 
 # Same as in the core.cursor aspect
