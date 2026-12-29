@@ -11,6 +11,7 @@
 
     includes = with den.aspects; [
       apps.sway
+      core.dark-mode
       core.mac-keys
       core.regreet
     ];
