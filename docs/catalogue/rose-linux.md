@@ -26,9 +26,10 @@ These are the aspects rose-linux gets, from its own aspect, its Roles, the Defau
 | [`apps.shell.direnv`](../../modules/aspects/apps/shell/direnv.nix) | ✓ | direnv, with nix-direnv, so a project's dev shell loads when you `cd` into it, and stays cached. It's quiet about it, and Git ignores `.envrc` and `.direnv`. |
 | [`apps.shell.fish`](../../modules/aspects/apps/shell/fish.nix) | ✓ | The fish shell, without its greeting. To make it your login shell, also include `den.batteries.user-shell "fish"`. |
 | [`apps.shell.starship`](../../modules/aspects/apps/shell/starship/default.nix) | ✓ | Starship, a shell prompt, with a transient prompt. Its config is linked in place so you can edit it without a rebuild. |
-| [`apps.sway`](../../modules/aspects/apps/sway/default.nix) |  | Sway, a tiling Wayland compositor for NixOS. Its config is linked in place so you can edit it without a rebuild. |
+| [`apps.sway`](../../modules/aspects/apps/sway/default.nix) |  | Sway, a tiling Wayland compositor for NixOS. Its config is linked in place so you can edit it without a rebuild. It brings the cursor its config names. |
 | [`apps.yt-dlp`](../../modules/aspects/apps/yt-dlp.nix) | ✓ | yt-dlp, for downloading videos (as `yt`), with a plugin that gets past YouTube's bot checks. Downloads keep their metadata, chapters, and thumbnail, and never overwrite a file. |
 | [`core.checkouts`](../../modules/aspects/core/checkouts.nix) | ✓ | Clone repos into place, if they aren't there yet: |
+| [`core.cursor`](../../modules/aspects/core/cursor.nix) |  | The macOS mouse cursor on Linux, at about the size it is on a Mac. |
 | [`core.define-user`](../../modules/aspects/core/define-user.nix) | ✓ | Den's define-user battery, plus parity on nix-darwin, where users would otherwise get no home directory and stay hidden. Each user on a darwin host needs an explicit `uid`. |
 | [`core.facter`](../../modules/aspects/core/facter.nix) |  | Hardware detection on NixOS, from the host's nixos-facter report (see `host.facterReport`). `install-host` writes the report when it installs the host; until then, there's nothing to load. |
 | [`core.github-known-hosts`](../../modules/aspects/core/github-known-hosts.nix) |  | Trust GitHub's SSH host keys (see garden.githubHostKeys), so fetching from GitHub over SSH never stops at a prompt about an unknown host. |

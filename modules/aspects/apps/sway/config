@@ -32,6 +32,9 @@ input type:touchpad {
     dwt enabled
 }
 
+# Same as in the core.cursor aspect
+seat * xcursor_theme macOS 28
+
 ### Key bindings
 # Basics
 bindsym $mod+Return exec $term

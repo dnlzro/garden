@@ -48,7 +48,7 @@ This page is generated from the aspects' descriptions and the metadata's declara
 | [`apps.shell.fish`](../../modules/aspects/apps/shell/fish.nix) | The fish shell, without its greeting. To make it your login shell, also include `den.batteries.user-shell "fish"`. |
 | [`apps.shell.starship`](../../modules/aspects/apps/shell/starship/default.nix) | Starship, a shell prompt, with a transient prompt. Its config is linked in place so you can edit it without a rebuild. |
 | [`apps.sonora`](../../modules/aspects/apps/sonora/default.nix) | Sonora, a music streaming app. Its settings are linked in place, so you can edit them without a rebuild, and it brings the font they name. |
-| [`apps.sway`](../../modules/aspects/apps/sway/default.nix) | Sway, a tiling Wayland compositor for NixOS. Its config is linked in place so you can edit it without a rebuild. |
+| [`apps.sway`](../../modules/aspects/apps/sway/default.nix) | Sway, a tiling Wayland compositor for NixOS. Its config is linked in place so you can edit it without a rebuild. It brings the cursor its config names. |
 | [`apps.vicinae`](../../modules/aspects/apps/vicinae/default.nix) | Vicinae, a launcher, with its server started at sign-in. Its settings and scripts are linked in place, so you can edit them without a rebuild, and it brings the font its settings name. |
 | [`apps.yt-dlp`](../../modules/aspects/apps/yt-dlp.nix) | yt-dlp, for downloading videos (as `yt`), with a plugin that gets past YouTube's bot checks. Downloads keep their metadata, chapters, and thumbnail, and never overwrite a file. |
 
@@ -59,6 +59,7 @@ This page is generated from the aspects' descriptions and the metadata's declara
 | [`core.checkouts`](../../modules/aspects/core/checkouts.nix) | Clone repos into place, if they aren't there yet: |
 | [`core.comin`](../../modules/aspects/core/comin/default.nix) | Pull-based deploys with comin (https://github.com/nlewo/comin). |
 | [`core.comin.nightly`](../../modules/aspects/core/comin/nightly.nix) | Runs comin only overnight. Include it instead of core.comin on hosts that shouldn't fetch, evaluate, or switch while you're using them (i.e., interactive, graphical environments). |
+| [`core.cursor`](../../modules/aspects/core/cursor.nix) | The macOS mouse cursor on Linux, at about the size it is on a Mac. |
 | [`core.define-user`](../../modules/aspects/core/define-user.nix) | Den's define-user battery, plus parity on nix-darwin, where users would otherwise get no home directory and stay hidden. Each user on a darwin host needs an explicit `uid`. |
 | [`core.facter`](../../modules/aspects/core/facter.nix) | Hardware detection on NixOS, from the host's nixos-facter report (see `host.facterReport`). `install-host` writes the report when it installs the host; until then, there's nothing to load. |
 | [`core.github-known-hosts`](../../modules/aspects/core/github-known-hosts.nix) | Trust GitHub's SSH host keys (see garden.githubHostKeys), so fetching from GitHub over SSH never stops at a prompt about an unknown host. |
