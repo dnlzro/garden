@@ -10,3 +10,7 @@ window-padding-balance = true
 font-family = Cultivar
 # Fallback for missing glyphs
 font-family = Symbols Nerd Font
+
+# On Linux, Cmd+V sends Shift+Insert (see the core.mac-keys aspect), which
+# otherwise pastes the selection
+keybind = shift+insert=paste_from_clipboard
