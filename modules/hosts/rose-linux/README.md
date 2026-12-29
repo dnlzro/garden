@@ -13,3 +13,25 @@
    ```
 
 See `modules/meta/bootstrap` for what the bootstrap does.
+
+## Volume names
+
+The Aurora Installer names the startup volume `Aurora NixOS`, which is also its name in the startup options, and the data volume `Aurora NixOS - Data`. On rose, they're renamed to `NixOS` and `Data`, to match macOS's `macOS` and `Data`. To rename them after a new install, run this on macOS:
+
+```sh
+sudo mount -u -w "/Volumes/Aurora NixOS"
+sudo diskutil rename "/Volumes/Aurora NixOS" "NixOS"
+sudo diskutil rename "/Volumes/Aurora NixOS - Data" "Data"
+# Fix the path in the `aura` recovery command
+sudo sed -i '' 's|/Volumes/Aurora NixOS/|/Volumes/NixOS/|g' /Volumes/NixOS/aura
+```
+
+- Before using Reset or Update Boot Loader in the Aurora Installer (as of 0.2.0), change the startup volume's name back, or the installer won't recognize it. Rename it again after any Recovery step is done.
+
+  ```sh
+  sudo diskutil rename "/Volumes/NixOS" "Aurora NixOS"
+  ```
+
+- Leave the EFI partition's name (`EFI - AUROR`) alone. Reset and Update Boot Loader check it too.
+- Don't rename the startup volume partway through an `aurora-upgrade`.
+- With `aurora-bless --set-boot`, use `NixOS` or `macOS`. `Data` matches both systems.
