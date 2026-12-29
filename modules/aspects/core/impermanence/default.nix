@@ -171,16 +171,22 @@ in
     ];
 
     ephemeral = [
-      # NixOS and systemd make these again
+      # NixOS and systemd make these again, except for the `-` backups that
+      # commands like `useradd` leave
       "/etc/.clean"
       "/etc/.pwd.lock"
       "/etc/.updated"
       "/etc/NIXOS"
       "/etc/group"
+      "/etc/group-"
       "/etc/passwd"
+      "/etc/passwd-"
       "/etc/shadow"
+      "/etc/shadow-"
       "/etc/subgid"
+      "/etc/subgid-"
       "/etc/subuid"
+      "/etc/subuid-"
       # Left by systemd-boot's installer. NixOS doesn't use it to name its boot
       # entries.
       "/etc/kernel/entry-token"

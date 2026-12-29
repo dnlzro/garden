@@ -42,8 +42,7 @@ in
         apple-silicon.nixosModules.default
         aurora.nixosModules.default
         aurora.nixosModules.installed
-        # Sets the installer's filesystems and mounts, and keeps users mutable,
-        # so the account and password made at first boot stay
+        # Sets the installer's filesystems and mounts
         aurora.nixosModules.image
       ];
 
