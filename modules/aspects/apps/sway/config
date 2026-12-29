@@ -150,8 +150,12 @@ bindsym $mod+Shift+s exec grim -g "$(slurp)" - | wl-copy
 
 ### Status Bar
 bar {
-    position top
-    status_command while date +'%Y-%m-%d %H:%M'; do sleep 5; done
+    position bottom
+    # Digits of equal width, so the clock doesn't shift around
+    font pango:$font #tnum=1
+    # With the bar's own 3 px margin, one space after the time matches the two
+    # before it
+    status_command while date +'%b %-d  %H:%M '; do sleep 5; done
 
     colors {
         statusline #ffffff
