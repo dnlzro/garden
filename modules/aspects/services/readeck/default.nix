@@ -16,6 +16,9 @@ in
       privately at `garden.domains.anonymous.readeck`.
     '';
 
+    # The service has a dynamic user, so this is where its state really is
+    persist = "/var/lib/private/readeck";
+
     settings.port = lib.mkOption {
       type = lib.types.port;
       default = 8000;

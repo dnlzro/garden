@@ -6,7 +6,10 @@
     identityPath = lib.mkOption {
       type = lib.types.str;
       readOnly = true;
-      description = "Where a host's agenix identity is installed on the host.";
+      description = ''
+        Where a host's agenix identity is installed on the host. With
+        `core.impermanence`, it's under `/persist` (see `host.keys.age.path`).
+      '';
       default = "/etc/agenix/identity";
     };
 

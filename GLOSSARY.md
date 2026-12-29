@@ -46,6 +46,18 @@ Terms used here are either Den's (defined as this repo uses them) or this repo's
 
 **Pipe**: A step inside a **Policy** that routes, filters, transforms, or combines the **Attribute values** under an **Attribute**. _Avoid_: filter, transform
 
+### State
+
+**State**: Files on a **Host** that Nix didn't put there, such as a service's database. _Avoid_: data
+
+**Persistent state**: **State** that can't be replaced, declared with `persist`. It's kept in `/persist`, and it's what a backup should cover.
+
+**Cached state**: **State** that can be rebuilt, declared with `cache`. It's kept in `/cache`, so that it doesn't have to be.
+
+**Ephemeral state**: **State** that's wiped on purpose, declared with `ephemeral`. **State** that nobody declared is wiped too, but by accident.
+
+**Old root**: A **Host**'s root filesystem from an earlier boot. It's set aside while the **Host** is on trial, and otherwise deleted.
+
 ### Public and private
 
 **Pleasance**: The private companion flake for files and config I'd rather not publish. It is laid out like this flake. Private is _not_ the same as secret: nothing in **Pleasance** is encrypted. _Avoid_: private repo, secrets repo

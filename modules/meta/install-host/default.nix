@@ -21,6 +21,7 @@
               ${lib.escapeShellArg host.name})
                 secret="$flake_root/"${lib.escapeShellArg (relative host.keys.age.secret)}
                 pub="$flake_root/"${lib.escapeShellArg (relative host.keys.age.pub)}
+                identity_path=${lib.escapeShellArg host.keys.age.path}
                 facter="$flake_root/"${lib.escapeShellArg (relative host.facterReport)}
                 ;;
             '') hosts}
@@ -39,7 +40,6 @@
         ];
         runtimeEnv = {
           HOST_NAMES = lib.concatMapStringsSep ", " (host: host.name) hosts;
-          IDENTITY_PATH = garden.agenix.identityPath;
           MASTER_IDENTITY = garden.agenix.masterIdentity;
         };
         text = selectHost + builtins.readFile ./install-host.bash;

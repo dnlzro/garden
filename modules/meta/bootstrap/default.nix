@@ -55,6 +55,7 @@ in
                 users=(${lib.escapeShellArgs (requiredUsers host)})
                 secret="$FLAKE/"${lib.escapeShellArg (relative host.keys.age.secret)}
                 pub="$FLAKE/"${lib.escapeShellArg (relative host.keys.age.pub)}
+                identity_path=${lib.escapeShellArg host.keys.age.path}
                 ;;
             '') hosts}
             *) die "can't bootstrap '$1' on ${system}; pass one of: $HOST_NAMES" ;;
@@ -72,7 +73,6 @@ in
         runtimeEnv = {
           FLAKE = "${self}";
           HOST_NAMES = lib.concatMapStringsSep ", " (host: host.name) hosts;
-          IDENTITY_PATH = garden.agenix.identityPath;
           MASTER_IDENTITY = garden.agenix.masterIdentity;
           PRIVATE_INPUTS = lib.concatStringsSep " " cfg.privateInputs;
         };

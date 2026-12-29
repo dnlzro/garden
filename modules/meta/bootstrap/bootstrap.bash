@@ -24,7 +24,7 @@ step() {
 # host's public key, then installs it (see "Installing a host's key" in the
 # secrets.agenix description). Does nothing if the right one is already there.
 installIdentity() {
-	local dest=$IDENTITY_PATH key
+	local dest=$identity_path key
 
 	[[ -f "$secret" && -f "$pub" ]] ||
 		die "$host has no identity yet; create it with 'agenix generate', then 'agenix rekey'"

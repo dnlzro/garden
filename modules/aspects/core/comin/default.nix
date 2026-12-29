@@ -48,6 +48,9 @@ in
       '';
     };
 
+    # Its clone of the repo, and which deployment it's on
+    cache = "/var/lib/comin";
+
     os =
       { host, pkgs, ... }:
       let

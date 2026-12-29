@@ -11,6 +11,7 @@ This page is generated from the settings' declarations (see [`modules/meta/catal
 | ------- | ------ | ------- |
 | [`apps.obsidian.vaultsDirectory`](#appsobsidianvaultsdirectory) | User | none, required |
 | [`core.comin.url`](#corecominurl) | Host | none, required |
+| [`core.impermanence.trial`](#coreimpermanencetrial) | Host | `false` |
 | [`core.nixbuild.systems`](#corenixbuildsystems) | Host | `[ "aarch64-linux" "x86_64-linux" ]` |
 | [`core.oracle-cloud.bootVolumeGBs`](#coreoracle-cloudbootvolumegbs) | Host | `null` |
 | [`core.oracle-cloud.memoryGBs`](#coreoracle-cloudmemorygbs) | Host | `2` |
@@ -43,6 +44,18 @@ A Host setting, from [`core.comin`](../../modules/aspects/core/comin/default.nix
 
 URL of the Git repo that comin pulls this flake from. Required on every
 host that includes `core.comin`.
+
+## `core.impermanence.trial`
+
+A Host setting, from [`core.impermanence`](../../modules/aspects/core/impermanence/default.nix).
+
+- Type: `boolean`
+- Default: `false`
+
+Whether to set old roots aside instead of deleting them, and to give a
+root shell on the console, without asking for a password, if booting
+fails in the initrd. Turn it off once the host is known to keep
+everything it needs. The next boot then deletes the old roots.
 
 ## `core.nixbuild.systems`
 

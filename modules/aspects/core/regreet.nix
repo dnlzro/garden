@@ -12,6 +12,9 @@
       fonts.system-ui
     ];
 
+    # The last user and session
+    cache = "/var/lib/regreet";
+
     nixos =
       { config, pkgs, ... }:
       let

@@ -76,6 +76,9 @@ let
 
       ssh-host-keys = garden.lib.ssh.hostKey host;
 
+      # agenix decrypts it again at every boot
+      ephemeral = hostKeyPath;
+
       includes = [ den.aspects.secrets.ssh-keys.fleet ];
 
       ${host.class} =

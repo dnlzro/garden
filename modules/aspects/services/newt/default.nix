@@ -54,6 +54,9 @@ in
       the same secret.
     '';
 
+    # The service has a dynamic user, so this is where its state really is
+    cache = "/var/lib/private/newt";
+
     includes = [ hostAspect ];
   };
 }

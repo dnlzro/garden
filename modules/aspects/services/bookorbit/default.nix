@@ -53,6 +53,11 @@ in
 
     inherit settings;
 
+    persist = [
+      "/var/lib/bookorbit"
+      "/var/lib/postgresql"
+    ];
+
     nixos =
       { config, host, ... }:
       let
@@ -128,6 +133,9 @@ in
         { host, ... }:
         {
           name = "services/bookorbit/${host.name}";
+
+          persist = host.settings.services.bookorbit.libraryDirectory;
+
           # Den checks these values for every output, so leave them out
           # without Pleasance, whose domain they need (see
           # /docs/inputs-chicken-or-the-egg.md)

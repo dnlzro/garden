@@ -57,7 +57,7 @@ key=$(age -d -i "$master" "$secret")
 # included, so only the identity (and its directory) are private
 files=$(mktemp -d)
 trap 'rm -rf "$files"' EXIT
-identity=$files$IDENTITY_PATH
+identity=$files$identity_path
 (
 	umask 022
 	mkdir -p "$(dirname "$identity")"

@@ -25,6 +25,9 @@ in
 
     includes = [ den.aspects.services.pangolin.fleet ];
 
+    # Traefik and Gerbil keep theirs in here too
+    persist = "/var/lib/pangolin";
+
     nixos =
       {
         config,

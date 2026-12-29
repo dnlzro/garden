@@ -74,8 +74,13 @@
             nixos-rebuild.enable = false;
           };
 
-          environment.systemPackages = [ pkgs.nixos-facter ];
+          environment.systemPackages = [
+            pkgs.nixos-facter
+            # For rescuing a host with an encrypted disk, once there is one
+            pkgs.cryptsetup
+          ];
 
+          boot.supportedFilesystems.btrfs = true;
           boot.supportedFilesystems.zfs = true;
           networking.hostId = "8425e349";
 

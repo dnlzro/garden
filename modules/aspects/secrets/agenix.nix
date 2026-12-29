@@ -78,9 +78,10 @@ let
     ## Installing a host's key
 
     A host's identity must be at `${identityPath}` before its first
-    activation. Until then, activation fails: otherwise, agenix would skip
-    every secret and only say so in its own logs. How it gets there depends on
-    how the host is installed:
+    activation, or at `/persist${identityPath}` if the host includes
+    `core.impermanence`. Until then, activation fails: otherwise, agenix would
+    skip every secret and only say so in its own logs. How it gets there depends
+    on how the host is installed:
 
     - NixOS hosts installed over SSH (e.g., aloe): `install-host` copies it
       onto the new disk (see modules/meta/install-host).
@@ -88,8 +89,9 @@ let
       installs it (see modules/meta/bootstrap).
 
     To replace it on a running host (e.g., after regenerating it), run the
-    bootstrap again on hosts that use it. Otherwise, from the devshell, with
-    your security key plugged in:
+    bootstrap again on hosts that use it. Otherwise, run this from the devshell,
+    with your security key plugged in. If the host includes `core.impermanence`,
+    put `/persist` before each `${dirOf identityPath}`:
 
       age -d -i ${garden.agenix.masterIdentity} modules/hosts/<host>/age-identity.age |
         ssh root@<host>.local 'umask 077; mkdir -p ${dirOf identityPath};
@@ -216,7 +218,7 @@ let
         );
 
         age = {
-          identityPaths = [ identityPath ];
+          identityPaths = [ host.keys.age.path ];
 
           rekey = rekeyFor {
             inherit self';
@@ -343,7 +345,7 @@ let
         name = "check-agenix-identity";
         runtimeInputs = [ pkgs.age ];
         runtimeEnv = {
-          IDENTITY_PATH = identityPath;
+          IDENTITY_PATH = host.keys.age.path;
           EXPECTED_PUBKEY = lib.trim (builtins.readFile host.keys.age.pub);
           HINT = hint;
         };

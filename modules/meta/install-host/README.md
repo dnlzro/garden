@@ -13,7 +13,7 @@ It decrypts the host's agenix identity (see `secrets.agenix`), then has nixos-an
 Before building, nixos-anywhere writes the machine's hardware report to `modules/hosts/<host>/facter.json` (see `core.facter`), replacing any old one. To only write the report, without wiping anything (for example, to find the disk's ID for disko), stop after booting the installer:
 
 ```sh
-nix run .#install-host -- kexec <host >root@ <address >--phases
+nix run .#install-host -- HOST root@ADDRESS --phases kexec
 ```
 
 A host that includes `core.comin` follows `main` once it's installed, so push the host, its hardware report, its keys, and its rekeyed secrets.

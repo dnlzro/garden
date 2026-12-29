@@ -10,6 +10,8 @@ in
   den.aspects.services.corten-matrix = {
     inherit description;
 
+    persist = "/var/lib/corten-matrix";
+
     nixos =
       { config, self', ... }:
       {

@@ -3,7 +3,13 @@
 # the repo's layout:
 #
 #   age.secrets.my-token.rekeyFile = host.secrets.file "my-token";
-{ lib, rootPath, ... }:
+{
+  den,
+  garden,
+  lib,
+  rootPath,
+  ...
+}:
 let
   secretsIn = directory: rekeyedName: {
     inherit directory;
@@ -43,10 +49,24 @@ in
           secretsIn (rootPath + "/modules/hosts/${config.name}") config.name
         );
 
-        options.keys = readOnly "This host's generated keys, among its secrets (see secrets.agenix)." {
-          age = keyPair config.secrets "age-identity";
-          ssh = keyPair config.secrets "ssh-host-key";
-        };
+        options.keys =
+          readOnly
+            ''
+              This host's generated keys, among its secrets (see secrets.agenix).
+              `age.path` is where its agenix identity is installed on the host.
+            ''
+            {
+              age = keyPair config.secrets "age-identity" // {
+                # agenix decrypts secrets before impermanence mounts any kept file,
+                # so it reads the identity straight from `/persist`
+                path =
+                  lib.optionalString (
+                    config.class == "nixos" && config.hasAspect den.aspects.core.impermanence
+                  ) "/persist"
+                  + garden.agenix.identityPath;
+              };
+              ssh = keyPair config.secrets "ssh-host-key";
+            };
       }
     )
   ];

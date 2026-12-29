@@ -128,6 +128,8 @@ in
       email>` on Pocket ID's host for a one-time sign-in link.
     '';
 
+    persist = "/var/lib/pocket-id";
+
     settings.port = mkOption {
       type = types.port;
       default = 1411;

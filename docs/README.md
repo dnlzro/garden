@@ -17,6 +17,7 @@ New to the flake? Start with the [README](../README.md), which walks through how
 - [Gardening](gardening.md): why the flake is called Garden, and why the hosts are named after plants.
 - [Meta-configuration](meta.md): what "meta" means here, and what lives in `modules/meta`.
 - [Aspect names](aspect-names.md): why each aspect file writes out its own name, instead of getting it from a custom importer.
+- [Impermanence](impermanence.md): why hosts wipe their root filesystem at every boot, and why they do it with btrfs.
 - [Pleasance](pleasance.md): the private companion flake, and how to try out changes to it.
 - [Roles](roles.md): what a role is, which roles there are, and where a host's and a user's choices go.
 - [Local packages](pkgs.md): why local packages follow the `nixpkgs` layout.

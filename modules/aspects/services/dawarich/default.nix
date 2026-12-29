@@ -31,6 +31,13 @@ in
         sudo dawarich-rails runner "User.find_by!(email: '<email>').update!(admin: true)"
     '';
 
+    persist = [
+      "/var/lib/dawarich"
+      "/var/lib/postgresql"
+      # Holds jobs that haven't run yet
+      "/var/lib/redis-dawarich"
+    ];
+
     settings.port = lib.mkOption {
       type = lib.types.port;
       default = 3001;
