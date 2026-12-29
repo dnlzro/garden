@@ -145,6 +145,10 @@ bindsym --locked XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ tog
 bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
 bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
 
+# Lock the screen, then sleep if there's no activity. It waits for the button's
+# release, since the button is also the Touch ID sensor, which would unlock it.
+bindsym --release XF86PowerOff exec lock-screen
+
 # Screenshots (copied to clipboard)
 bindsym Print exec grim - | wl-copy
 bindsym $mod+Shift+s exec grim -g "$(slurp)" - | wl-copy

@@ -31,7 +31,8 @@
           </fontconfig>
         '';
 
-        # No key bindings, so there's nothing to open from the login screen
+        # The only key binding is the power button, so there's nothing to open
+        # from the login screen
         swayConfig = pkgs.writeText "regreet-sway-config" ''
           xwayland disable
           default_border none
@@ -44,6 +45,8 @@
               natural_scroll enabled
               pointer_accel 0.1
           }
+
+          bindsym XF86PowerOff exec ${config.systemd.package}/bin/systemctl suspend
 
           exec "${lib.getExe cfg.package}; ${config.programs.sway.package}/bin/swaymsg exit"
         '';
@@ -70,6 +73,9 @@
           };
           settings.GTK.application_prefer_dark_theme = true;
         };
+
+        # The greeter's Sway handles the power button
+        services.logind.settings.Login.HandlePowerKey = "ignore";
 
         services.greetd.settings.default_session.command = "${start}";
       };
