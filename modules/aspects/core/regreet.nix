@@ -54,13 +54,18 @@
           exec "${lib.getExe cfg.package}; ${config.programs.sway.package}/bin/swaymsg exit"
         '';
 
+        # The console shows for a moment between the greeter and the desktop, so
+        # keep it blank: hide the cursor, and send logs to the journal.
+        #
         # GTK otherwise waits for desktop portals, which don't run here
         start = pkgs.writeShellScript "start-regreet" ''
+          printf '\e[?25l\e[H\e[2J'
           export FONTCONFIG_FILE=${fontconfig}
           export GTK_USE_PORTAL=0 GDK_DEBUG=no-portals
           export XCURSOR_PATH=${cfg.cursorTheme.package}/share/icons
           export XDG_DATA_DIRS=${config.services.displayManager.sessionData.desktops}/share:${cfg.iconTheme.package}/share:$XDG_DATA_DIRS
-          exec ${pkgs.dbus}/bin/dbus-run-session ${lib.getExe config.programs.sway.package} --config ${swayConfig}
+          exec ${config.systemd.package}/bin/systemd-cat --identifier=regreet \
+            ${pkgs.dbus}/bin/dbus-run-session ${lib.getExe config.programs.sway.package} --config ${swayConfig}
         '';
       in
       {

@@ -18,7 +18,7 @@
     ];
 
     nixos =
-      { pkgs, ... }:
+      { config, pkgs, ... }:
       let
         lock-screen = pkgs.writeShellApplication {
           name = "lock-screen";
@@ -53,6 +53,14 @@
         programs.sway = {
           enable = true;
           wrapperFeatures.gtk = true;
+
+          # When started from the login screen or a console, log to the journal
+          # so no text flashes on screen before Sway appears
+          extraSessionCommands = ''
+            if [[ "$(${pkgs.coreutils}/bin/readlink /proc/$$/fd/1)" == /dev/tty[0-9]* ]]; then
+              exec ${config.systemd.package}/bin/systemd-cat --identifier=sway "$0" "$@"
+            fi
+          '';
         };
 
         environment.systemPackages = [
