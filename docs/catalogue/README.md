@@ -111,6 +111,7 @@ This page is generated from the aspects' descriptions and the metadata's declara
 | [`macos.launchd-env`](../../modules/aspects/macos/launchd-env.nix) | Sets environment variables in your launchd session, so GUI apps launched from Finder, Spotlight, or the Dock see them. Your shell environment doesn't reach those apps. |
 | [`macos.link-apps`](../../modules/aspects/macos/link-apps.nix) | Symlinks Home Manager's apps into `~/Applications/Home Manager Apps` instead of copying them, to save space. |
 | [`macos.pared`](../../modules/aspects/macos/pared.nix) | Installs Pared, which chooses which of macOS's AI features to keep. Every feature is off unless you turn it back on with `programs.pared.features.<name> = true`. |
+| [`macos.startup-chime`](../../modules/aspects/macos/startup-chime.nix) | Turns off the chime a Mac plays when it starts up. The setting is stored in the Mac's firmware, so it covers other systems on the same Mac too. |
 | [`macos.touchid-auth`](../../modules/aspects/macos/touchid-auth.nix) | Lets you approve `sudo` with Touch ID instead of your password, including inside tmux and screen. |
 
 ### `dock-apps`, for `macos.dock-apps`

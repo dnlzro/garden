@@ -26,6 +26,7 @@
       macos.hushlogin
       macos.link-apps
       macos.pared
+      macos.startup-chime
       macos.touchid-auth
     ];
   };
