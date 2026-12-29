@@ -1,5 +1,4 @@
 diff --git a/fido2prf/cmd/age-plugin-fido2prf/main.go b/fido2prf/cmd/age-plugin-fido2prf/main.go
-index 52b29c0..d088b1a 100644
 --- a/fido2prf/cmd/age-plugin-fido2prf/main.go
 +++ b/fido2prf/cmd/age-plugin-fido2prf/main.go
 @@ -46,15 +46,21 @@ func main() {
@@ -30,7 +29,6 @@ index 52b29c0..d088b1a 100644
  	os.Exit(p.Main())
  }
 diff --git a/fido2prf/fido2prf.go b/fido2prf/fido2prf.go
-index 53bd73f..a3e62a7 100644
 --- a/fido2prf/fido2prf.go
 +++ b/fido2prf/fido2prf.go
 @@ -6,6 +6,7 @@ import (
@@ -98,28 +96,29 @@ index 53bd73f..a3e62a7 100644
  
  const label = "age-encryption.org/fido2prf"
  
- func (i *Identity) assert(nonce []byte) ([]byte, error) {
+ func (i *Identity) assert(nonce []byte, pins map[string]string) ([]byte, error) {
 -	locs, err := libfido2.DeviceLocations()
 +	locs, err := i.waitForDevices()
  	if err != nil {
  		return nil, err
  	}
-@@ -100,6 +150,12 @@ func (i *Identity) assert(nonce []byte) ([]byte, error) {
- 
+@@ -98,7 +148,13 @@ func (i *Identity) assert(nonce []byte, pins map[string]string) ([]byte, error)
  		// Try built-in user verification first (for devices that handle it
- 		// on-device). libfido2 returns ErrPinRequired if a client PIN is needed.
+ 		// on-device). If a client PIN is needed, CTAP 2.1 devices return
+ 		// ErrPinRequired, and CTAP 2.0 devices return ErrUnsupportedOption.
 +		//
-+		// Only devices with built-in UV wait for a touch here. Others fail
-+		// straight away, and wait for a touch after the PIN instead.
-+		if hasBuiltInUV(device) {
++		// Only devices with built-in UV (or a cached PIN) wait for a touch
++		// here. Others fail straight away, and wait for a touch after the PIN.
+ 		pin, cached := pins[loc.Path]
++		if cached || hasBuiltInUV(device) {
 +			i.say("Please touch your security key...")
 +		}
  		assertion, err := device.Assertion(
  			i.relyingParty,
  			make([]byte, 32),
-@@ -116,6 +172,7 @@ func (i *Identity) assert(nonce []byte) ([]byte, error) {
- 			if pinErr != nil {
- 				return nil, pinErr
+@@ -116,6 +172,7 @@ func (i *Identity) assert(nonce []byte, pins map[string]string) ([]byte, error)
+ 			if err != nil {
+ 				return nil, err
  			}
 +			i.say("Please touch your security key...")
  			assertion, err = device.Assertion(

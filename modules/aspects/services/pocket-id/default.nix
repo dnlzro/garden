@@ -167,7 +167,6 @@ in
       {
         config,
         host,
-        options,
         pkgs,
         pocket-id-clients,
         self',
@@ -182,19 +181,6 @@ in
       {
         imports = [
           (garden.lib.requireInput "declarative-runtime" "services.pocket-id").nixosModules.pocket-id
-        ];
-
-        assertions = [
-          {
-            # Whether nixpkgs' Pocket ID module takes attribute sets as settings
-            assertion =
-              !(options.services.pocket-id.settings.type.nestedTypes.freeformType.nestedTypes.elemType.check { });
-            message = ''
-              nixpkgs now includes https://github.com/NixOS/nixpkgs/pull/604780:
-              drop builtins.toJSON from services.pocket-id.settings.APPEARANCE.
-              Then remove this assertion.
-            '';
-          }
         ];
 
         age.secrets = lib.mkMerge [
@@ -229,7 +215,7 @@ in
             VERSION_CHECK_DISABLED = true;
 
             REQUIRE_USER_EMAIL = false;
-            APPEARANCE = builtins.toJSON {
+            APPEARANCE = {
               layout = "sidebar";
               signInLayout = "card";
               textSize = 15;
