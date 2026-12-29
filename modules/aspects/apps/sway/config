@@ -147,6 +147,9 @@ bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@
 bindsym --locked XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
 bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
 bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
+# Keyboard backlight
+bindsym --locked $mod+XF86MonBrightnessDown exec brightnessctl --device=kbd_backlight set 5%-
+bindsym --locked $mod+XF86MonBrightnessUp exec brightnessctl --device=kbd_backlight set 5%+
 
 # Lock the screen, then sleep if there's no activity. It waits for the button's
 # release, since the button is also the Touch ID sensor, which would unlock it.
