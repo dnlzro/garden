@@ -71,8 +71,8 @@ This page is generated from the aspects' descriptions and the metadata's declara
 | [`core.nixpkgs`](../../modules/aspects/core/nixpkgs.nix) | Applies this flake's overlays to nixpkgs on every host, and has Home Manager use the host's nixpkgs instead of its own. |
 | [`core.oracle-cloud`](../../modules/aspects/core/oracle-cloud.nix) | Configure a NixOS host for its Oracle Cloud VM. `provision-oracle-cloud` creates a VM for every host that includes this aspect. |
 | [`core.pleasance-key`](../../modules/aspects/core/pleasance-key/default.nix) | A read-only deploy key for pleasance (see docs/pleasance.md), so that root can fetch it on any host (e.g., for `sudo nixos-rebuild`, or comin). Users still fetch it with their own SSH keys. |
+| [`core.regreet`](../../modules/aspects/core/regreet.nix) | ReGreet, a graphical login greeter on NixOS, run by greetd inside a minimal Sway. It remembers the last user and session, and uses the same cursor and system UI font as the desktop. |
 | [`core.sshd`](../../modules/aspects/core/sshd.nix) | Runs an SSH server on NixOS hosts, with password logins turned off. You log in as `root`, with the SSH key of any user in this flake. When the host runs Newt, you can also reach it through Pangolin. |
-| [`core.tuigreet`](../../modules/aspects/core/tuigreet.nix) | A terminal login greeter on NixOS, run by greetd. It discovers installed Wayland sessions and remembers the last user and session. |
 | [`core.xdg`](../../modules/aspects/core/xdg.nix) | Keep app-owned files in the XDG base directories instead of in dotfiles scattered across the home directory. |
 
 ## `fonts`
@@ -144,7 +144,7 @@ What an app aspect's app can open, as a function called with only
 | Aspect | What it's for |
 | ------ | ------------- |
 | [`roles.base`](../../modules/aspects/roles/base.nix) | The Base role, which nearly every host includes: Nix's own settings, nixpkgs with this flake's overlays, and hardware detection on NixOS. |
-| [`roles.linux-workstation`](../../modules/aspects/roles/linux-workstation.nix) | A NixOS machine that someone sits at, with the Sway window manager and tuigreet as its login greeter. |
+| [`roles.linux-workstation`](../../modules/aspects/roles/linux-workstation.nix) | A NixOS machine that someone sits at, with the Sway window manager and ReGreet as its login greeter. |
 | [`roles.mac-workstation`](../../modules/aspects/roles/mac-workstation.nix) | A Mac that someone sits at. It sets up macOS (defaults, Touch ID for `sudo`, Home Manager apps linked into `~/Applications`, and so on), and deploys itself only overnight, so it never switches while in use. |
 | [`roles.server`](../../modules/aspects/roles/server.nix) | A headless NixOS machine that you reach over SSH. It deploys itself from this flake's main branch, and lets `nh` show package diffs when you deploy to it by hand. |
 

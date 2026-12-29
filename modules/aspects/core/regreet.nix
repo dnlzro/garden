@@ -1,0 +1,77 @@
+{ den, lib, ... }:
+{
+  den.aspects.core.regreet = {
+    description = ''
+      ReGreet, a graphical login greeter on NixOS, run by greetd inside a
+      minimal Sway. It remembers the last user and session, and uses the same
+      cursor and system UI font as the desktop.
+    '';
+
+    includes = with den.aspects; [
+      core.cursor
+      fonts.system-ui
+    ];
+
+    nixos =
+      { config, pkgs, ... }:
+      let
+        cfg = config.services.displayManager.regreet;
+        cursorSize = 28;
+
+        # The UI font is only installed for Home Manager users, so give the
+        # greeter their font config
+        fontconfig = pkgs.writeText "regreet-fonts.conf" ''
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+          <fontconfig>
+            <include>/etc/fonts/fonts.conf</include>
+            ${lib.concatMapStringsSep "\n  " (
+              user: ''<include ignore_missing="yes">${user.home-files}/.config/fontconfig/conf.d</include>''
+            ) (lib.attrValues config.home-manager.users)}
+          </fontconfig>
+        '';
+
+        # No key bindings, so there's nothing to open from the login screen
+        swayConfig = pkgs.writeText "regreet-sway-config" ''
+          xwayland disable
+          default_border none
+          output eDP-1 scale 1.6
+          output * bg #1e1e1e solid_color
+          seat * xcursor_theme ${cfg.cursorTheme.name} ${toString cursorSize}
+
+          input type:touchpad {
+              tap enabled
+              natural_scroll enabled
+              pointer_accel 0.1
+          }
+
+          exec "${lib.getExe cfg.package}; ${config.programs.sway.package}/bin/swaymsg exit"
+        '';
+
+        # GTK otherwise waits for desktop portals, which don't run here
+        start = pkgs.writeShellScript "start-regreet" ''
+          export FONTCONFIG_FILE=${fontconfig}
+          export GTK_USE_PORTAL=0 GDK_DEBUG=no-portals
+          export XCURSOR_PATH=${cfg.cursorTheme.package}/share/icons
+          export XDG_DATA_DIRS=${config.services.displayManager.sessionData.desktops}/share:${cfg.iconTheme.package}/share:$XDG_DATA_DIRS
+          exec ${pkgs.dbus}/bin/dbus-run-session ${lib.getExe config.programs.sway.package} --config ${swayConfig}
+        '';
+      in
+      {
+        services.displayManager.regreet = {
+          enable = true;
+          cursorTheme = {
+            package = pkgs.apple-cursor;
+            name = "macOS";
+          };
+          font = {
+            name = "Unifora";
+            size = 12;
+          };
+          settings.GTK.application_prefer_dark_theme = true;
+        };
+
+        services.greetd.settings.default_session.command = "${start}";
+      };
+  };
+}

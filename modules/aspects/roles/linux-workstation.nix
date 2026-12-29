@@ -2,8 +2,8 @@
 {
   den.aspects.roles.linux-workstation = {
     description = ''
-      A NixOS machine that someone sits at, with the Sway window manager and
-      tuigreet as its login greeter.
+      A NixOS machine that someone sits at, with the Sway window manager
+      and ReGreet as its login greeter.
 
       Home Manager config in its aspects reaches a user only if the user
       includes `den.batteries.host-aspects`.
@@ -11,7 +11,7 @@
 
     includes = with den.aspects; [
       apps.sway
-      core.tuigreet
+      core.regreet
     ];
   };
 }
