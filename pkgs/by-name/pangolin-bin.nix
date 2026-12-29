@@ -7,11 +7,11 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "pangolin-bin";
-  version = "0.16.2";
+  version = "0.17.0";
 
   src = fetchurl {
     url = "https://github.com/fosrl/apple/releases/download/mac-${finalAttrs.version}/Pangolin_Installer_${finalAttrs.version}.dmg";
-    hash = "sha256-oYEOYDqH2u2WDcxaHd7uY4W1t7fwurhHTio2/6AQiMc=";
+    hash = "sha256-u+uDszV6NNb3XNbqgtoi2otzbwTxloxylCE7zhHYOzE=";
   };
 
   nativeBuildInputs = [ _7zz ];
