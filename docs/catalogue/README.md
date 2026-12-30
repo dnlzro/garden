@@ -81,6 +81,7 @@ This page is generated from the aspects' descriptions and the metadata's declara
 | [`core.regreet`](../../modules/aspects/core/regreet.nix) | ReGreet, a graphical login greeter on NixOS, run by greetd inside a minimal Sway. It remembers the last user and session, and uses the same cursor and system UI font as the desktop. |
 | [`core.sshd`](../../modules/aspects/core/sshd.nix) | Runs an SSH server on NixOS hosts, with password logins turned off. You log in as `root`, with the SSH key of any user in this flake. When the host runs Newt, you can also reach it through Pangolin. |
 | [`core.xdg`](../../modules/aspects/core/xdg.nix) | Keep app-owned files in the XDG base directories instead of in dotfiles scattered across the home directory. |
+| [`core.zram`](../../modules/aspects/core/zram.nix) | In-RAM compressed swap (`lz4`, up to 100% of RAM, capped at 8 GiB), with virtual memory tuned for swap that lives in RAM. Don't combine with a disk swapfile. |
 
 ## `fonts`
 
@@ -151,7 +152,7 @@ What an app aspect's app can open, as a function called with only
 | Aspect | What it's for |
 | ------ | ------------- |
 | [`roles.base`](../../modules/aspects/roles/base.nix) | The Base role, which nearly every host includes: Nix's own settings, nixpkgs with this flake's overlays, and hardware detection on NixOS. |
-| [`roles.linux-workstation`](../../modules/aspects/roles/linux-workstation.nix) | A NixOS machine that someone sits at, with the Sway window manager, the Vicinae launcher, and ReGreet as its login greeter. |
+| [`roles.linux-workstation`](../../modules/aspects/roles/linux-workstation.nix) | A NixOS machine that someone sits at, with the Sway window manager, the Vicinae launcher, ReGreet as its login greeter, and compressed zram swap. |
 | [`roles.mac-workstation`](../../modules/aspects/roles/mac-workstation.nix) | A Mac that someone sits at. It sets up macOS (defaults, Touch ID for `sudo`, Home Manager apps linked into `~/Applications`, and so on), and deploys itself only overnight, so it never switches while in use. |
 | [`roles.server`](../../modules/aspects/roles/server.nix) | A headless NixOS machine that you reach over SSH. It deploys itself from this flake's main branch, reboots overnight when a deployment needs it, and lets `nh` show package diffs when you deploy to it by hand. |
 

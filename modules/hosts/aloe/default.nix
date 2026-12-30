@@ -19,6 +19,7 @@
       roles.base
       roles.server
       core.mdns
+      core.zram
       services.bookorbit
       services.newt
       services.corten-matrix

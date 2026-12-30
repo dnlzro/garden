@@ -94,9 +94,6 @@ in
       # profiles with `powerprofilesctl`.
       services.power-profiles-daemon.enable = true;
 
-      # Aurora leaves this off without one of its desktops
-      zramSwap.enable = true;
-
       # Tools for the Neural Engine. Test it with `omarchy-ane-smoke`.
       aurora.ane.enable = true;
 
