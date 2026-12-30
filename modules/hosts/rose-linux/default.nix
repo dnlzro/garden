@@ -81,6 +81,10 @@ in
       # which uses the `login` PAM service.
       security.pam.services.login.fprintAuth = true;
 
+      # Aurora adds a CPU power budget to the Power Saver profile. Switch
+      # profiles with `powerprofilesctl`.
+      services.power-profiles-daemon.enable = true;
+
       system.stateVersion = "26.05";
     };
   };

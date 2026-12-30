@@ -75,6 +75,8 @@
       "/var/lib/boltd"
       # The battery's charge limit and history
       "/var/lib/upower"
+      # The chosen power profile
+      "/var/lib/power-profiles-daemon"
     ];
 
     cache = [
