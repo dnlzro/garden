@@ -2,10 +2,9 @@
 # worked before, this restarts to try it again or to go back.
 #
 # Set by Nix:
-#   ATTEMPTED       where auto-reboot remembers what was last tried
 #   BLESS_BOOT      path to systemd-bless-boot
 #   HEALTH_URLS     array of URLs, at least one of which must respond
-#   HEALTH_MINUTES  how long the generation has to start working
+#   HEALTH_SECONDS  how long the generation has to start working
 #   LAST_WORKING    the profile that holds the last generation that worked
 #   SSH_PORT        the port that the SSH server listens on
 #   UNPROVEN        a file that stops systemd from marking this generation as good
@@ -36,7 +35,7 @@ booted=$(readlink -f /run/booted-system)
 while true; do
 	reason=$(problem)
 	[[ -n $reason ]] || break
-	if ((SECONDS >= HEALTH_MINUTES * 60)); then
+	if ((SECONDS >= HEALTH_SECONDS)); then
 		break
 	fi
 	sleep 5
@@ -53,8 +52,6 @@ if [[ -z $reason ]]; then
 	fi
 	echo "this generation works"
 	if [[ $(readlink -f "$LAST_WORKING") != "$booted" ]]; then
-		# Whatever auto-reboot last tried either worked or has been replaced
-		rm -f "$ATTEMPTED"
 		if ! { nix-env --profile "$LAST_WORKING" --set "$booted" &&
 			nix-env --profile "$LAST_WORKING" --delete-generations old; }; then
 			echo "couldn't record that it works" >&2

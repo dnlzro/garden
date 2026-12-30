@@ -1,13 +1,13 @@
 # Reboots if a deployment needs it, unless something is in the way.
 #
 # Set by Nix:
-#   ATTEMPTED      where to remember what was last tried
-#   BOOT           where the boot partition is mounted
-#   HAS_COMIN      non-empty if comin deploys to this host
-#   INSTALLED      a file that exists if boot entries were installed since the
-#                  last boot
-#   REQUIRED_URLS  array of URLs that must all respond before rebooting
-#   WAIT_MINUTES   how long to wait for whatever is in the way
+#   ATTEMPTED     where to remember what was last tried
+#   BLOCKERS      associative array of programs that print a reason not to
+#                 reboot, by name
+#   INSTALLED     a file that exists if boot entries were installed since the
+#                 last boot
+#   LAST_WORKING  the profile that holds the last generation that worked
+#   WAIT_MINUTES  how long to wait for whatever is in the way
 
 # Stop, rather than reboot, if a command in $(...) fails
 shopt -s inherit_errexit
@@ -32,18 +32,19 @@ change() {
 	fi
 }
 
-next_entry() {
-	local id path
-	id=$(sed --quiet 's/^preferred \(nixos-[0-9a-f]*\)\.conf$/\1/p' "$BOOT/loader/loader.conf")
-	# The number of tries left can be in the name (e.g., nixos-abc+2.conf)
-	for path in "$BOOT/loader/entries/$id.conf" "$BOOT/loader/entries/$id"+*.conf; do
-		if [[ -n $id && -e $path ]]; then
-			echo "$path"
-			return
-		fi
-	done
-	echo "couldn't find what's set to boot next" >&2
-	return 1
+# e.g., last-working-7-link. Nix raises the number each time another generation
+# works, even if that one has worked before.
+last_working_link() {
+	readlink "$LAST_WORKING" || echo none
+}
+
+# Remembers what was tried, and what had last worked by then. Once another
+# generation has worked, this no longer counts.
+remember() {
+	{
+		last_working_link
+		echo "$1"
+	} >"$ATTEMPTED"
 }
 
 pending() {
@@ -51,9 +52,9 @@ pending() {
 	[[ $next != "$booted" ]] || return 0
 	current=$(readlink -f /run/current-system)
 	if [[ $next != "$current" ]]; then
-		# Either it was only set to boot next (comin does this if it isn't safe
-		# to switch to), or something else is being tested since. A reboot would
-		# undo the test.
+		# Either it was only set to boot next (e.g., comin does this if it isn't
+		# safe to switch to), or something else is being tested since. A reboot
+		# would undo the test.
 		if [[ -n $(find /run/current-system -newer "$INSTALLED") ]]; then
 			return
 		fi
@@ -66,32 +67,11 @@ pending() {
 }
 
 blocker() {
-	local comin unit url inhibitors sessions state
+	local inhibitors name reason sessions state unit
 
 	if ! fallback-entry >/dev/null; then
 		echo "there's no generation to go back to if the new one doesn't boot"
 		return
-	fi
-
-	if [[ -n $HAS_COMIN ]]; then
-		if ! comin=$(comin status --json 2>/dev/null); then
-			echo "comin isn't responding"
-			return
-		fi
-		state=$(jq --raw-output '
-			if .builder.is_evaluating or .builder.is_building or .deployer.is_deploying then "busy"
-			else .deployer.deployment.status // "unknown" end' <<<"$comin")
-		case $state in
-		done) ;;
-		busy)
-			echo "comin is busy"
-			return
-			;;
-		*)
-			echo "comin's last deployment didn't succeed (its status is \"$state\")"
-			return
-			;;
-		esac
 	fi
 
 	if [[ -e $lock ]] && ! flock --nonblock "$lock" true; then
@@ -124,16 +104,24 @@ blocker() {
 		return
 	fi
 
-	for url in "${REQUIRED_URLS[@]}"; do
-		if ! curl --silent --fail --location --max-time 15 --output /dev/null "$url"; then
-			echo "$url is unreachable"
+	for name in "${!BLOCKERS[@]}"; do
+		if ! reason=$(timeout --kill-after=5 60 "${BLOCKERS[$name]}"); then
+			echo "couldn't check \"$name\""
+			return
+		fi
+		if [[ -n $reason ]]; then
+			echo "$reason"
 			return
 		fi
 	done
 }
 
+if [[ -e $ATTEMPTED && $(head --lines 1 "$ATTEMPTED") != "$(last_working_link)" ]]; then
+	rm "$ATTEMPTED"
+fi
+
 for ((waited = 0; ; waited++)); do
-	entry=$(next_entry)
+	entry=$(next-entry)
 	next=$(sed --quiet 's|^options init=\([^ ]*\)/init .*|\1|p' "$entry")
 	if [[ -z $next ]]; then
 		echo "couldn't read $entry" >&2
@@ -145,7 +133,7 @@ for ((waited = 0; ; waited++)); do
 	# It's out of tries (e.g., nixos-abc+0-2.conf), so systemd-boot skips it
 	if [[ $next != "$booted" && $entry =~ \+0(-[0-9]+)?\.conf$ ]]; then
 		# Someone else may have rebooted into it
-		change "$next" >"$ATTEMPTED"
+		remember "$(change "$next")"
 		echo "$next didn't work, so not rebooting into it; to try it again, delete $ATTEMPTED and $entry, and redeploy it" >&2
 		exit 1
 	fi
@@ -161,7 +149,7 @@ for ((waited = 0; ; waited++)); do
 		exit 0
 	fi
 
-	if [[ -e $ATTEMPTED && $wanted == "$(<"$ATTEMPTED")" ]]; then
+	if [[ -e $ATTEMPTED && $wanted == "$(tail --lines +2 "$ATTEMPTED")" ]]; then
 		echo "already rebooted for this, but it didn't work; to try again, delete $ATTEMPTED" >&2
 		exit 1
 	fi
@@ -179,7 +167,7 @@ for ((waited = 0; ; waited++)); do
 		reason="a switch is running"
 	fi
 	if ((waited >= WAIT_MINUTES)); then
-		echo "not rebooting tonight: $reason"
+		echo "not rebooting this time: $reason"
 		exit 0
 	fi
 	echo "waiting: $reason"
@@ -187,13 +175,13 @@ for ((waited = 0; ; waited++)); do
 done
 
 echo "rebooting"
-echo "$wanted" >"$ATTEMPTED"
+remember "$wanted"
 sync "$ATTEMPTED"
 if systemctl reboot; then
 	# Shutting down stops this
 	sleep 300
 fi
-# It was never tried, so let a later night try it
+# It was never tried, so let a later run try it
 rm "$ATTEMPTED"
 echo "couldn't reboot" >&2
 exit 1

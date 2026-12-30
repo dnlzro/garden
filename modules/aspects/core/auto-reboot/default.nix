@@ -8,6 +8,31 @@ let
   healthMinutes = 5;
   tries = 2;
 
+  cominBlocker =
+    pkgs: comin:
+    pkgs.writeShellApplication {
+      name = "comin-blocker";
+      runtimeInputs = [
+        comin
+        pkgs.jq
+      ];
+      text = builtins.readFile ./comin-blocker.bash;
+    };
+
+  # Newt's host is reached through Pangolin's, so only reboot one at a time
+  pangolinBlocker =
+    pkgs: endpoint:
+    pkgs.writeShellApplication {
+      name = "pangolin-blocker";
+      runtimeInputs = [ pkgs.curl ];
+      runtimeEnv.ENDPOINT = endpoint;
+      text = ''
+        if ! curl --silent --fail --location --max-time 15 --output /dev/null "$ENDPOINT"; then
+          echo "$ENDPOINT is unreachable"
+        fi
+      '';
+    };
+
   description = ''
     Reboots a server overnight when a deployment needs it, and goes back to the
     last generation that worked if the new one doesn't.
@@ -66,24 +91,39 @@ in
     cache = "/var/lib/auto-reboot";
 
     nixos =
-      { config, host, ... }:
+      {
+        config,
+        host,
+        pkgs,
+        ...
+      }:
       let
         inherit (host.settings.core.auto-reboot) time;
       in
       {
-        imports = [ ./_module.nix ];
+        imports = [ ./_nixos-boot-rollback/auto-reboot ];
 
-        garden.auto-reboot = {
-          inherit waitMinutes healthMinutes tries;
+        services.auto-reboot = {
+          enable = true;
+          inherit waitMinutes;
           time =
             if time != null then
               time
             else
               throw "core.auto-reboot: host ${host.name} includes core.auto-reboot, but doesn't set its time. Set `den.hosts.${host.system}.${host.name}.settings.core.auto-reboot.time`.";
-          comin = lib.mkIf (host.hasAspect den.aspects.core.comin) config.services.comin.package;
-          requiredUrls = lib.mkIf (host.hasAspect den.aspects.services.newt) [
-            config.services.newt.settings.endpoint
-          ];
+          blockers = {
+            comin = lib.mkIf (host.hasAspect den.aspects.core.comin) (
+              lib.getExe (cominBlocker pkgs config.services.comin.package)
+            );
+            pangolin = lib.mkIf (host.hasAspect den.aspects.services.newt) (
+              lib.getExe (pangolinBlocker pkgs config.services.newt.settings.endpoint)
+            );
+          };
+        };
+
+        services.boot-rollback = {
+          healthSeconds = healthMinutes * 60;
+          inherit tries;
         };
       };
   };
@@ -91,8 +131,13 @@ in
   perSystem =
     { pkgs, ... }:
     {
-      checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        auto-reboot = pkgs.testers.runNixOSTest ./_test.nix;
-      };
+      checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux (
+        {
+          auto-reboot-blockers = import ./_blockers-test.nix {
+            inherit cominBlocker pangolinBlocker pkgs;
+          };
+        }
+        // import ./_nixos-boot-rollback/tests { inherit pkgs; }
+      );
     };
 }

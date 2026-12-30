@@ -1,7 +1,7 @@
 # Runs before NixOS installs its boot entries. NixOS makes entries for the
 # profiles in system-profiles, so this links the last generation that worked
-# there. This runs each time, since comin deletes profiles it doesn't know from
-# there.
+# there. This runs each time, since some deployment tools (e.g., comin) delete
+# profiles they don't know from there.
 #
 # Set by Nix:
 #   BOOT          where the boot partition is mounted
