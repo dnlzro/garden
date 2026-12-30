@@ -51,6 +51,12 @@ in
           ./_profiles.nix
         ];
 
+        # NOTE: On rose-linux, Zen decodes video on the CPU, because Firefox's
+        # sandbox blocks the M1's hardware decoder
+        # (https://bugzilla.mozilla.org/show_bug.cgi?id=2080696). Setting
+        # `MOZ_DISABLE_RDD_SANDBOX=1` gets around that, but a malicious video
+        # could then reach your files. Once Zen has the fix, remove
+        # modules/hosts/rose-linux/firefox.nix.
         programs.zen-browser = {
           enable = true;
           # NOTE: On Linux, setting this would drop our policies, because Zen's
