@@ -124,14 +124,8 @@
     }
   },
   "defaultModelSelection": {
-    "instanceId": "antigravity",
-    "model": "gemini-4-neon",
-    "options": [
-      {
-        "id": "thought_level",
-        "value": "medium"
-      }
-    ]
+    "instanceId": "opencode",
+    "model": "claude-agent/opus"
   },
   "projectSettingsOverrides": {
     "f4f8f176-63d3-4b01-a32d-5f9e2b828b2b": {}
