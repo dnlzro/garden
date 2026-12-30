@@ -283,7 +283,13 @@ hl.config({
 
         follow_mouse = 1,
 
-        sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
+        -- Pointer speed for mice, from -1 to 1. With the core.mac-trackpad aspect,
+        -- 0 is the same as macOS. The trackpad has its own below.
+        sensitivity = 0,
+
+        -- For mice. The scroll wheel's default speed is 1.
+        natural_scroll = true,
+        scroll_factor  = 1.5,
 
         touchpad = {
             natural_scroll = true,
@@ -301,11 +307,10 @@ hl.gesture({
     action = "workspace"
 })
 
--- Example per-device config
--- See https://wiki.hypr.land/configuring/core/devices/ for more
+-- The trackpad's pointer speed, separate from the mouse's
 hl.device({
-    name        = "epic-mouse-v1",
-    sensitivity = -0.5,
+    name        = "apple-spi-trackpad",
+    sensitivity = 0,
 })
 
 

@@ -20,7 +20,14 @@
       { inputs', ... }:
       {
         # An overlay, so that core.mac-trackpad can still override the package
-        nixpkgs.overlays = [ (_: _: { inherit (inputs'.nixpkgs.legacyPackages) niri; }) ];
+        nixpkgs.overlays = [
+          (_: _: {
+            niri = inputs'.nixpkgs.legacyPackages.niri.overrideAttrs (old: {
+              # Keeps the window rules' `scroll-factor` from slowing mouse wheels
+              patches = (old.patches or [ ]) ++ [ ./wheel-scroll-factor.patch ];
+            });
+          })
+        ];
 
         programs.niri = {
           enable = true;

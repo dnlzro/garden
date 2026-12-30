@@ -46,6 +46,15 @@ input type:touchpad {
     scroll_factor 0.1
 }
 
+# Mice
+input type:pointer {
+    natural_scroll enabled
+    # From -1 to 1. With the core.mac-trackpad aspect, 0 is the same as macOS.
+    pointer_accel 0
+    # Scroll wheel speed (the default is 1)
+    scroll_factor 1.5
+}
+
 # Same as in the core.cursor aspect
 seat * xcursor_theme macOS 24
 

@@ -1,81 +1,58 @@
-diff --git a/src/filter-touchpad.c b/src/filter-touchpad.c
-index 61a4d10..eea9596 100644
---- a/src/filter-touchpad.c
-+++ b/src/filter-touchpad.c
-@@ -40,6 +40,20 @@
-  */
- #define TP_MAGIC_SLOWDOWN 0.2968 /* unitless factor */
+diff --git a/src/evdev.c b/src/evdev.c
+index 83b1b00..f479d00 100644
+--- a/src/evdev.c
++++ b/src/evdev.c
+@@ -1163,10 +1163,7 @@ evdev_init_accel(struct evdev_device *device, enum libinput_config_accel_profile
+ 	} else {
+ 		if (which == LIBINPUT_CONFIG_ACCEL_PROFILE_FLAT)
+ 			filter = create_pointer_accelerator_filter_flat(device->dpi);
+-		else if (device->dpi < DEFAULT_MOUSE_DPI)
+-			filter = create_pointer_accelerator_filter_linear_low_dpi(
+-				device->dpi,
+-				device->use_velocity_averaging);
++		/* No separate filter for a low DPI, which macOS ignores */
+ 	}
  
-+#define MACOS_SCROLL_EVENTS 9
-+
-+/* The recent scrolling along one axis */
-+struct macos_scroll_history {
-+	struct {
-+		double delta_time; /* ms */
-+		double distance;   /* counts */
-+	} events[MACOS_SCROLL_EVENTS];
-+	int head; /* where the next event goes */
-+	int tail; /* the oldest event */
-+	bool positive;
-+	usec_t last_time;
-+};
-+
- struct touchpad_accelerator {
- 	struct motion_filter base;
- 
-@@ -56,6 +70,11 @@ struct touchpad_accelerator {
- 	int dpi;
- 
- 	double speed_factor; /* factor based on speed setting */
-+
-+	usec_t last_time; /* of the last motion */
-+
-+	struct macos_scroll_history scroll_x;
-+	struct macos_scroll_history scroll_y;
- };
- 
- /**
-@@ -90,7 +109,7 @@ calculate_acceleration_factor(struct touchpad_accelerator *accel,
- 	return accel_factor;
- }
- 
--static struct normalized_coords
-+_unused_ static struct normalized_coords
- accelerator_filter_touchpad(struct motion_filter *filter,
- 			    const struct device_float_coords *unaccelerated,
- 			    void *data,
-@@ -109,6 +128,91 @@ accelerator_filter_touchpad(struct motion_filter *filter,
- 	return normalize_for_dpi(&accelerated, accel->dpi);
- }
- 
+ 	if (!filter)
+diff --git a/src/filter-macos.h b/src/filter-macos.h
+new file mode 100644
+index 0000000..06d355f
+--- /dev/null
++++ b/src/filter-macos.h
+@@ -0,0 +1,59 @@
 +/* macOS's pointer acceleration, ported from Apple's IOHIDFamily
-+ * (IOHIDPointerAccelerator and IOHIDParametricAcceleration).
-+ *
-+ * The values are from `ioreg -l` on a MacBook Air (M1, 2020): the trackpad's
-+ * HIDAccelCurves entry for its tracking speed (HIDTrackpadAcceleration), 45056.
-+ * That's one of the slider's notches, so there's no blending of two curves.
-+ */
-+#define MACOS_FIXED(n) ((n) / 65536.0)
-+#define MACOS_GAIN_LINEAR MACOS_FIXED(62915)
-+#define MACOS_GAIN_PARABOLIC MACOS_FIXED(54395)
-+#define MACOS_GAIN_CUBIC MACOS_FIXED(7864)
-+#define MACOS_TANGENT_SPEED_LINEAR MACOS_FIXED(465306)
-+#define MACOS_TANGENT_SPEED_PARABOLIC_ROOT MACOS_FIXED(1179648)
++ * (IOHIDPointerAccelerator and IOHIDParametricAcceleration) */
 +
++#ifndef FILTER_MACOS_H
++#define FILTER_MACOS_H
++
++#include "config.h"
++
++#include <math.h>
++
++#define MACOS_FIXED(n) ((n) / 65536.0)
 +#define MACOS_RESOLUTION 400.0   /* HIDPointerResolution, counts per inch */
-+#define MACOS_REPORT_RATE 120.0  /* HIDPointerReportRate, Hz */
 +#define MACOS_FRAME_RATE 67.0
 +#define MACOS_SCREEN_RESOLUTION 96.0
 +
++/* An entry in HIDAccelCurves */
++struct macos_curve {
++	double gain_linear;
++	double gain_parabolic;
++	double gain_cubic;
++	double tangent_speed_linear;
++	double tangent_speed_parabolic_root;
++};
++
 +/* Points to move for a report of this many counts */
-+static double
-+macos_accelerated_distance(double counts)
++static inline double
++macos_accelerated_distance(const struct macos_curve *curve, double counts)
 +{
-+	const double g1 = MACOS_GAIN_LINEAR;
-+	const double g2 = MACOS_GAIN_PARABOLIC;
-+	const double g3 = MACOS_GAIN_CUBIC;
-+	const double t0 = MACOS_TANGENT_SPEED_LINEAR;
-+	const double t1 = MACOS_TANGENT_SPEED_PARABOLIC_ROOT;
++	const double g1 = curve->gain_linear;
++	const double g2 = curve->gain_parabolic;
++	const double g3 = curve->gain_cubic;
++	const double t0 = curve->tangent_speed_linear;
++	const double t1 = curve->tangent_speed_parabolic_root;
 +	const double x = counts / (MACOS_RESOLUTION / MACOS_FRAME_RATE);
 +	double y;
 +
@@ -101,6 +78,186 @@ index 61a4d10..eea9596 100644
 +	return y * MACOS_SCREEN_RESOLUTION / MACOS_FRAME_RATE;
 +}
 +
++#endif
+diff --git a/src/filter-mouse.c b/src/filter-mouse.c
+index c5ab490..8e88e7b 100644
+--- a/src/filter-mouse.c
++++ b/src/filter-mouse.c
+@@ -26,10 +26,12 @@
+ #include "config.h"
+ 
+ #include <assert.h>
++#include <math.h>
+ #include <stdint.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ 
++#include "filter-macos.h"
+ #include "filter-private.h"
+ #include "filter.h"
+ #include "libinput-util.h"
+@@ -58,6 +60,8 @@ struct pointer_accelerator {
+ 	double incline;   /* incline of the function */
+ 
+ 	int dpi;
++
++	double speed_factor; /* factor based on speed setting */
+ };
+ 
+ /**
+@@ -100,7 +104,7 @@ calculate_acceleration_factor(struct pointer_accelerator *accel,
+ 	return accel_factor;
+ }
+ 
+-static struct normalized_coords
++_unused_ static struct normalized_coords
+ accelerator_filter_linear(struct motion_filter *filter,
+ 			  const struct device_float_coords *unaccelerated,
+ 			  void *data,
+@@ -120,6 +124,44 @@ accelerator_filter_linear(struct motion_filter *filter,
+ 	return accelerated;
+ }
+ 
++/* The entry for a tracking speed (HIDMouseAcceleration) of 45056 in the
++ * HIDAccelCurves that macOS uses for any mouse without its own, from IOHIDFamily's
++ * Info-IOHIDEventDriver.plist. That's one of the slider's notches, so there's no
++ * blending of two curves.
++ */
++static const struct macos_curve macos_mouse_curve = {
++	.gain_linear = MACOS_FIXED(61604),
++	.gain_parabolic = MACOS_FIXED(46531),
++	.gain_cubic = MACOS_FIXED(7864),
++	.tangent_speed_linear = MACOS_FIXED(550502),
++	.tangent_speed_parabolic_root = MACOS_FIXED(1114112),
++};
++
++/* Like macOS, this takes every mouse to be MACOS_RESOLUTION, whatever its real
++ * DPI is, and goes by the counts in each report, without the time between them.
++ */
++static struct normalized_coords
++accelerator_filter_macos(struct motion_filter *filter,
++			 const struct device_float_coords *unaccelerated,
++			 void *data,
++			 usec_t time)
++{
++	struct pointer_accelerator *accel = (struct pointer_accelerator *)filter;
++	const double dx = unaccelerated->x;
++	const double dy = unaccelerated->y;
++	/* Whole counts, like macOS */
++	const double velocity = max(floor(hypot(dx, dy)), MACOS_FIXED(1));
++	double factor = macos_accelerated_distance(&macos_mouse_curve, velocity) / velocity;
++
++	/* The speed setting scales the result, and 0 is the same as macOS */
++	factor *= accel->speed_factor;
++
++	return (struct normalized_coords){
++		.x = dx * factor,
++		.y = dy * factor,
++	};
++}
++
+ /**
+  * Generic filter that does nothing beyond converting from the device's
+  * native dpi into normalized coordinates.
+@@ -203,6 +245,9 @@ accelerator_set_speed(struct motion_filter *filter, double speed_adjustment)
+ 	/* higher speed -> faster to reach max */
+ 	accel_filter->incline = DEFAULT_INCLINE + speed_adjustment * 0.75;
+ 
++	/* The same scale as touchpads, from 0.05 to about 5 */
++	accel_filter->speed_factor = pow(speed_adjustment + 1, 2.38) * 0.95 + 0.05;
++
+ 	filter->speed_adjustment = speed_adjustment;
+ 	return true;
+ }
+@@ -281,7 +326,7 @@ pointer_accel_profile_linear(struct motion_filter *filter,
+ 
+ static const struct motion_filter_interface accelerator_interface = {
+ 	.type = LIBINPUT_CONFIG_ACCEL_PROFILE_ADAPTIVE,
+-	.filter = accelerator_filter_linear,
++	.filter = accelerator_filter_macos,
+ 	.filter_constant = accelerator_filter_constant,
+ 	.filter_scroll = accelerator_filter_scroll,
+ 	.restart = accelerator_restart,
+@@ -303,6 +348,7 @@ create_default_filter(int dpi, bool use_velocity_averaging)
+ 	filter->accel = DEFAULT_ACCELERATION;
+ 	filter->incline = DEFAULT_INCLINE;
+ 	filter->dpi = dpi;
++	filter->speed_factor = 1.0;
+ 
+ 	return filter;
+ }
+diff --git a/src/filter-touchpad.c b/src/filter-touchpad.c
+index 61a4d10..189e350 100644
+--- a/src/filter-touchpad.c
++++ b/src/filter-touchpad.c
+@@ -30,6 +30,7 @@
+ #include <stdint.h>
+ #include <stdlib.h>
+ 
++#include "filter-macos.h"
+ #include "filter-private.h"
+ #include "filter.h"
+ #include "libinput-util.h"
+@@ -40,6 +41,20 @@
+  */
+ #define TP_MAGIC_SLOWDOWN 0.2968 /* unitless factor */
+ 
++#define MACOS_SCROLL_EVENTS 9
++
++/* The recent scrolling along one axis */
++struct macos_scroll_history {
++	struct {
++		double delta_time; /* ms */
++		double distance;   /* counts */
++	} events[MACOS_SCROLL_EVENTS];
++	int head; /* where the next event goes */
++	int tail; /* the oldest event */
++	bool positive;
++	usec_t last_time;
++};
++
+ struct touchpad_accelerator {
+ 	struct motion_filter base;
+ 
+@@ -56,6 +71,11 @@ struct touchpad_accelerator {
+ 	int dpi;
+ 
+ 	double speed_factor; /* factor based on speed setting */
++
++	usec_t last_time; /* of the last motion */
++
++	struct macos_scroll_history scroll_x;
++	struct macos_scroll_history scroll_y;
+ };
+ 
+ /**
+@@ -90,7 +110,7 @@ calculate_acceleration_factor(struct touchpad_accelerator *accel,
+ 	return accel_factor;
+ }
+ 
+-static struct normalized_coords
++_unused_ static struct normalized_coords
+ accelerator_filter_touchpad(struct motion_filter *filter,
+ 			    const struct device_float_coords *unaccelerated,
+ 			    void *data,
+@@ -109,6 +129,52 @@ accelerator_filter_touchpad(struct motion_filter *filter,
+ 	return normalize_for_dpi(&accelerated, accel->dpi);
+ }
+ 
++/* The values are from `ioreg -l` on a MacBook Air (M1, 2020): the trackpad's
++ * HIDAccelCurves entry for its tracking speed (HIDTrackpadAcceleration), 45056.
++ * That's one of the slider's notches, so there's no blending of two curves.
++ */
++static const struct macos_curve macos_trackpad_curve = {
++	.gain_linear = MACOS_FIXED(62915),
++	.gain_parabolic = MACOS_FIXED(54395),
++	.gain_cubic = MACOS_FIXED(7864),
++	.tangent_speed_linear = MACOS_FIXED(465306),
++	.tangent_speed_parabolic_root = MACOS_FIXED(1179648),
++};
++
++#define MACOS_REPORT_RATE 120.0 /* HIDPointerReportRate, Hz */
++
 +static struct normalized_coords
 +accelerator_filter_macos(struct motion_filter *filter,
 +			 const struct device_float_coords *unaccelerated,
@@ -122,7 +279,7 @@ index 61a4d10..eea9596 100644
 +
 +	/* Whole counts, like macOS */
 +	velocity = max(floor(hypot(dx, dy)) * rate_multiplier, MACOS_FIXED(1));
-+	factor = macos_accelerated_distance(velocity) / velocity;
++	factor = macos_accelerated_distance(&macos_trackpad_curve, velocity) / velocity;
 +
 +	/* The speed setting scales the result, and 0 is the same as macOS */
 +	factor *= accel->speed_factor;
@@ -136,7 +293,7 @@ index 61a4d10..eea9596 100644
  /* Maps the [-1, 1] speed setting into a constant acceleration
   * range. This isn't a linear scale, we keep 0 as the 'optimized'
   * mid-point and scale down to 0.05 for setting -1 and up to 5 for
-@@ -183,6 +287,128 @@ touchpad_scroll_filter(struct motion_filter *filter,
+@@ -183,6 +249,128 @@ touchpad_scroll_filter(struct motion_filter *filter,
  	return touchpad_constant_filter(filter, unaccelerated, data, time);
  }
  
@@ -265,7 +422,7 @@ index 61a4d10..eea9596 100644
  static void
  touchpad_accelerator_restart(struct motion_filter *filter, void *data, usec_t time)
  {
-@@ -291,9 +517,9 @@ touchpad_accel_profile_linear(struct motion_filter *filter,
+@@ -291,9 +479,9 @@ touchpad_accel_profile_linear(struct motion_filter *filter,
  
  static const struct motion_filter_interface accelerator_interface_touchpad = {
  	.type = LIBINPUT_CONFIG_ACCEL_PROFILE_ADAPTIVE,

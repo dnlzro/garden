@@ -3,9 +3,11 @@
     description = ''
       Makes the pointer and two-finger scrolling accelerate like on macOS when
       you use a trackpad in Sway, Hyprland, or Niri, with the acceleration
-      curves and speeds from a MacBook Air. Sway's `pointer_accel`, Hyprland's
-      `sensitivity`, and Niri's `accel-speed` scale the pointer, and 0 is the
-      same speed as macOS. Their scroll factors scale scrolling.
+      curves and speeds from a MacBook Air. Mice get macOS's pointer
+      acceleration too, but their scroll wheels don't change. Sway's
+      `pointer_accel`, Hyprland's `sensitivity`, and Niri's `accel-speed` scale
+      the pointer, and 0 is the same speed as macOS. Their scroll factors scale
+      scrolling.
     '';
 
     nixos =
