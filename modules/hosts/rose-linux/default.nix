@@ -35,6 +35,7 @@ in
       roles.linux-workstation
       core.sshd
       core.mdns
+      services.pangolin-cli
       core.mac-trackpad
       den.batteries.primary-user
     ];
