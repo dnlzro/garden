@@ -12,6 +12,23 @@ show() {
 	swayosd-client --custom-icon "$1" --custom-progress "$2" || true
 }
 
+# Turn the built-in display on or off, in Hyprland or Sway
+power_display() {
+	if [[ -v HYPRLAND_INSTANCE_SIGNATURE ]]; then
+		hyprctl --quiet dispatch "hl.dsp.dpms({ action = \"$1\", monitor = \"eDP-1\" })"
+	else
+		swaymsg --quiet output eDP-1 power "$1"
+	fi
+}
+
+display_is_off() {
+	if [[ -v HYPRLAND_INSTANCE_SIGNATURE ]]; then
+		hyprctl -j monitors | jq 'map({ name, on: .dpmsStatus })'
+	else
+		swaymsg --raw --type get_outputs | jq 'map({ name, on: .power })'
+	fi | jq --exit-status 'any(.name == "eDP-1" and (.on | not))' >/dev/null
+}
+
 case "$device" in
 display)
 	icon=display-brightness-symbolic
@@ -24,16 +41,15 @@ display)
 	if [[ $step == *- ]]; then
 		if (($(brightnessctl --class=backlight get) <= lowest)); then
 			show "$icon" 0
-			swaymsg --quiet output eDP-1 power off
+			power_display off
 			exit
 		fi
-	elif swaymsg --raw --type get_outputs |
-		jq --exit-status 'any(.name == "eDP-1" and (.power | not))' >/dev/null; then
+	elif display_is_off; then
 		# Just turn it back on, at the level it was. Sway freezes meanwhile, for
 		# long enough that it misses the key's release and repeats it, so ignore
 		# those repeats.
 		flock "$lock"
-		swaymsg --quiet output eDP-1 power on
+		power_display on
 		sleep 0.3
 		change=(info)
 	fi

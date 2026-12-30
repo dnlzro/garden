@@ -24,7 +24,7 @@
       that pasting and snippets need.
 
       With `apps.sway`, Ctrl+Space opens it. Vicinae's other global shortcuts
-      don't work in Sway.
+      don't work in Sway, but they do with `apps.hyprland`.
     '';
 
     # Font is named in ./settings.jsonc
