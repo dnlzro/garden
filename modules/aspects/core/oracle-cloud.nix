@@ -79,6 +79,10 @@ in
         # path (EFI/BOOT/BOOTAA64.EFI), which systemd-boot also installs to
         boot.loader.systemd-boot.enable = true;
         boot.loader.efi.canTouchEfiVariables = false;
+        # /boot fits five kernels with their initrds. NixOS applies this limit to
+        # each profile: `system`, comin's, and core.auto-reboot's, which only
+        # ever has one generation.
+        boot.loader.systemd-boot.configurationLimit = 2;
 
         # Shows up in the console's "Console connection", which is the way in
         # if SSH ever breaks
