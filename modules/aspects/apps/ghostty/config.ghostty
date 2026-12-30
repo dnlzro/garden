@@ -14,3 +14,7 @@ font-family = Symbols Nerd Font
 # On Linux, Cmd+V sends Shift+Insert (see the core.mac-keys aspect), which
 # otherwise pastes the selection
 keybind = shift+insert=paste_from_clipboard
+
+# On Linux, Opt+Backspace sends Ctrl+Backspace (see the core.mac-keys aspect).
+# Turn it back into Alt+Backspace, so shells delete one word.
+keybind = ctrl+backspace=text:\x1b\x7f

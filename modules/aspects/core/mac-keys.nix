@@ -28,6 +28,9 @@
               left = "home";
               right = "end";
             };
+            # Opt+Backspace deletes a word
+            alt.backspace = "C-backspace";
+            altgr.backspace = "C-backspace";
           };
         };
       };
