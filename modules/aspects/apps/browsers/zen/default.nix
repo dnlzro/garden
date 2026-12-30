@@ -33,7 +33,6 @@ in
       {
         config,
         inputs',
-        lib,
         pkgs,
         ...
       }:
@@ -59,10 +58,19 @@ in
         # modules/hosts/rose-linux/firefox.nix.
         programs.zen-browser = {
           enable = true;
-          # NOTE: On Linux, setting this would drop our policies, because Zen's
-          # module only adds them to its own package. Linux doesn't show the
-          # app's name anyway.
-          unwrappedPackage = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (zenPackage inputs');
+          # On Linux, build against this host's `pkgs` so a host on another
+          # `nixpkgs` pin doesn't pull a second glibc/GTK/FFmpeg closure.
+          #
+          # NOTE: Zen's module only injects `policies` and
+          # `enablePrivateDesktopEntry` into its default package, so pass them
+          # through here.
+          unwrappedPackage =
+            if pkgs.stdenv.hostPlatform.isDarwin then
+              zenPackage inputs'
+            else
+              (import inputs.zen-browser { inherit pkgs; }).beta-unwrapped.override {
+                inherit (config.programs.zen-browser) policies enablePrivateDesktopEntry;
+              };
         };
 
         home.file."${config.programs.zen-browser.configPath}/profiles.ini".force = true;

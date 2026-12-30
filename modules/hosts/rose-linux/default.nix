@@ -1,8 +1,6 @@
 {
-  config,
   den,
   garden,
-  inputs,
   ...
 }:
 let
@@ -54,18 +52,6 @@ in
         apple-silicon.overlays.default
         aurora.overlays.default
       ];
-
-      # Keep Home Manager on this flake's nixpkgs while NixOS stays on
-      # Aurora's pin
-      home-manager = {
-        useGlobalPkgs = false;
-        sharedModules = [
-          {
-            _module.args.pkgsPath = inputs.nixpkgs;
-            nixpkgs.overlays = builtins.attrValues config.flake.overlays;
-          }
-        ];
-      };
 
       # Not `services.automatic-timezoned`: on a phone hotspot, it goes by the
       # carrier's IP address, which can be in another province

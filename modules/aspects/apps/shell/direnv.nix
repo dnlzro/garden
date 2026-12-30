@@ -1,3 +1,4 @@
+{ inputs, ... }:
 {
   flake-file.inputs.nix-direnv.url = "github:nix-community/nix-direnv";
 
@@ -8,29 +9,31 @@
       and `.direnv`.
     '';
 
-    homeManager = { config, inputs', ... }: {
-      programs = {
-        direnv = {
-          enable = true;
-
-          # Hide routine loading/export/cached-shell noise while still showing
-          # nix-direnv cache renewals, invalidations, and failures (errors
-          # bypass log_filter and are always shown).
-          config.global.log_filter = "^nix-direnv: (Renew|cache |Evaluating|Fallback)";
-
-          enableFishIntegration = config.programs.fish.enable;
-
-          nix-direnv = {
+    homeManager =
+      { config, pkgs, ... }:
+      {
+        programs = {
+          direnv = {
             enable = true;
-            package = inputs'.nix-direnv.packages.default;
-          };
-        };
 
-        git.ignores = [
-          ".direnv/"
-          ".envrc"
-        ];
+            # Hide routine loading/export/cached-shell noise while still showing
+            # nix-direnv cache renewals, invalidations, and failures (errors
+            # bypass log_filter and are always shown).
+            config.global.log_filter = "^nix-direnv: (Renew|cache |Evaluating|Fallback)";
+
+            enableFishIntegration = config.programs.fish.enable;
+
+            nix-direnv = {
+              enable = true;
+              package = pkgs.callPackage inputs.nix-direnv { };
+            };
+          };
+
+          git.ignores = [
+            ".direnv/"
+            ".envrc"
+          ];
+        };
       };
-    };
   };
 }
