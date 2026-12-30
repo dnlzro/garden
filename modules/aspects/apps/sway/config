@@ -42,7 +42,7 @@ input type:touchpad {
     # From -1 to 1. With the core.mac-trackpad aspect, 0 is the same as macOS.
     pointer_accel 0
     # Two-finger scrolling speed (the default is 1)
-    scroll_factor 0.25
+    scroll_factor 0.08
 }
 
 # Same as in the core.cursor aspect
