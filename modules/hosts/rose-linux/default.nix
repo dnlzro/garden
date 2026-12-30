@@ -3,6 +3,7 @@
   den,
   garden,
   inputs,
+  lib,
   ...
 }:
 let
@@ -77,6 +78,10 @@ in
       # Aurora stops sshd from starting at boot (and opens the firewall once
       # this is enabled)
       aurora.openssh.startAtBoot = true;
+
+      # Aurora installs its graphics drivers for Flatpak apps before the login
+      # screen, which holds it up. Nothing at the login screen uses them.
+      systemd.services.aurora-flatpak-gl.before = lib.mkForce [ "multi-user.target" ];
 
       # Aurora leaves Touch ID off at login. ReGreet logs in through greetd,
       # which uses the `login` PAM service.

@@ -291,6 +291,11 @@ in
     boot.initrd.systemd = {
       emergencyAccess = lib.mkIf cfg.trial true;
 
+      # After 5 mount changes in a second, systemd holds off on new mounts until
+      # the second is up. The wipe and the extra subvolumes go over that, which
+      # stalls the boot.
+      managerEnvironment.SYSTEMD_DEFAULT_MOUNT_RATE_LIMIT_BURST = "100";
+
       services.wipe-root = {
         description = "Start from an empty root filesystem";
         unitConfig = {

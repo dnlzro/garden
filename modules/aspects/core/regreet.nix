@@ -12,7 +12,7 @@
       fonts.system-ui
     ];
 
-    # The last user and session
+    # The last user and session, and the font and shader caches
     cache = "/var/lib/regreet";
 
     nixos =
@@ -61,6 +61,9 @@
         start = pkgs.writeShellScript "start-regreet" ''
           printf '\e[?25l\e[H\e[2J'
           export FONTCONFIG_FILE=${fontconfig}
+          # The greeter's home is read-only, so fonts and shaders would
+          # otherwise be processed again at every boot
+          export XDG_CACHE_HOME=/var/lib/regreet/cache
           export GTK_USE_PORTAL=0 GDK_DEBUG=no-portals
           export XCURSOR_PATH=${cfg.cursorTheme.package}/share/icons
           export XDG_DATA_DIRS=${config.services.displayManager.sessionData.desktops}/share:${cfg.iconTheme.package}/share:$XDG_DATA_DIRS
@@ -86,6 +89,10 @@
         services.logind.settings.Login.HandlePowerKey = "ignore";
 
         services.greetd.settings.default_session.command = "${start}";
+
+        # NixOS uses `idle`, which waits up to 5 seconds for every other service
+        # to finish starting, to keep boot messages off a text greeter
+        systemd.services.greetd.serviceConfig.Type = lib.mkForce "simple";
       };
   };
 }

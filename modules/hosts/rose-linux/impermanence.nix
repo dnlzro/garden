@@ -140,11 +140,6 @@
           ln -sfn /run/current-system/firmware /lib/firmware
         '';
 
-        # Aurora hides the boot menu, and only waits a second. This leaves time
-        # to add `impermanence.skip` there.
-        boot.loader.timeout = 5;
-        boot.loader.grub.timeoutStyle = "menu";
-
         users.mutableUsers = false;
         age.secrets.daniel-password-hash.rekeyFile = host.secrets.file "daniel-password-hash";
         users.users.daniel.hashedPasswordFile = config.age.secrets.daniel-password-hash.path;
