@@ -41,8 +41,9 @@ input type:touchpad {
     dwt enabled
     # From -1 to 1. With the core.mac-trackpad aspect, 0 is the same as macOS.
     pointer_accel 0
-    # Two-finger scrolling speed (the default is 1)
-    scroll_factor 0.08
+    # Two-finger scrolling speed (the default is 1). The core.mac-trackpad aspect
+    # adds the acceleration.
+    scroll_factor 0.1
 }
 
 # Same as in the core.cursor aspect

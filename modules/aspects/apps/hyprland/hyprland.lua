@@ -264,8 +264,9 @@ hl.config({
 
         touchpad = {
             natural_scroll = true,
-            -- Two-finger scrolling speed (the default is 1)
-            scroll_factor  = 0.08,
+            -- Two-finger scrolling speed (the default is 1). The core.mac-trackpad
+            -- aspect adds the acceleration.
+            scroll_factor  = 0.1,
         },
     },
 })

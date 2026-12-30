@@ -1,17 +1,41 @@
 diff --git a/src/filter-touchpad.c b/src/filter-touchpad.c
-index 61a4d10..b7391f1 100644
+index 61a4d10..eea9596 100644
 --- a/src/filter-touchpad.c
 +++ b/src/filter-touchpad.c
-@@ -56,6 +56,8 @@ struct touchpad_accelerator {
+@@ -40,6 +40,20 @@
+  */
+ #define TP_MAGIC_SLOWDOWN 0.2968 /* unitless factor */
+ 
++#define MACOS_SCROLL_EVENTS 9
++
++/* The recent scrolling along one axis */
++struct macos_scroll_history {
++	struct {
++		double delta_time; /* ms */
++		double distance;   /* counts */
++	} events[MACOS_SCROLL_EVENTS];
++	int head; /* where the next event goes */
++	int tail; /* the oldest event */
++	bool positive;
++	usec_t last_time;
++};
++
+ struct touchpad_accelerator {
+ 	struct motion_filter base;
+ 
+@@ -56,6 +70,11 @@ struct touchpad_accelerator {
  	int dpi;
  
  	double speed_factor; /* factor based on speed setting */
 +
 +	usec_t last_time; /* of the last motion */
++
++	struct macos_scroll_history scroll_x;
++	struct macos_scroll_history scroll_y;
  };
  
  /**
-@@ -90,7 +92,7 @@ calculate_acceleration_factor(struct touchpad_accelerator *accel,
+@@ -90,7 +109,7 @@ calculate_acceleration_factor(struct touchpad_accelerator *accel,
  	return accel_factor;
  }
  
@@ -20,7 +44,7 @@ index 61a4d10..b7391f1 100644
  accelerator_filter_touchpad(struct motion_filter *filter,
  			    const struct device_float_coords *unaccelerated,
  			    void *data,
-@@ -109,6 +111,91 @@ accelerator_filter_touchpad(struct motion_filter *filter,
+@@ -109,6 +128,91 @@ accelerator_filter_touchpad(struct motion_filter *filter,
  	return normalize_for_dpi(&accelerated, accel->dpi);
  }
  
@@ -112,12 +136,144 @@ index 61a4d10..b7391f1 100644
  /* Maps the [-1, 1] speed setting into a constant acceleration
   * range. This isn't a linear scale, we keep 0 as the 'optimized'
   * mid-point and scale down to 0.05 for setting -1 and up to 5 for
-@@ -291,7 +378,7 @@ touchpad_accel_profile_linear(struct motion_filter *filter,
+@@ -183,6 +287,128 @@ touchpad_scroll_filter(struct motion_filter *filter,
+ 	return touchpad_constant_filter(filter, unaccelerated, data, time);
+ }
+ 
++/* macOS's trackpad scrolling, ported from IOHIDScrollAccelerator.
++ *
++ * The values are from the same Mac. Its scrolling speed
++ * (HIDTrackpadScrollAcceleration), 20480, is halfway between two of the
++ * trackpad's HIDScrollAccelCurves entries, 8192 and 32768, so these are the
++ * averages of the two. The resolution is the same as the pointer's.
++ */
++#define MACOS_SCROLL_GAIN_LINEAR MACOS_FIXED((62259 + 58982) / 2.0)
++#define MACOS_SCROLL_GAIN_PARABOLIC MACOS_FIXED((39322 + 58982) / 2.0)
++#define MACOS_SCROLL_TANGENT_SPEED_LINEAR MACOS_FIXED((406323 + 419430) / 2.0)
++#define MACOS_SCROLL_TANGENT_SPEED_PARABOLIC_ROOT MACOS_FIXED(786432)
++
++#define MACOS_SCROLL_CLEAR_THRESHOLD 500.0 /* ms */
++#define MACOS_SCROLL_EVENT_THRESHOLD 150.0 /* ms */
++
++/* Points to scroll for a report of this many counts */
++static double
++macos_scroll_distance(double counts)
++{
++	const double g1 = MACOS_SCROLL_GAIN_LINEAR;
++	const double g2 = MACOS_SCROLL_GAIN_PARABOLIC;
++	const double t0 = MACOS_SCROLL_TANGENT_SPEED_LINEAR;
++	const double t1 = MACOS_SCROLL_TANGENT_SPEED_PARABOLIC_ROOT;
++	const double x = counts / (MACOS_RESOLUTION / MACOS_FRAME_RATE);
++	double y;
++
++	/* The same three parts as macos_accelerated_distance() */
++	if (x <= t0) {
++		y = g1 * x + pow(g2 * x, 2);
++	} else {
++		const double m0 = g1 + 2 * t0 * pow(g2, 2);
++		const double b0 = g1 * t0 + pow(g2 * t0, 2) - m0 * t0;
++
++		if (x <= t1) {
++			y = m0 * x + b0;
++		} else {
++			const double y1 = m0 * t1 + b0;
++			const double m1 = 2 * y1 * m0;
++			const double b1 = pow(y1, 2) - m1 * t1;
++
++			y = sqrt(m1 * x + b1);
++		}
++	}
++
++	return y * MACOS_SCREEN_RESOLUTION / MACOS_FRAME_RATE;
++}
++
++static double
++macos_scroll_axis(struct macos_scroll_history *history, double counts, usec_t time)
++{
++	const int head = history->head;
++	const bool positive = counts > 0;
++	double delta_time, velocity;
++	double total_time = 0.0, total_distance = 0.0;
++	int count = 0;
++	int i;
++
++	/* macOS skips an axis that didn't move */
++	if (counts == 0.0)
++		return 0.0;
++
++	delta_time = us2ms_f(usec_delta(time, history->last_time));
++	history->last_time = time;
++
++	history->events[head].delta_time = delta_time;
++	history->events[head].distance = fabs(counts);
++	history->head = (head + 1) % MACOS_SCROLL_EVENTS;
++	if (history->head == history->tail)
++		history->tail = (history->tail + 1) % MACOS_SCROLL_EVENTS;
++
++	/* Start over after a pause or a change of direction */
++	if (history->positive != positive ||
++	    delta_time > MACOS_SCROLL_CLEAR_THRESHOLD) {
++		history->tail = head;
++		history->positive = positive;
++	}
++
++	/* Average the recent events, newest first */
++	i = history->head;
++	do {
++		i = (i ? i : MACOS_SCROLL_EVENTS) - 1;
++		total_distance += history->events[i].distance;
++		count++;
++		if (history->events[i].delta_time > MACOS_SCROLL_EVENT_THRESHOLD) {
++			total_time += MACOS_SCROLL_EVENT_THRESHOLD;
++			break;
++		}
++		total_time += history->events[i].delta_time;
++		if (total_time >= MACOS_SCROLL_CLEAR_THRESHOLD)
++			break;
++	} while (i != history->tail);
++
++	delta_time = min(max(total_time / count, 1.0), MACOS_SCROLL_EVENT_THRESHOLD);
++
++	/* The longer between events, the slower */
++	velocity = (MACOS_FIXED(0x2) * delta_time * delta_time -
++		    MACOS_FIXED(0x3bb) * delta_time + MACOS_FIXED(0x18041)) *
++		   total_distance / count;
++	velocity = max(velocity, MACOS_FIXED(1));
++
++	return counts * macos_scroll_distance(velocity) / velocity;
++}
++
++static struct normalized_coords
++scroll_filter_macos(struct motion_filter *filter,
++		    const struct device_float_coords *unaccelerated,
++		    void *data,
++		    usec_t time,
++		    enum filter_scroll_type type)
++{
++	struct touchpad_accelerator *accel = (struct touchpad_accelerator *)filter;
++	const double scale = MACOS_RESOLUTION / accel->dpi;
++
++	if (type != FILTER_SCROLL_TYPE_FINGER)
++		return touchpad_scroll_filter(filter, unaccelerated, data, time, type);
++
++	return (struct normalized_coords){
++		.x = macos_scroll_axis(&accel->scroll_x, unaccelerated->x * scale, time),
++		.y = macos_scroll_axis(&accel->scroll_y, unaccelerated->y * scale, time),
++	};
++}
++
+ static void
+ touchpad_accelerator_restart(struct motion_filter *filter, void *data, usec_t time)
+ {
+@@ -291,9 +517,9 @@ touchpad_accel_profile_linear(struct motion_filter *filter,
  
  static const struct motion_filter_interface accelerator_interface_touchpad = {
  	.type = LIBINPUT_CONFIG_ACCEL_PROFILE_ADAPTIVE,
 -	.filter = accelerator_filter_touchpad,
 +	.filter = accelerator_filter_macos,
  	.filter_constant = touchpad_constant_filter,
- 	.filter_scroll = touchpad_scroll_filter,
+-	.filter_scroll = touchpad_scroll_filter,
++	.filter_scroll = scroll_filter_macos,
  	.restart = touchpad_accelerator_restart,
+ 	.destroy = touchpad_accelerator_destroy,
+ 	.set_speed = touchpad_accelerator_set_speed,

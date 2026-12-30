@@ -1,10 +1,11 @@
 {
   den.aspects.core.mac-trackpad = {
     description = ''
-      Makes the pointer accelerate like on macOS when you use a trackpad in Sway
-      or Hyprland, with the acceleration curve and tracking speed from a MacBook
-      Air. Sway's `pointer_accel` and Hyprland's `sensitivity` scale it, and 0
-      is the same speed as macOS.
+      Makes the pointer and two-finger scrolling accelerate like on macOS when
+      you use a trackpad in Sway or Hyprland, with the acceleration curves and
+      speeds from a MacBook Air. Sway's `pointer_accel` and Hyprland's
+      `sensitivity` scale the pointer, and 0 is the same speed as macOS. Their
+      `scroll_factor` scales scrolling.
     '';
 
     nixos =
