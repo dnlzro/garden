@@ -1,5 +1,6 @@
 { lib, ... }:
 let
+  gib = 1024 * 1024 * 1024;
 
   gc = {
     hour = 4;
@@ -29,6 +30,8 @@ in
 
       Every night, Nix deletes generations older than 30 days at 04:30, then
       deduplicates the store at 05:00. You can't roll back to anything older.
+      During builds, Nix frees space up to 6 GiB whenever free space drops
+      below 3 GiB, and on NixOS the daemon runs at low CPU and I/O priority.
     '';
 
     os = {
@@ -43,6 +46,10 @@ in
           trusted-public-keys = [
             "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
           ];
+
+          # Keep headroom so builds don't fill the disk
+          min-free = lib.mkDefault (3 * gib);
+          max-free = lib.mkDefault (6 * gib);
         };
 
         gc = {
@@ -57,6 +64,10 @@ in
     nixos.nix = {
       gc.dates = systemdTime gc;
       optimise.dates = [ (systemdTime optimise) ];
+
+      # Keep background Nix builds from hitching the desktop or services
+      daemonCPUSchedPolicy = "batch";
+      daemonIOSchedClass = "idle";
     };
 
     darwin.nix = {
