@@ -48,6 +48,8 @@
         };
         settings.excludes = [
           ".agents/**"
+          # T3 Code puts this on one line whenever it saves its settings
+          "modules/aspects/apps/ai/t3code/client-settings.json"
         ]
         # flake-file's and the files input's checks fail if treefmt reformats
         # the files they generate
