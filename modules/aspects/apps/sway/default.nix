@@ -10,7 +10,7 @@
       seconds without activity, like on a Mac. Closing the lid locks the screen
       before it sleeps. Hyprlock unlocks it with a fingerprint or the password.
 
-      SwayOSD shows the volume and brightness in the middle of Sway's bar for a
+      wob shows the volume and brightness in the middle of Sway's bar for a
       moment when you change them.
     '';
 
@@ -59,10 +59,18 @@
             brightnessctl
             gawk
             jq
-            swayosd
             util-linux
           ];
           text = builtins.readFile ./brightness-hud.bash;
+        };
+
+        volume-hud = pkgs.writeShellApplication {
+          name = "volume-hud";
+          runtimeInputs = with pkgs; [
+            gawk
+            wireplumber
+          ];
+          text = builtins.readFile ./volume-hud.bash;
         };
       in
       {
@@ -89,6 +97,7 @@
           lock-screen
           lock-on-sleep
           brightness-hud
+          volume-hud
           pkgs.slurp
           pkgs.wl-clipboard
         ];
@@ -106,11 +115,29 @@
       {
         xdg.configFile."sway/config" = config.lib.file.mkSymlink ./config;
 
-        services.swayosd = {
+        # Blends into Sway's bottom bar (same #323232 colour and 24px height)
+        services.wob = {
           enable = true;
-          # Against the bottom edge, over Sway's bar
-          topMargin = 1.0;
-          stylePath = ./swayosd.css;
+          settings = {
+            "" = {
+              timeout = 1000;
+              width = 240;
+              height = 24;
+              border_offset = 0;
+              border_size = 0;
+              bar_padding = 9;
+              anchor = "bottom center";
+              margin = 0;
+              background_color = "323232ff";
+              bar_color = "ffffffff";
+              border_color = "323232ff";
+            };
+            "style.muted" = {
+              background_color = "323232ff";
+              bar_color = "707070ff";
+              border_color = "323232ff";
+            };
+          };
         };
       };
   };

@@ -354,12 +354,12 @@ hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Laptop multimedia keys for volume and LCD brightness
--- SwayOSD shows the new level on screen
+-- wob shows the new level on screen
 local held = { locked = true, repeating = true }
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("swayosd-client --output-volume +5"),          held)
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("swayosd-client --output-volume -5"),          held)
-hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("swayosd-client --output-volume mute-toggle"), { locked = true })
-hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("swayosd-client --input-volume mute-toggle"),  { locked = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("volume-hud output 5%+"),         held)
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("volume-hud output 5%-"),         held)
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("volume-hud output mute-toggle"), { locked = true })
+hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("volume-hud input mute-toggle"),  { locked = true })
 
 -- Going down from the lowest level turns the built-in display off, and going up
 -- turns it back on. See ../sway/brightness-hud.bash.
@@ -412,13 +412,12 @@ hl.window_rule({
     no_focus = true,
 })
 
--- Layer rules also return a handle.
--- local overlayLayerRule = hl.layer_rule({
---     name  = "no-anim-overlay",
---     match = { namespace = "^my-overlay$" },
---     no_anim = true,
--- })
--- overlayLayerRule:set_enabled(false)
+-- Show the volume/brightness bar immediately without a fade-in
+hl.layer_rule({
+    name  = "wob-no-anim",
+    match = { namespace = "^wob$" },
+    no_anim = true,
+})
 
 -- Hyprland-run windowrule
 hl.window_rule({

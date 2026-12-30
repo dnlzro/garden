@@ -1,4 +1,4 @@
-# Change the brightness by a step, then show the new level on screen:
+# Change the brightness by a step, then show the new level in wob:
 #
 #   brightness-hud display|keyboard 5%-|5%+
 device=$1
@@ -8,8 +8,10 @@ step=$2
 lowest=2
 
 show() {
-	# The level has changed even if SwayOSD can't show it
-	swayosd-client --custom-icon "$1" --custom-progress "$2" || true
+	local sock="${XDG_RUNTIME_DIR:-}/wob.sock"
+	if [[ -p $sock ]]; then
+		printf '%s\n' "$1" >"$sock" || true
+	fi
 }
 
 # Turn the built-in display on or off, in Hyprland or Sway
@@ -23,28 +25,28 @@ power_display() {
 
 display_is_off() {
 	if [[ -v HYPRLAND_INSTANCE_SIGNATURE ]]; then
-		hyprctl -j monitors | jq 'map({ name, on: .dpmsStatus })'
+		hyprctl -j monitors | jq --exit-status 'any(.name == "eDP-1" and (.dpmsStatus | not))' >/dev/null
 	else
-		swaymsg --raw --type get_outputs | jq 'map({ name, on: .power })'
-	fi | jq --exit-status 'any(.name == "eDP-1" and (.on | not))' >/dev/null
+		swaymsg --raw --type get_outputs | jq --exit-status 'any(.name == "eDP-1" and (.power | not))' >/dev/null
+	fi
 }
 
 case "$device" in
 display)
-	icon=display-brightness-symbolic
 	change=(set "$step")
 
 	# Stop if another press is still waking the display (see below)
 	exec {lock}>"$XDG_RUNTIME_DIR/brightness-hud.lock"
 	flock --shared --nonblock "$lock" || exit 0
 
+	current=$(brightnessctl --class=backlight get)
 	if [[ $step == *- ]]; then
-		if (($(brightnessctl --class=backlight get) <= lowest)); then
-			show "$icon" 0
+		if ((current <= lowest)); then
+			show 0
 			power_display off
 			exit
 		fi
-	elif display_is_off; then
+	elif ((current <= lowest)) && display_is_off; then
 		# Just turn it back on, at the level it was. Sway freezes meanwhile, for
 		# long enough that it misses the key's release and repeats it, so ignore
 		# those repeats.
@@ -61,18 +63,26 @@ display)
 	level=$(
 	brightnessctl --machine-readable --class=backlight -e4 -n"$lowest" "${change[@]}" |
 		awk -F, -v lowest="$lowest" -v step="${step%\%*}" '{
-          empty = (lowest / $5) ^ (1 / 4) - step / 100
-          print (($3 / $5) ^ (1 / 4) - empty) / (1 - empty)
-        }'
+				empty = (lowest / $5) ^ (1 / 4) - step / 100
+				pct = int(((($3 / $5) ^ (1 / 4) - empty) / (1 - empty)) * 100 + 0.5)
+				if (pct < 0) pct = 0
+				if (pct > 100) pct = 100
+				print pct
+			}'
 )
-	show "$icon" "$level"
+	show "$level"
 	;;
 keyboard)
 	level=$(
-		brightnessctl --machine-readable --device=kbd_backlight set "$step" |
-			awk -F, '{ print $3 / $5 }'
-	)
-	show keyboard-brightness-medium-symbolic "$level"
+	brightnessctl --machine-readable --device=kbd_backlight set "$step" |
+		awk -F, '{
+				pct = int(($3 / $5) * 100 + 0.5)
+				if (pct < 0) pct = 0
+				if (pct > 100) pct = 100
+				print pct
+			}'
+)
+	show "$level"
 	;;
 *)
 	echo "usage: brightness-hud display|keyboard 5%-|5%+" >&2

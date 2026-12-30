@@ -142,10 +142,10 @@ mode "resize" {
 bindsym $mod+r mode "resize"
 
 # Audio & brightness
-bindsym --locked XF86AudioMute exec swayosd-client --output-volume mute-toggle
-bindsym --locked XF86AudioLowerVolume exec swayosd-client --output-volume -5
-bindsym --locked XF86AudioRaiseVolume exec swayosd-client --output-volume +5
-bindsym --locked XF86AudioMicMute exec swayosd-client --input-volume mute-toggle
+bindsym --locked XF86AudioMute exec volume-hud output mute-toggle
+bindsym --locked XF86AudioLowerVolume exec volume-hud output 5%-
+bindsym --locked XF86AudioRaiseVolume exec volume-hud output 5%+
+bindsym --locked XF86AudioMicMute exec volume-hud input mute-toggle
 # Going down from the lowest level turns the built-in display off, and going up
 # turns it back on. See ./brightness-hud.bash.
 bindsym --locked XF86MonBrightnessDown exec brightness-hud display 5%-
@@ -168,7 +168,7 @@ bindsym $mod+Shift+s exec grim -g "$(slurp)" - | wl-copy
 ### Status Bar
 bar {
     position bottom
-    # ./swayosd.css matches the bar's background and height
+    # services.wob in ./default.nix matches the bar's background and height
     # Digits of equal width, so the clock doesn't shift around
     font pango:$font #tnum=1
     # With the bar's own 3 px margin, one space after the time matches the two
