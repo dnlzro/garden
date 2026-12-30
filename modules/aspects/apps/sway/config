@@ -11,7 +11,7 @@ set $right l
 
 set $font Unifora 11
 
-set $term ghostty
+set $term footclient
 set $menu wmenu-run -f "$font"
 
 ### Appearance

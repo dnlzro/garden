@@ -3,8 +3,8 @@
   den.aspects.apps.sway = {
     description = ''
       Sway, a tiling Wayland compositor for NixOS. Its config is linked in
-      place so you can edit it without a rebuild. It brings the cursor and font
-      its config names.
+      place so you can edit it without a rebuild. It brings the cursor, font,
+      and terminal its config names.
 
       The power button locks the screen, then the machine goes to sleep after 30
       seconds without activity, like on a Mac. Closing the lid locks the screen
@@ -14,8 +14,9 @@
       moment when you change them.
     '';
 
-    # The cursor and font are named in ./config
+    # The cursor, font, and terminal are named in ./config
     includes = with den.aspects; [
+      apps.foot
       core.cursor
       fonts.system-ui
     ];

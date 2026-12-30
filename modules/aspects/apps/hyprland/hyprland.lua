@@ -39,7 +39,7 @@ hl.monitor({
 ---------------------
 
 -- Set programs that you use
-local terminal    = "ghostty"
+local terminal    = "footclient"
 local fileManager = "dolphin"
 local menu        = "vicinae toggle"
 
