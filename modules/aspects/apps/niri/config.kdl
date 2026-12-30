@@ -49,8 +49,9 @@ input {
         // accel-profile "flat"
         // pinch-sensitivity 1.0
         // Two-finger scrolling speed (the default is 1). The core.mac-trackpad
-        // aspect adds the acceleration.
-        scroll-factor 0.1
+        // aspect adds the acceleration. GTK 4 apps multiply it by 2.5, so this
+        // makes them as fast as on macOS.
+        scroll-factor 0.4
         // scroll-method "two-finger"
         // disabled-on-external-mouse
     }
@@ -359,6 +360,15 @@ window-rule {
     // - Flatpak Firefox (app-id is "org.mozilla.firefox")
     match app-id=r#"firefox$"# title="^Picture-in-Picture$"
     open-floating true
+}
+
+// Chromium multiplies trackpad scrolling by 12, so slow it down to match other
+// apps. This is multiplied with the touchpad's scroll-factor, and it slows mouse
+// wheels down too.
+window-rule {
+    match app-id=r#"^com\.t3tools\.T3Code$"#
+    match app-id=r#"^(md\.obsidian\.Obsidian|obsidian)$"#
+    scroll-factor 0.21
 }
 
 // Example: block out two password managers from screen capture.

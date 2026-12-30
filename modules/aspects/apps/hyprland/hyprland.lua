@@ -288,8 +288,9 @@ hl.config({
         touchpad = {
             natural_scroll = true,
             -- Two-finger scrolling speed (the default is 1). The core.mac-trackpad
-            -- aspect adds the acceleration.
-            scroll_factor  = 0.1,
+            -- aspect adds the acceleration. GTK 4 apps multiply it by 2.5, so
+            -- this makes them as fast as on macOS.
+            scroll_factor  = 0.4,
         },
     },
 })
@@ -408,6 +409,15 @@ hl.window_rule({
     },
 
     no_focus = true,
+})
+
+hl.window_rule({
+    -- Chromium multiplies trackpad scrolling by 12, so slow it down to match
+    -- other apps. This replaces the touchpad's `scroll_factor`.
+    name  = "chromium-scroll-speed",
+    match = { class = "^(com\\.t3tools\\.T3Code|md\\.obsidian\\.Obsidian|obsidian)$" },
+
+    scroll_touchpad = 0.083,
 })
 
 -- Show the launcher and volume/brightness bar immediately without a fade-in
