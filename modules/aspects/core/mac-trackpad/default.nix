@@ -15,6 +15,16 @@
         # need to be rebuilt
         libinput = pkgs.libinput.overrideAttrs (old: {
           patches = (old.patches or [ ]) ++ [ ./libinput.patch ];
+          # GitLab sometimes serves this `.tar.gz` compressed with bzip2.
+          # Recompressing it with gzip gives the file Aurora's hash expects.
+          src = old.src.overrideAttrs {
+            postFetch = ''
+              if bzip2 -t "$out" 2>/dev/null; then
+                bzip2 -dc "$out" | gzip -n -6 > "$TMPDIR/recompressed"
+                mv "$TMPDIR/recompressed" "$out"
+              fi
+            '';
+          };
         });
       in
       {
