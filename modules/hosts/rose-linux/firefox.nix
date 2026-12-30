@@ -1,5 +1,10 @@
 # Firefox, for long videos. Aurora patches it to use the M1's hardware video
 # decoder, which Zen can't use yet (see the note in apps.browsers.zen).
 {
-  den.aspects.rose-linux.nixos.programs.firefox.enable = true;
+  den.aspects.rose-linux.nixos.programs.firefox = {
+    enable = true;
+    # The M1 has no AV1 hardware decoder, so fall back to VP9, H.264, or HEVC
+    # instead of decoding AV1 on the CPU.
+    preferences."media.av1.enabled" = false;
+  };
 }
