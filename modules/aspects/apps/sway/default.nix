@@ -57,7 +57,9 @@
           runtimeInputs = with pkgs; [
             brightnessctl
             gawk
+            jq
             swayosd
+            util-linux
           ];
           text = builtins.readFile ./brightness-hud.bash;
         };

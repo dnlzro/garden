@@ -15,15 +15,27 @@ show() {
 case "$device" in
 display)
 	icon=display-brightness-symbolic
+	change=(set "$step")
+
+	# Stop if another press is still waking the display (see below)
+	exec {lock}>"$XDG_RUNTIME_DIR/brightness-hud.lock"
+	flock --shared --nonblock "$lock" || exit 0
 
 	if [[ $step == *- ]]; then
 		if (($(brightnessctl --class=backlight get) <= lowest)); then
 			show "$icon" 0
-			swaymsg output eDP-1 power off
+			swaymsg --quiet output eDP-1 power off
 			exit
 		fi
-	else
-		swaymsg output eDP-1 power on
+	elif swaymsg --raw --type get_outputs |
+		jq --exit-status 'any(.name == "eDP-1" and (.power | not))' >/dev/null; then
+		# Just turn it back on, at the level it was. Sway freezes meanwhile, for
+		# long enough that it misses the key's release and repeats it, so ignore
+		# those repeats.
+		flock "$lock"
+		swaymsg --quiet output eDP-1 power on
+		sleep 0.3
+		change=(info)
 	fi
 
 	# The steps are smaller when it's dim, like on macOS. On the same curve, the
@@ -31,7 +43,7 @@ display)
 	#
 	# The output is like `apple-panel-bl,backlight,46,12%,394`.
 	level=$(
-	brightnessctl --machine-readable --class=backlight -e4 -n"$lowest" set "$step" |
+	brightnessctl --machine-readable --class=backlight -e4 -n"$lowest" "${change[@]}" |
 		awk -F, -v lowest="$lowest" -v step="${step%\%*}" '{
           empty = (lowest / $5) ^ (1 / 4) - step / 100
           print (($3 / $5) ^ (1 / 4) - empty) / (1 - empty)
