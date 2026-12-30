@@ -9,6 +9,7 @@ These are the aspects rose-linux gets, from its own aspect, its Roles, the Defau
 
 | Aspect | `daniel` | What it's for |
 | ------ | :-: | ------------- |
+| [`apps.ai.antigravity-cli`](../../modules/aspects/apps/ai/antigravity-cli.nix) | ✓ | Antigravity CLI, Google's coding agent, from llm-agents. Run it as `agy`. Its global instructions are the `AGENTS.md` in this aspect's folder. It uses the MCP servers Home Manager knows about, and doesn't update itself. |
 | [`apps.ai.claude-code`](../../modules/aspects/apps/ai/claude-code.nix) | ✓ | Claude Code, Anthropic's coding agent, from llm-agents. Its global instructions are the `AGENTS.md` in this aspect's folder. It uses the MCP servers Home Manager knows about, and has its bundled skills, Claude.ai connectors, and commit attribution turned off. It brings Python, which Claude expects to have for editing files. |
 | [`apps.ai.opencode`](../../modules/aspects/apps/ai/opencode/default.nix) | ✓ | OpenCode, a coding agent, from llm-agents. It runs Anthropic models through Claude Code, uses the MCP servers Home Manager knows about, and doesn't update itself. With Gram, it can read the editor's state (see `integrations.gram-opencode`). |
 | [`apps.ai.skills`](../../modules/aspects/apps/ai/skills/default.nix) | ✓ | Install agent skills globally, from the packs that aspects produce under the `agent-skills` Den attribute. |
