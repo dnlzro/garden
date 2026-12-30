@@ -39,7 +39,7 @@
         swayConfig = pkgs.writeText "regreet-sway-config" ''
           xwayland disable
           default_border none
-          output eDP-1 scale 1.6
+          output eDP-1 scale 1.7166667
           output * bg #1e1e1e solid_color
           seat * xcursor_theme ${cfg.cursorTheme.name} ${toString cursorSize}
 

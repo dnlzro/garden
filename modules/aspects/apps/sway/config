@@ -17,7 +17,10 @@ set $menu wmenu-run -f "$font"
 ### Appearance
 font pango:$font
 # The built-in display. 2 is sharpest, and lower fits more on screen.
-output eDP-1 scale 1.6
+# This is near macOS's default for a 13" MacBook Air, which looks like 1440 x 900.
+# At closer scales (like 1.775), the last row or column of pixels isn't drawn, and
+# flickers.
+output eDP-1 scale 1.7166667
 output * bg #1e1e1e solid_color
 
 gaps inner 6
