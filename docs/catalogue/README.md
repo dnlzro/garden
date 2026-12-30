@@ -152,7 +152,7 @@ What an app aspect's app can open, as a function called with only
 | Aspect | What it's for |
 | ------ | ------------- |
 | [`roles.base`](../../modules/aspects/roles/base.nix) | The Base role, which nearly every host includes: Nix's own settings, nixpkgs with this flake's overlays, and hardware detection on NixOS. |
-| [`roles.linux-workstation`](../../modules/aspects/roles/linux-workstation.nix) | A NixOS machine that someone sits at, with the Sway window manager, the Vicinae launcher, ReGreet as its login greeter, and compressed zram swap. |
+| [`roles.linux-workstation`](../../modules/aspects/roles/linux-workstation.nix) | A NixOS machine that someone sits at, with the Sway window manager, the Vicinae launcher, ReGreet as its login greeter, compressed zram swap, and `systemd-oomd` watching user apps. |
 | [`roles.mac-workstation`](../../modules/aspects/roles/mac-workstation.nix) | A Mac that someone sits at. It sets up macOS (defaults, Touch ID for `sudo`, Home Manager apps linked into `~/Applications`, and so on), and deploys itself only overnight, so it never switches while in use. |
 | [`roles.server`](../../modules/aspects/roles/server.nix) | A headless NixOS machine that you reach over SSH. It deploys itself from this flake's main branch, reboots overnight when a deployment needs it, and lets `nh` show package diffs when you deploy to it by hand. |
 
