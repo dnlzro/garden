@@ -12,7 +12,7 @@
         enable = true;
         package = pkgs.apple-cursor;
         name = "macOS";
-        size = 28;
+        size = 24;
         gtk.enable = true;
         dotIcons.enable = false;
       };

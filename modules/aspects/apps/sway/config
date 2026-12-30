@@ -46,7 +46,7 @@ input type:touchpad {
 }
 
 # Same as in the core.cursor aspect
-seat * xcursor_theme macOS 28
+seat * xcursor_theme macOS 24
 
 ### Key bindings
 # Basics

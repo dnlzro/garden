@@ -19,7 +19,7 @@
       { config, pkgs, ... }:
       let
         cfg = config.services.displayManager.regreet;
-        cursorSize = 28;
+        cursorSize = 24;
 
         # The UI font is only installed for Home Manager users, so give the
         # greeter their font config
