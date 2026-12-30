@@ -23,9 +23,8 @@
       substituter, and gives Vicinae's input server the access to input devices
       that pasting and snippets need.
 
-      With `apps.sway`, Ctrl+Space opens it, and so does Cmd+Space if you also
-      include `core.mac-keys`. Vicinae's other global shortcuts don't work in
-      Sway.
+      With `apps.sway`, Ctrl+Space opens it. Vicinae's other global shortcuts
+      don't work in Sway.
     '';
 
     # Font is named in ./settings.jsonc

@@ -11,7 +11,7 @@ A role only includes other aspects. It has no class config of its own, so everyt
 | `base` | Nearly every host | Nix settings, nixpkgs, and hardware facts |
 | `server` | Headless NixOS hosts, like Aloe and Dew | Pull deploys (comin), an SSH server, and remote package diffs (dix) |
 | `mac-workstation` | Macs that someone sits at, like Rose | Nightly pull deploys, macOS defaults, Touch ID for `sudo`, linked Home Manager apps, the wallpaper, Pared, and no startup chime |
-| `linux-workstation` | NixOS hosts that someone sits at, like Rose Linux | The Sway window manager, macOS-style Cmd shortcuts, the Vicinae launcher, and the ReGreet login greeter |
+| `linux-workstation` | NixOS hosts that someone sits at, like Rose Linux | The Sway window manager, the Vicinae launcher, and the ReGreet login greeter |
 
 Whether a host publishes itself over mDNS depends on its network, not its role, so `core.mdns` is included by each host on a LAN.
 

@@ -1,8 +1,8 @@
 # See `man 5 sway` for a complete reference.
 
 ### Variables
-# Option. Cmd acts as Ctrl (see the core.mac-keys aspect)
-set $mod Mod1
+# Super (Cmd on a Mac keyboard)
+set $mod Mod4
 
 set $left h
 set $down j
@@ -51,13 +51,10 @@ seat * xcursor_theme macOS 24
 ### Key bindings
 # Basics
 bindsym $mod+Return exec $term
-# Quit the app (all its windows); the second half is for X11 apps
-bindsym Mod4+q [app_id="__focused__"] kill; [class="__focused__"] kill
-# Close just this window
+# Close the window
 bindsym $mod+Shift+q kill
 bindsym $mod+d exec $menu
-# Same as in Vicinae's settings, whose global shortcuts Sway doesn't support.
-# Cmd+Space works too, since Cmd acts as Ctrl.
+# Same as in Vicinae's settings, whose global shortcuts Sway doesn't support
 bindsym Control+space exec vicinae toggle
 
 floating_modifier $mod normal

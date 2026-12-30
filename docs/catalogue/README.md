@@ -68,7 +68,6 @@ This page is generated from the aspects' descriptions and the metadata's declara
 | [`core.home-symlinks`](../../modules/aspects/core/home-symlinks.nix) | Link dotfiles to their copies in your local flake checkout, like GNU Stow, so you can edit them without a rebuild. |
 | [`core.hostname`](../../modules/aspects/core/hostname.nix) | Den's hostname battery, plus a formatted display name and a NixOS `networking.hostId` derived from the hostname. |
 | [`core.impermanence`](../../modules/aspects/core/impermanence/default.nix) | Impermanence (https://github.com/nix-community/impermanence): the host starts from an empty root filesystem at every boot, and keeps only the state that an aspect declares, so nothing builds up unnoticed. |
-| [`core.mac-keys`](../../modules/aspects/core/mac-keys.nix) | macOS-style Cmd shortcuts on NixOS, like Cmd+C and Cmd+V. keyd makes Cmd act as Ctrl in every app, and leaves the real Ctrl key alone. Cmd+Left and Cmd+Right act as Home and End, and with `apps.sway`, Cmd+Q quits the app. |
 | [`core.mac-trackpad`](../../modules/aspects/core/mac-trackpad/default.nix) | Makes the pointer accelerate like on macOS when you use a trackpad in Sway, with the acceleration curve and tracking speed from a MacBook Air. Sway's `pointer_accel` scales it, and 0 is the same speed as macOS. |
 | [`core.mdns`](../../modules/aspects/core/mdns.nix) | Make a NixOS host reachable as `<hostname>.local` on the LAN, and let it resolve other hosts' `.local` names. |
 | [`core.nix`](../../modules/aspects/core/nix.nix) | Turns on flakes, and adds numtide's cache (`https://cache.numtide.com`) as a substituter, so packages from llm-agents don't have to be built. |
@@ -149,7 +148,7 @@ What an app aspect's app can open, as a function called with only
 | Aspect | What it's for |
 | ------ | ------------- |
 | [`roles.base`](../../modules/aspects/roles/base.nix) | The Base role, which nearly every host includes: Nix's own settings, nixpkgs with this flake's overlays, and hardware detection on NixOS. |
-| [`roles.linux-workstation`](../../modules/aspects/roles/linux-workstation.nix) | A NixOS machine that someone sits at, with the Sway window manager, macOS-style Cmd shortcuts, the Vicinae launcher, and ReGreet as its login greeter. |
+| [`roles.linux-workstation`](../../modules/aspects/roles/linux-workstation.nix) | A NixOS machine that someone sits at, with the Sway window manager, the Vicinae launcher, and ReGreet as its login greeter. |
 | [`roles.mac-workstation`](../../modules/aspects/roles/mac-workstation.nix) | A Mac that someone sits at. It sets up macOS (defaults, Touch ID for `sudo`, Home Manager apps linked into `~/Applications`, and so on), and deploys itself only overnight, so it never switches while in use. |
 | [`roles.server`](../../modules/aspects/roles/server.nix) | A headless NixOS machine that you reach over SSH. It deploys itself from this flake's main branch, and lets `nh` show package diffs when you deploy to it by hand. |
 
