@@ -1,0 +1,6 @@
+// The look comes from Waybar's own stylesheet
+{
+  "modules-left": ["niri/workspaces"],
+  "modules-center": ["niri/window"],
+  "modules-right": ["battery", "clock", "tray"]
+}

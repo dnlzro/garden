@@ -36,6 +36,7 @@ in
       core.mac-trackpad
       # On trial, beside Sway
       apps.hyprland
+      apps.niri
       den.batteries.primary-user
     ];
 

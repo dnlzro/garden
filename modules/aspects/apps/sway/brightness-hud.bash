@@ -14,9 +14,12 @@ show() {
 	fi
 }
 
-# Turn the built-in display on or off, in Hyprland or Sway
+# Turn the built-in display on or off, in Niri, Hyprland, or Sway
 power_display() {
-	if [[ -v HYPRLAND_INSTANCE_SIGNATURE ]]; then
+	if [[ -v NIRI_SOCKET ]]; then
+		# Niri does this for every display at once
+		niri msg action "power-$1-monitors"
+	elif [[ -v HYPRLAND_INSTANCE_SIGNATURE ]]; then
 		hyprctl --quiet dispatch "hl.dsp.dpms({ action = \"$1\", monitor = \"eDP-1\" })"
 	else
 		swaymsg --quiet output eDP-1 power "$1"
@@ -24,7 +27,10 @@ power_display() {
 }
 
 display_is_off() {
-	if [[ -v HYPRLAND_INSTANCE_SIGNATURE ]]; then
+	if [[ -v NIRI_SOCKET ]]; then
+		# The key press already turned it back on
+		return 1
+	elif [[ -v HYPRLAND_INSTANCE_SIGNATURE ]]; then
 		hyprctl -j monitors | jq --exit-status 'any(.name == "eDP-1" and (.dpmsStatus | not))' >/dev/null
 	else
 		swaymsg --raw --type get_outputs | jq --exit-status 'any(.name == "eDP-1" and (.power | not))' >/dev/null
