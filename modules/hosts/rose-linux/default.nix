@@ -85,6 +85,9 @@ in
       # profiles with `powerprofilesctl`.
       services.power-profiles-daemon.enable = true;
 
+      # Aurora leaves this off without one of its desktops
+      zramSwap.enable = true;
+
       system.stateVersion = "26.05";
     };
   };
