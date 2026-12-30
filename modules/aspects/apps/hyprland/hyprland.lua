@@ -133,15 +133,16 @@ hl.config({
         active_opacity   = 1.0,
         inactive_opacity = 1.0,
 
+        -- Disable shadow and blur to cut GPU work and heat on the fanless M1
         shadow = {
-            enabled      = true,
+            enabled      = false,
             range        = 4,
             render_power = 3,
             color        = 0xee1a1a1a,
         },
 
         blur = {
-            enabled   = true,
+            enabled   = false,
             size      = 3,
             passes    = 1,
             vibrancy  = 0.1696,
@@ -239,6 +240,30 @@ hl.config({
 hl.config({
     layers = {
         allow_new_top_layers_over_existing_fullscreen = true, -- Set to false to make newly mapped top layers render below existing covering fullscreen window
+    },
+})
+
+
+----------------
+---- RENDER ----
+----------------
+
+hl.config({
+    render = {
+        -- 1 enables direct scanout for all fullscreen windows (0 = off, 2 = auto)
+        direct_scanout = 1,
+    },
+})
+
+
+------------------
+---- XWAYLAND ----
+------------------
+
+hl.config({
+    xwayland = {
+        -- Every Linux desktop app in this flake runs natively on Wayland
+        enabled = false,
     },
 })
 
