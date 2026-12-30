@@ -60,6 +60,12 @@
             if [[ "$(${pkgs.coreutils}/bin/readlink /proc/$$/fd/1)" == /dev/tty[0-9]* ]]; then
               exec ${config.systemd.package}/bin/systemd-cat --identifier=sway "$0" "$@"
             fi
+
+            # NixOS doesn't pass this on to systemd, but Electron apps started
+            # from there (e.g., by Vicinae) need it. Otherwise, they use X11,
+            # which is blurry with fractional scaling.
+            export XDG_SESSION_TYPE=wayland
+            ${config.systemd.package}/bin/systemctl --user import-environment XDG_SESSION_TYPE || true
           '';
         };
 
