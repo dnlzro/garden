@@ -115,17 +115,24 @@
     nixos =
       { config, host, ... }:
       {
-        # The installer only makes the `root` and `home` subvolumes
-        fileSystems = lib.genAttrs' [ "nix" "persist" "cache" ] (
-          name:
-          lib.nameValuePair "/${name}" {
-            inherit (config.fileSystems."/") device fsType;
-            options = [
-              "subvol=${name}"
-              "compress=zstd:1"
-            ];
-          }
-        );
+        # The installer only makes the `root` and `home` subvolumes. `noatime`
+        # avoids Btrfs copy-on-write metadata writes on reads.
+        fileSystems =
+          lib.genAttrs' [ "nix" "persist" "cache" ] (
+            name:
+            lib.nameValuePair "/${name}" {
+              inherit (config.fileSystems."/") device fsType;
+              options = [
+                "subvol=${name}"
+                "compress=zstd:1"
+                "noatime"
+              ];
+            }
+          )
+          // {
+            "/".options = [ "noatime" ];
+            "/home".options = [ "noatime" ];
+          };
 
         # Aurora makes the `/dev/disk/aurora/root` link here. At the first boot,
         # it may encrypt the disk here too.
