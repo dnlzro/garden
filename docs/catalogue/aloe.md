@@ -10,6 +10,7 @@ These are the aspects aloe gets, from its own aspect, its Roles, and the Default
 | Aspect | What it's for |
 | ------ | ------------- |
 | [`apps.dix`](../../modules/aspects/apps/dix.nix) | Let `nh os switch --target-host` show a package diff for this host. When the host's current system isn't in the local Nix store, nh runs dix on the host to read it. |
+| [`core.auto-reboot`](../../modules/aspects/core/auto-reboot/default.nix) | Reboots a server overnight when a deployment needs it, and goes back to the last generation that worked if the new one doesn't. |
 | [`core.checkouts`](../../modules/aspects/core/checkouts.nix) | Clone repos into place, if they aren't there yet: |
 | [`core.comin`](../../modules/aspects/core/comin/default.nix) | Pull-based deploys with comin (https://github.com/nlewo/comin). |
 | [`core.define-user`](../../modules/aspects/core/define-user.nix) | Den's define-user battery, plus parity on nix-darwin, where users would otherwise get no home directory and stay hidden. Each user on a darwin host needs an explicit `uid`. |
@@ -25,7 +26,7 @@ These are the aspects aloe gets, from its own aspect, its Roles, and the Default
 | [`core.xdg`](../../modules/aspects/core/xdg.nix) | Keep app-owned files in the XDG base directories instead of in dotfiles scattered across the home directory. |
 | [`macos.launchd-env`](../../modules/aspects/macos/launchd-env.nix) | Sets environment variables in your launchd session, so GUI apps launched from Finder, Spotlight, or the Dock see them. Your shell environment doesn't reach those apps. |
 | [`roles.base`](../../modules/aspects/roles/base.nix) | The Base role, which nearly every host includes: Nix's own settings, nixpkgs with this flake's overlays, and hardware detection on NixOS. |
-| [`roles.server`](../../modules/aspects/roles/server.nix) | A headless NixOS machine that you reach over SSH. It deploys itself from this flake's main branch, and lets `nh` show package diffs when you deploy to it by hand. |
+| [`roles.server`](../../modules/aspects/roles/server.nix) | A headless NixOS machine that you reach over SSH. It deploys itself from this flake's main branch, reboots overnight when a deployment needs it, and lets `nh` show package diffs when you deploy to it by hand. |
 | [`secrets.agenix.hosts`](../../modules/aspects/secrets/agenix.nix) | The part of `secrets.agenix` for each host. Every host gets it through `den.schema.host.includes`, so you don't include it yourself. |
 | [`secrets.ssh-keys.fleet`](../../modules/aspects/secrets/ssh-keys/fleet.nix) | SSH trust across the fleet: the Den attributes that hosts and users emit their public SSH keys under, and the policies that collect them from every host and user. |
 | [`secrets.ssh-keys.hosts`](../../modules/aspects/secrets/ssh-keys/default.nix) | The part of `secrets.ssh-keys` for each host. Every host gets it through `den.schema.host.includes`, so you don't include it yourself. |

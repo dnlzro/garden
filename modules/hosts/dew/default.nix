@@ -1,6 +1,9 @@
 { den, ... }:
 {
-  den.hosts.aarch64-linux.dew.settings.core.comin.url = "https://github.com/dnlzro/garden.git";
+  den.hosts.aarch64-linux.dew.settings.core = {
+    comin.url = "https://github.com/dnlzro/garden.git";
+    auto-reboot.time = "04:00 America/Toronto";
+  };
 
   den.aspects.dew = {
     description = "Oracle Cloud server (Pangolin, Pocket ID).";

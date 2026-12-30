@@ -10,6 +10,7 @@ This page is generated from the settings' declarations (see [`modules/meta/catal
 | Setting | Set on | Default |
 | ------- | ------ | ------- |
 | [`apps.obsidian.vaultsDirectory`](#appsobsidianvaultsdirectory) | User | none, required |
+| [`core.auto-reboot.time`](#coreauto-reboottime) | Host | none, required |
 | [`core.comin.url`](#corecominurl) | Host | none, required |
 | [`core.impermanence.trial`](#coreimpermanencetrial) | Host | `false` |
 | [`core.nixbuild.systems`](#corenixbuildsystems) | Host | `[ "aarch64-linux" "x86_64-linux" ]` |
@@ -33,6 +34,19 @@ A User setting, from [`apps.obsidian`](../../modules/aspects/apps/obsidian/defau
 Directory that holds your Obsidian vaults, each directly inside it. A
 relative path is relative to your home directory. Required for every
 user who includes `apps.obsidian`.
+
+## `core.auto-reboot.time`
+
+A Host setting, from [`core.auto-reboot`](../../modules/aspects/core/auto-reboot/default.nix).
+
+- Type: `null or string`
+- Default: none, required
+- Example: `"04:00 America/Toronto"`
+
+A systemd calendar time (see `systemd.time(7)`). Leave an hour between
+hosts that depend on each other, which is enough for one to fail every
+try and go back. Required on every host that includes
+`core.auto-reboot`.
 
 ## `core.comin.url`
 

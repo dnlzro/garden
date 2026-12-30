@@ -6,7 +6,11 @@
 {
   flake-file.inputs.disko.url = "github:nix-community/disko";
 
-  den.hosts.x86_64-linux.aloe.settings.core.comin.url = "https://github.com/dnlzro/garden.git";
+  den.hosts.x86_64-linux.aloe.settings.core = {
+    comin.url = "https://github.com/dnlzro/garden.git";
+    # An hour after Dew, which it's reached through
+    auto-reboot.time = "05:00 America/Toronto";
+  };
 
   den.aspects.aloe = {
     description = "Home server.";
