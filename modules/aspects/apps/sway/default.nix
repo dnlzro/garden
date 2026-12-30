@@ -9,6 +9,9 @@
       The power button locks the screen, then the machine goes to sleep after 30
       seconds without activity, like on a Mac. Closing the lid locks the screen
       before it sleeps. Hyprlock unlocks it with a fingerprint or the password.
+
+      SwayOSD shows the volume and brightness in the middle of Sway's bar for a
+      moment when you change them.
     '';
 
     # The cursor and font are named in ./config
@@ -48,6 +51,16 @@
             exec swayidle -w before-sleep 'hyprlock --config "$HYPRLOCK_CONFIG" & sleep 1'
           '';
         };
+
+        brightness-hud = pkgs.writeShellApplication {
+          name = "brightness-hud";
+          runtimeInputs = with pkgs; [
+            brightnessctl
+            gawk
+            swayosd
+          ];
+          text = builtins.readFile ./brightness-hud.bash;
+        };
       in
       {
         programs.sway = {
@@ -72,6 +85,7 @@
         environment.systemPackages = [
           lock-screen
           lock-on-sleep
+          brightness-hud
           pkgs.slurp
           pkgs.wl-clipboard
         ];
@@ -88,6 +102,13 @@
       { config, ... }:
       {
         xdg.configFile."sway/config" = config.lib.file.mkSymlink ./config;
+
+        services.swayosd = {
+          enable = true;
+          # Against the bottom edge, over Sway's bar
+          topMargin = 1.0;
+          stylePath = ./swayosd.css;
+        };
       };
   };
 }
