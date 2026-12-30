@@ -34,6 +34,7 @@ in
       roles.linux-workstation
       core.sshd
       core.mdns
+      core.mac-trackpad
       den.batteries.primary-user
     ];
 

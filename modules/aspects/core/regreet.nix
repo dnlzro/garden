@@ -46,7 +46,7 @@
           input type:touchpad {
               tap enabled
               natural_scroll enabled
-              pointer_accel 0.1
+              pointer_accel 0
           }
 
           bindsym XF86PowerOff exec ${config.systemd.package}/bin/systemctl suspend
