@@ -394,6 +394,11 @@ in
         # holds the root API key, so take it away.
         systemd.services.gerbil.serviceConfig.EnvironmentFile = lib.mkForce [ ];
 
+        # Otherwise, dhcpcd can take Gerbil's tunnel address away when it
+        # restarts. Gerbil only sets the address when it creates the interface,
+        # so it would stay gone until a reboot, and Newt's pings would fail.
+        networking.dhcpcd.denyInterfaces = [ "wg0" ];
+
         assertions =
           let
             isAnonymous = name: name == apex || lib.hasSuffix ".${apex}" name;
