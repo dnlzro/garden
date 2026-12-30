@@ -9,73 +9,84 @@
 // Learn more about configuration at https://docs.vicinae.com/config
 
 {
-  "$schema": "https://vicinae.com/schemas/config.json",
-  "close_on_focus_loss": true,
-  "global_shortcuts": {
-    "toggle": "control+SPACE"
-  },
-  "font": {
-    "normal": {
-      "family": "Unifora"
-    }
-  },
-  "theme": {
-    "light": {
-      "name": "elementary-light"
-    },
-    "dark": {
-      "name": "elementary-dark"
-    }
-  },
-  "telemetry": {
-    "system_info": false
-  },
-  "launcher_window": {
-    "compact_mode": {
-      "enabled": true
-    }
-  },
-  "keybinds": {
-    "action.copy": "control+C"
-  },
-  "providers": {
-    "applications": {
-      "entrypoints": {
-        "com.hegenberg.KeyboardCleanTool": {
-          "alias": "cl"
-        },
-        "dev.nolight.sonora": {
-          "alias": "s"
-        }
+   "$schema": "https://vicinae.com/schemas/config.json",
+   "close_on_focus_loss": true,
+   "tray": {
+      "enabled": false
+   },
+   "updates": {
+      "show_notice": false
+   },
+   "global_shortcuts": {
+      "toggle": "control+SPACE"
+   },
+   "font": {
+      "normal": {
+         "family": "Unifora"
       }
-    },
-    "clipboard": {
-      "entrypoints": {
-        "history": {
-          "shortcut": "control+shift+C"
-        }
+   },
+   "theme": {
+      "light": {
+         "name": "elementary-light"
+      },
+      "dark": {
+         "name": "elementary-dark"
       }
-    },
-    "core": {
-      "entrypoints": {
-        "search-emojis": {
-          "shortcut": "super+control+SPACE"
-        }
+   },
+   "telemetry": {
+      "system_info": false
+   },
+   "launcher_window": {
+      "compact_mode": {
+         "enabled": true
       }
-    },
-    "scripts": {
-      "entrypoints": {
-        "toggle-appearance.applescript": {
-          "shortcut": "alt+shift+T"
-        }
+   },
+   "keybinds": {
+      "action.copy": "control+C"
+   },
+   "providers": {
+      "@Gelei/store.vicinae.bluetooth": {
+         "preferences": {
+            "connectionToggleable": true
+         }
+      },
+      "applications": {
+         "entrypoints": {
+            "com.hegenberg.KeyboardCleanTool": {
+               "alias": "cl"
+            },
+            "dev.nolight.sonora": {
+               "alias": "s"
+            }
+         }
+      },
+      "clipboard": {
+         "entrypoints": {
+            "history": {
+               "shortcut": "control+shift+C"
+            }
+         }
+      },
+      "core": {
+         "entrypoints": {
+            "search-emojis": {
+               "shortcut": "super+control+SPACE"
+            }
+         }
+      },
+      "scripts": {
+         "entrypoints": {
+            "toggle-appearance.applescript": {
+               "shortcut": "alt+shift+T"
+            }
+         }
+      },
+      "system": {
+         "entrypoints": {
+            "empty-trash": {
+               "alias": "mt"
+            }
+         }
       }
-    },
-    "system": {
-      "entrypoints": {
-        "empty-trash": {
-          "alias": "mt"
-        }
-      }
-    }
-  }
+   }
 }
