@@ -3,7 +3,6 @@
   den,
   garden,
   inputs,
-  lib,
   ...
 }:
 let
@@ -82,9 +81,10 @@ in
       # this is enabled)
       aurora.openssh.startAtBoot = true;
 
-      # Aurora installs its graphics drivers for Flatpak apps before the login
-      # screen, which holds it up. Nothing at the login screen uses them.
-      systemd.services.aurora-flatpak-gl.before = lib.mkForce [ "multi-user.target" ];
+      # Aurora turns on Flatpak and FEX guest Mesa by default, neither of which
+      # is used here
+      aurora.flatpak.enable = false;
+      aurora.fexMesa.enable = false;
 
       # Aurora leaves Touch ID off at login. ReGreet logs in through greetd,
       # which uses the `login` PAM service.

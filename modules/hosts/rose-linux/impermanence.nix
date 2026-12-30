@@ -82,8 +82,6 @@
     cache = [
       # Worked out again from the speaker tuning
       "/var/lib/speakerguardd"
-      # Aurora's graphics drivers for Flatpak apps
-      "/var/lib/flatpak"
       # Wi-Fi and Bluetooth firmware updates, and the firmware they replaced
       {
         directory = "/var/lib/aurora-wifi-firmware";
