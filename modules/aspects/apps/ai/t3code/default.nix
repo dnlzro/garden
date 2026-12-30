@@ -12,7 +12,8 @@
       T3 Code, a desktop app for coding agents, from llm-agents. It uses the
       agents that are already installed. Its settings are linked in place, and
       auto-updates and telemetry are turned off. It brings the fonts its
-      settings name.
+      settings name. Its frontend is swapped for t3code-web, which has editable
+      diffs, when that's for the same version.
     '';
 
     includes = with den.aspects; [
@@ -22,11 +23,29 @@
     ];
 
     homeManager =
-      { config, inputs', ... }:
+      {
+        config,
+        inputs',
+        lib,
+        pkgs,
+        self',
+        ...
+      }:
       let
         # llm-agents puts its own copies of the agents first on T3 Code's
         # `PATH`. Leave them out, so it finds the ones Home Manager set up.
-        t3code = inputs'.llm-agents.packages.t3code.override { providerPackages = [ ]; };
+        stock = inputs'.llm-agents.packages.t3code.override { providerPackages = [ ]; };
+        frontend = self'.packages.t3code-web;
+        # The frontend only works with the version it was made from. When T3 Code
+        # is newer, use its own until there's a new release (see docs/t3code.md).
+        t3code =
+          if lib.versions.pad 3 frontend.version == stock.version then
+            pkgs.callPackage ./_with-frontend.nix {
+              inherit frontend;
+              t3code = stock;
+            }
+          else
+            lib.warn "t3code-web ${frontend.version} isn't for T3 Code ${stock.version}, so it's left out" stock;
       in
       {
         # The default output only has the `t3` command, not the app

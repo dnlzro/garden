@@ -20,6 +20,7 @@ New to the flake? Start with the [README](../README.md), which walks through how
 - [Impermanence](impermanence.md): why hosts wipe their root filesystem at every boot, and why they do it with btrfs.
 - [Pleasance](pleasance.md): the private companion flake, and how to try out changes to it.
 - [Roles](roles.md): what a role is, which roles there are, and where a host's and a user's choices go.
+- [T3 Code](t3code.md): why its frontend comes from a fork, and what to do when T3 Code updates.
 - [Local packages](pkgs.md): why local packages follow the `nixpkgs` layout.
 - [The chicken or the egg](inputs-chicken-or-the-egg.md): how to add a flake input in the same file that uses it, and what happens while one is missing.
 
