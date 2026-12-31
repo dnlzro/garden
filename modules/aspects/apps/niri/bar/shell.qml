@@ -19,7 +19,7 @@ ShellRoot {
     }
 
     // Mod+B runs `qs -c niri ipc call bar toggle`, and Mod+F calls `full`. The volume
-    // and brightness keys call `level`, through ../../sway/show-level.bash.
+    // and brightness keys call `level`, through core.wayland-session.
     IpcHandler {
         function toggle(): void {
             state.tuck = !state.tuck;

@@ -6,8 +6,7 @@
       key bindings. You pick between it and `apps.sway` at the login screen. Its
       config is linked in place so you can edit it without a rebuild.
 
-      It brings `apps.sway`, since it uses the same lock screen, terminal, and
-      wob HUD. Waybar is its status bar.
+      It brings `apps.sway`, since it uses the same wob HUD. Waybar is its status bar.
 
       Unlike in Sway, the global shortcuts in Vicinae's settings work.
     '';

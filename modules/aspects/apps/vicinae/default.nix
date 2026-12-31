@@ -64,9 +64,6 @@
           # These override ./settings.jsonc, which is still linked and editable
           mutableSettings = true;
           settings = {
-            # With this on, Sway doesn't focus Vicinae when it opens (see
-            # https://github.com/vicinaehq/vicinae/issues/1336)
-            close_on_focus_loss = false;
             launcher_window.client_side_decorations.border_width = 0;
           };
         };

@@ -473,7 +473,7 @@ binds {
     XF86AudioNext        allow-when-locked=true { spawn-sh "playerctl next"; }
 
     // Going down from the lowest level turns the displays off. Any key or the
-    // trackpad turns them back on. See ../sway/brightness-hud.bash.
+    // trackpad turns them back on. See ../../core/wayland-session/brightness-hud.bash.
     XF86MonBrightnessUp   allow-when-locked=true { spawn "brightness-hud" "display" "5%+"; }
     XF86MonBrightnessDown allow-when-locked=true { spawn "brightness-hud" "display" "5%-"; }
     // Keyboard backlight, with Option

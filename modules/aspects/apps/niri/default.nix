@@ -3,15 +3,12 @@
   den.aspects.apps.niri = {
     description = ''
       Niri, a scrollable-tiling Wayland compositor for NixOS, with its
-      default key bindings. You pick between it and `apps.sway` at the login
-      screen. Its config is linked in place so you can edit it without a rebuild.
+      default key bindings. Its config is linked in place so you can edit it
+      without a rebuild.
 
       It comes from this flake's nixpkgs, even on a host that's built on another
       one (like `rose-linux`), since the global shortcuts in Vicinae's settings
       need Niri 26.12.
-
-      It brings `apps.sway`, since it uses the same lock screen, terminal, fonts,
-      and volume and brightness keys.
 
       Its side bar is made with Quickshell, and shows a map of the workspaces and
       their columns, the time and date in binary, the volume, and the battery. The
@@ -22,11 +19,10 @@
       widens the last column to fill the screen, unless you've resized it.
 
       The volume and brightness keys show the new level as a line in the gap below
-      the windows, or in a small tab on top of a full-screen window. If the bar
-      isn't running, wob shows it instead.
+      the windows, or in a small tab on top of a full-screen window.
     '';
 
-    includes = [ den.aspects.apps.sway ];
+    includes = [ den.aspects.core.wayland-session ];
 
     nixos =
       { inputs', ... }:
@@ -43,7 +39,7 @@
 
         programs.niri = {
           enable = true;
-          # Use the GTK file chooser, like in Sway and Hyprland
+          # Use the GTK file chooser, like in `apps.sway`
           useNautilus = false;
         };
 

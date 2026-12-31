@@ -2,7 +2,7 @@
 {
   den.aspects.roles.linux-workstation = {
     description = ''
-      A NixOS machine that someone sits at, with the Sway window manager,
+      A NixOS machine that someone sits at, with the Niri window manager,
       the Vicinae launcher, ReGreet as its login greeter, no window buttons,
       compressed zram swap, and `systemd-oomd` watching user apps.
 
@@ -11,7 +11,7 @@
     '';
 
     includes = with den.aspects; [
-      apps.sway
+      apps.niri
       apps.vicinae
       core.dark-mode
       core.regreet
