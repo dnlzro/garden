@@ -1,5 +1,6 @@
 {
   den,
+  garden,
   lib,
   ...
 }:
@@ -70,6 +71,8 @@ let
   '';
 in
 {
+  flake-file.inputs.nixos-boot-rollback.url = "github:dnlzro/nixos-boot-rollback";
+
   den.aspects.core.auto-reboot = {
     inherit description;
 
@@ -101,7 +104,9 @@ in
         inherit (host.settings.core.auto-reboot) time;
       in
       {
-        imports = [ ./_nixos-boot-rollback/auto-reboot ];
+        imports = [
+          (garden.lib.requireInput "nixos-boot-rollback" "core.auto-reboot").nixosModules.auto-reboot
+        ];
 
         services.auto-reboot = {
           enable = true;
@@ -131,13 +136,10 @@ in
   perSystem =
     { pkgs, ... }:
     {
-      checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux (
-        {
-          auto-reboot-blockers = import ./_blockers-test.nix {
-            inherit cominBlocker pangolinBlocker pkgs;
-          };
-        }
-        // import ./_nixos-boot-rollback/tests { inherit pkgs; }
-      );
+      checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+        auto-reboot-blockers = import ./_blockers-test.nix {
+          inherit cominBlocker pangolinBlocker pkgs;
+        };
+      };
     };
 }

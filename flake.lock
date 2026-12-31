@@ -684,6 +684,26 @@
         "url": "https://git.fediversity.eu/fediversity/nix-tf-schema"
       }
     },
+    "nixos-boot-rollback": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798686524,
+        "narHash": "sha256-tQQ8lBEn+gTA97zUKVPmuhR0xWYFcxshmcv/YZrvq7A=",
+        "owner": "dnlzro",
+        "repo": "nixos-boot-rollback",
+        "rev": "f26c3b257834ae99d76c6e491f574edb919ea2a6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "dnlzro",
+        "repo": "nixos-boot-rollback",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1797460341,
@@ -922,6 +942,7 @@
         "nix-direnv": "nix-direnv",
         "nix-hug": "nix-hug",
         "nix-index-database": "nix-index-database",
+        "nixos-boot-rollback": "nixos-boot-rollback",
         "nixpkgs": "nixpkgs_3",
         "pared": "pared",
         "pkgs-by-name-for-flake-parts": "pkgs-by-name-for-flake-parts",
