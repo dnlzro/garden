@@ -91,6 +91,10 @@ ShellRoot {
                 // Restarting would lose what's open, and anyone could do it
                 actions: [["Sleep", "suspend"]]
             }
+
+            Corners {
+                anchors.fill: parent
+            }
         }
     }
 
@@ -166,6 +170,10 @@ ShellRoot {
                 }
 
                 target: fading.Window.window
+            }
+
+            Corners {
+                anchors.fill: parent
             }
         }
     }

@@ -28,6 +28,10 @@ ShellRoot {
             Face {
                 anchors.fill: parent
             }
+
+            Corners {
+                anchors.fill: parent
+            }
         }
     }
 }
