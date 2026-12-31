@@ -61,25 +61,43 @@ Scope {
         const left = Math.abs(column.x - reservedLeft - Theme.gap) < 4;
         const right = Math.abs(screenWidth - reservedRight - Theme.gap - column.x - column.width) < 4;
         const last = edges[id];
-        const before = last?.window === workspace.active_window_id && last.reserved !== reserved ? last.edge : null;
+        const changed = last !== undefined && last.reserved !== reserved;
+        const before = changed && last.window === workspace.active_window_id ? last.edge : null;
         edges[id] = {
             window: workspace.active_window_id,
             reserved: reserved,
             edge: left && right ? "both" : left ? "left" : right ? "right" : null
         };
 
-        // Without enough columns to scroll, there's nothing to line up
+        if (!changed || !workspace.is_focused)
+            return;
+
+        // Which end of the columns to scroll to
+        let end = null;
         const total = columns.reduce((sum, c) => sum + c.width + Theme.gap, Theme.gap);
-        const scrolls = total > screenWidth - reservedLeft - reservedRight + 1;
-        if (!workspace.is_focused || !scrolls || !(before === "left" && !left || before === "right" && !right))
+        if (total <= screenWidth - reservedLeft - reservedRight + 1) {
+            // They all fit, so none should be cut off, even the unfocused ones
+            const first = columns[0];
+            const final = columns[columns.length - 1];
+            if (first.x === null || first.x < reservedLeft + Theme.gap - 2)
+                end = "First";
+            else if (final.x === null || final.x + final.width > screenWidth - reservedRight - Theme.gap + 2)
+                end = "Last";
+        } else if (before === "left" && !left) {
+            end = "Last";
+        } else if (before === "right" && !right) {
+            end = "First";
+        }
+        if (end === null)
             return;
 
         // Scroll away and back, so Niri brings the column in from the right side
-        Niri.action(before === "left" ? "FocusColumnLast" : "FocusColumnFirst");
+        Niri.action(`FocusColumn${end}`);
         Niri.action("FocusColumn", {
             index: column.index
         });
-        edges[id].edge = before;
+        if (before !== null)
+            edges[id].edge = before;
     }
 
     onWorkspaceChanged: settling.restart()
