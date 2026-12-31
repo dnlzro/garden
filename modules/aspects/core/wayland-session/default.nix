@@ -2,9 +2,9 @@
 {
   den.aspects.core.wayland-session = {
     description = ''
-      What Wayland compositors need around them on NixOS: a lock screen, commands
-      for the volume and brightness keys, a clipboard tool, and the cursor, font,
-      and terminal that their configs name. `apps.niri` and `apps.sway` bring it.
+      What Niri needs around it on NixOS: a lock screen, commands for the volume
+      and brightness keys, a clipboard tool, and the cursor, font, and terminal
+      that its config names. `apps.niri` brings it.
 
       The power button locks the screen, then the machine goes to sleep after 30
       seconds without activity, like on a Mac. Closing the lid locks the screen
@@ -34,9 +34,7 @@
           runtimeInputs = with pkgs; [
             brightnessctl
             gawk
-            jq
             show-level
-            util-linux
           ];
           text = builtins.readFile ./brightness-hud.bash;
         };
@@ -60,7 +58,7 @@
           pkgs.wl-clipboard
         ];
 
-        # The compositors bind the power button. logind still handles holding it.
+        # Niri binds the power button. logind still handles holding it.
         services.logind.settings.Login.HandlePowerKey = "ignore";
       };
   };

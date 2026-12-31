@@ -39,7 +39,7 @@
 
         programs.niri = {
           enable = true;
-          # Use the GTK file chooser, like in `apps.sway`
+          # Use the GTK file chooser
           useNautilus = false;
         };
 

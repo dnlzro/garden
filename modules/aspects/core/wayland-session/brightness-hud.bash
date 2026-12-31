@@ -7,48 +7,14 @@ step=$2
 # The display's lowest level, before it turns off
 lowest=2
 
-# Turn the built-in display on or off, in Niri or Sway
-power_display() {
-	if [[ -v NIRI_SOCKET ]]; then
-		# Niri does this for every display at once
-		niri msg action "power-$1-monitors"
-	else
-		swaymsg --quiet output eDP-1 power "$1"
-	fi
-}
-
-display_is_off() {
-	if [[ -v NIRI_SOCKET ]]; then
-		# The key press already turned it back on
-		return 1
-	else
-		swaymsg --raw --type get_outputs | jq --exit-status 'any(.name == "eDP-1" and (.power | not))' >/dev/null
-	fi
-}
-
 case "$device" in
 display)
-	change=(set "$step")
-
-	# Stop if another press is still waking the display (see below)
-	exec {lock}>"$XDG_RUNTIME_DIR/brightness-hud.lock"
-	flock --shared --nonblock "$lock" || exit 0
-
 	current=$(brightnessctl --class=backlight get)
-	if [[ $step == *- ]]; then
-		if ((current <= lowest)); then
-			show-level brightness 0
-			power_display off
-			exit
-		fi
-	elif ((current <= lowest)) && display_is_off; then
-		# Just turn it back on, at the level it was. Sway freezes meanwhile, for
-		# long enough that it misses the key's release and repeats it, so ignore
-		# those repeats.
-		flock "$lock"
-		power_display on
-		sleep 0.3
-		change=(info)
+	if [[ $step == *- ]] && ((current <= lowest)); then
+		show-level brightness 0
+		# This turns off every display. The next key press turns them back on.
+		niri msg action power-off-monitors
+		exit
 	fi
 
 	# The steps are smaller when it's dim, like on macOS. On the same curve, the
@@ -56,7 +22,7 @@ display)
 	#
 	# The output is like `apple-panel-bl,backlight,46,12%,394`.
 	level=$(
-	brightnessctl --machine-readable --class=backlight -e4 -n"$lowest" "${change[@]}" |
+	brightnessctl --machine-readable --class=backlight -e4 -n"$lowest" set "$step" |
 		awk -F, -v lowest="$lowest" -v step="${step%\%*}" '{
 				empty = (lowest / $5) ^ (1 / 4) - step / 100
 				pct = int(((($3 / $5) ^ (1 / 4) - empty) / (1 - empty)) * 100 + 0.5)

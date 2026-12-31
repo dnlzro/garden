@@ -22,9 +22,6 @@
       On NixOS, it adds Vicinae's cache (`https://vicinae.cachix.org`) as a
       substituter, and gives Vicinae's input server the access to input devices
       that pasting and snippets need.
-
-      With `apps.sway`, Ctrl+Space opens it. Vicinae's other global shortcuts
-      don't work in Sway, but they do with `apps.niri`.
     '';
 
     # Font is named in ./settings.jsonc

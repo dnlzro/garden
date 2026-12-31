@@ -127,7 +127,7 @@ input {
     position x=1280 y=0
 }
 
-// The built-in display, at the same scale as in Sway
+// The built-in display
 output "eDP-1" {
     scale 1.7166667
 }
