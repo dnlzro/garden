@@ -1,3 +1,36 @@
+/* Fix choppy scrolling on Linux when the window has rounded corners. Zen's
+ * squircles, and rounding both the window and the page, make it redraw the page
+ * on almost every frame. Plain round corners also match GTK's window border.
+ * https://github.com/zen-browser/desktop/pull/17783 */
+
+@media (-moz-platform: linux) {
+  body,
+  #zen-main-app-wrapper,
+  #zen-browser-background,
+  #zen-settings-root,
+  .zen-library-media-preview,
+  .zen-library-media-preview-backdrop {
+    corner-shape: round !important;
+  }
+
+  .zen-library-media-preview,
+  .zen-library-media-preview-backdrop {
+    border-radius: inherit !important;
+  }
+
+  /* When there's a gap around the page, only clip the page's corners */
+  :root[customtitlebar]:not(
+      [inDOMFullscreen="true"],
+      [popup-window],
+      [zen-no-padding="true"],
+      [zen-welcome-stage],
+      [customizing]
+    )
+    > body:not(:has(> #zen-main-app-wrapper > #zen-update-animation)) {
+    border-radius: 0 !important;
+  }
+}
+
 /* Hide top button bar */
 
 #zen-sidebar-top-buttons {
