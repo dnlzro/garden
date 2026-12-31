@@ -59,6 +59,8 @@ Item {
                     return ideal;
                 return slack >= extra ? ideal.map(w => w - (w - 3) * extra / slack) : ideal.map(() => room / n);
             }
+            // The block that the others merge behind
+            readonly property int front: Math.max(0, columns.findIndex(c => c.active && current))
             // Where each block's middle is
             readonly property var centres: {
                 const total = widths.reduce((a, b) => a + b, spacing * (widths.length - 1));
@@ -108,11 +110,11 @@ Item {
                     width: root.between(mapWidth, Theme.dot)
                     height: root.between(mapHeight, Theme.dot)
                     radius: root.between(Math.min(2.5, mapWidth / 2), Theme.dot / 2)
+                    z: index === row.front ? 1 : 0
                     // Stacked dots would have rougher edges
-                    visible: index === 0 || root.away < 1
+                    visible: index === row.front || root.away < 1
+                    // The same in the map and as a dot, so that nothing flashes
                     color: {
-                        if (root.gathered)
-                            return row.current ? Theme.ink : Theme.low;
                         if (empty)
                             return row.current ? Theme.ink : Theme.pale;
                         return !row.current ? Theme.low : row.columns[index]?.active ? Theme.ink : Theme.mid;

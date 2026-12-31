@@ -377,7 +377,10 @@ layout {
         // Room for the menu's shadow
         readonly property int margin: 28
 
-        visible: root.menuOpen || controls.opacity > 0 || status.hovered !== "" || fading.running
+        // Set by hand, since closing the window even for a moment makes a label flash
+        property bool labelled: false
+
+        visible: root.menuOpen || controls.opacity > 0 || labelled
         screen: root.modelData
         anchors {
             left: true
@@ -402,12 +405,18 @@ layout {
             Timer {
                 id: fading
 
-                interval: 120
+                interval: 150
+                onTriggered: flyout.labelled = false
             }
 
             Connections {
                 function onHoveredChanged(): void {
-                    fading.restart();
+                    if (status.hovered === "") {
+                        fading.restart();
+                    } else {
+                        fading.stop();
+                        flyout.labelled = true;
+                    }
                 }
 
                 target: status
