@@ -1,0 +1,84 @@
+# Radix's gray scale, with each step doing the same job as in Niri's side bar (see
+# ../../niri/bar/Theme.qml). Vicinae's own icons use the accents, so those are gray
+# too. Errors stay red.
+
+[meta]
+version = 1
+name = "Garden Dark"
+description = "Grays that match Niri's side bar"
+variant = "dark"
+inherits = "vicinae-dark"
+
+[colors.core]
+accent = "#eeeeee"
+accent_foreground = "#111111"
+background = "#191919"
+foreground = "#eeeeee"
+secondary_background = "#222222"
+border = "#3a3a3a"
+
+[colors.main_window]
+border = "#3a3a3a"
+footer = { background = "#191919" }
+
+[colors.settings_window]
+border = "#3a3a3a"
+
+[colors.accents]
+blue = "#6e6e6e"
+green = "#6e6e6e"
+magenta = "#6e6e6e"
+orange = "#6e6e6e"
+red = "#6e6e6e"
+yellow = "#6e6e6e"
+cyan = "#6e6e6e"
+purple = "#6e6e6e"
+
+[colors.shortcut]
+border = "#3a3a3a"
+
+[colors.text]
+default = "#eeeeee"
+muted = "#b4b4b4"
+danger = "#ff9592"
+success = "#b4b4b4"
+placeholder = "#7b7b7b"
+selection = { background = "#eeeeee", foreground = "#111111" }
+
+[colors.text.links]
+default = "#eeeeee"
+visited = "#b4b4b4"
+
+[colors.input]
+border = "#3a3a3a"
+border_focus = "#606060"
+border_error = "#e5484d"
+
+[colors.button.primary]
+background = "#222222"
+foreground = "#eeeeee"
+hover = { background = "#2a2a2a" }
+focus = { outline = "#606060" }
+
+[colors.list.item.hover]
+background = "#222222"
+foreground = "#eeeeee"
+secondary_foreground = "#b4b4b4"
+
+[colors.list.item.selection]
+background = "#2a2a2a"
+foreground = "#eeeeee"
+secondary_background = "#2a2a2a"
+secondary_foreground = "#b4b4b4"
+
+[colors.grid.item]
+background = "#222222"
+hover = { outline = "#606060" }
+selection = { outline = "#eeeeee" }
+
+[colors.scrollbars]
+background = "#606060"
+
+[colors.loading]
+bar = "#eeeeee"
+spinner = "#eeeeee"

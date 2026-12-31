@@ -17,7 +17,8 @@
     description = ''
       Vicinae, a launcher, with its server started at sign-in. Its settings
       are linked in place, so you can edit them without a rebuild, and it
-      brings the font its settings name. On macOS, its scripts are linked too.
+      brings the font and themes its settings name. The themes match the side bar
+      in `apps.niri`. On macOS, its scripts are linked too.
 
       On NixOS, it adds Vicinae's cache (`https://vicinae.cachix.org`) as a
       substituter, and gives Vicinae's input server the access to input devices
@@ -61,7 +62,10 @@
           # These override ./settings.jsonc, which is still linked and editable
           mutableSettings = true;
           settings = {
-            launcher_window.client_side_decorations.border_width = 0;
+            launcher_window.client_side_decorations = {
+              border_width = 0;
+              shadow_size = 0;
+            };
           };
         };
 
@@ -84,6 +88,8 @@
         };
 
         xdg.configFile."vicinae/settings.json" = mkSymlink ./settings.jsonc;
+        xdg.dataFile."vicinae/themes/garden-dark.toml" = mkSymlink ./themes/garden-dark.toml;
+        xdg.dataFile."vicinae/themes/garden-light.toml" = mkSymlink ./themes/garden-light.toml;
         xdg.dataFile."vicinae/scripts" = lib.mkIf isDarwin (mkSymlink ./scripts);
 
         xdg.dataFile."vicinae/snippets/snippets.json" = mkPrivateSymlink ./snippets.json;
