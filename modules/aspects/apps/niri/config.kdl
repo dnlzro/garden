@@ -457,7 +457,7 @@ binds {
     // For example, this is a standard bind to toggle the screen reader (orca).
     Super+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; }
 
-    // wob shows the new level on screen.
+    // The side bar shows the new level on screen (see bar/Level.qml).
     // The allow-when-locked=true property makes them work even when the session is locked.
     XF86AudioRaiseVolume allow-when-locked=true { spawn "volume-hud" "output" "5%+"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn "volume-hud" "output" "5%-"; }

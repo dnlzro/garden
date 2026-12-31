@@ -6,6 +6,8 @@ import Quickshell.Io
 ShellRoot {
     id: root
 
+    signal levelChanged(kind: string, percent: int, muted: bool)
+
     PersistentProperties {
         id: state
 
@@ -16,7 +18,8 @@ ShellRoot {
         reloadableId: "state"
     }
 
-    // Mod+B runs `qs -c niri ipc call bar toggle`, and Mod+F calls `full`
+    // Mod+B runs `qs -c niri ipc call bar toggle`, and Mod+F calls `full`. The volume
+    // and brightness keys call `level`, through ../../sway/show-level.bash.
     IpcHandler {
         function toggle(): void {
             state.tuck = !state.tuck;
@@ -26,6 +29,10 @@ ShellRoot {
             Niri.fullAsked();
         }
 
+        function level(kind: string, percent: int, muted: bool): void {
+            root.levelChanged(kind, percent, muted);
+        }
+
         target: "bar"
     }
 
@@ -33,7 +40,17 @@ ShellRoot {
         model: Quickshell.screens
 
         Desktop {
+            id: desktop
+
             tuck: state.tuck
+
+            Connections {
+                function onLevelChanged(kind: string, percent: int, muted: bool): void {
+                    desktop.showLevel(kind, percent, muted);
+                }
+
+                target: root
+            }
         }
     }
 }

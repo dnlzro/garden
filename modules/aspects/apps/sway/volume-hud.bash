@@ -1,4 +1,4 @@
-# Change the audio volume or mute state, then show the new level in wob:
+# Change the audio volume or mute state, then show the new level:
 #
 #   volume-hud output 5%+|5%-|mute-toggle
 #   volume-hud input mute-toggle
@@ -6,8 +6,14 @@ target=$1
 action=$2
 
 case "$target" in
-output) node=@DEFAULT_AUDIO_SINK@ ;;
-input) node=@DEFAULT_AUDIO_SOURCE@ ;;
+output)
+	node=@DEFAULT_AUDIO_SINK@
+	kind=volume
+	;;
+input)
+	node=@DEFAULT_AUDIO_SOURCE@
+	kind=microphone
+	;;
 *)
 	echo "usage: volume-hud output|input 5%+|5%-|mute-toggle" >&2
 	exit 1
@@ -27,14 +33,8 @@ mute-toggle)
 	;;
 esac
 
-sock="${XDG_RUNTIME_DIR:-}/wob.sock"
-if [[ -p $sock ]]; then
+read -r percent muted < <(
 	wpctl get-volume "$node" |
-		awk '{
-			pct = int($2 * 100 + 0.5)
-			if ($3 == "[MUTED]")
-				print pct, "muted"
-			else
-				print pct
-		}' >"$sock" || true
-fi
+		awk '{ print int($2 * 100 + 0.5), ($3 == "[MUTED]" ? "muted" : "") }'
+)
+show-level "$kind" "$percent" "$muted"

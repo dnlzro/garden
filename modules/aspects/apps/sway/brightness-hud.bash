@@ -1,4 +1,4 @@
-# Change the brightness by a step, then show the new level in wob:
+# Change the brightness by a step, then show the new level:
 #
 #   brightness-hud display|keyboard 5%-|5%+
 device=$1
@@ -6,13 +6,6 @@ step=$2
 
 # The display's lowest level, before it turns off
 lowest=2
-
-show() {
-	local sock="${XDG_RUNTIME_DIR:-}/wob.sock"
-	if [[ -p $sock ]]; then
-		printf '%s\n' "$1" >"$sock" || true
-	fi
-}
 
 # Turn the built-in display on or off, in Niri, Hyprland, or Sway
 power_display() {
@@ -48,7 +41,7 @@ display)
 	current=$(brightnessctl --class=backlight get)
 	if [[ $step == *- ]]; then
 		if ((current <= lowest)); then
-			show 0
+			show-level brightness 0
 			power_display off
 			exit
 		fi
@@ -76,7 +69,7 @@ display)
 				print pct
 			}'
 )
-	show "$level"
+	show-level brightness "$level"
 	;;
 keyboard)
 	level=$(
@@ -88,7 +81,7 @@ keyboard)
 				print pct
 			}'
 )
-	show "$level"
+	show-level keyboard "$level"
 	;;
 *)
 	echo "usage: brightness-hud display|keyboard 5%-|5%+" >&2

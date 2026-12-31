@@ -11,7 +11,7 @@
       need Niri 26.12.
 
       It brings `apps.sway`, since it uses the same lock screen, terminal, fonts,
-      and wob HUD.
+      and volume and brightness keys.
 
       Its side bar is made with Quickshell, and shows a map of the workspaces and
       their columns, the time and date in binary, the volume, and the battery. The
@@ -20,6 +20,10 @@
       power modes at the bottom. Mod+B switches between Peek, where the bar is
       always there, and Tuck, where it hides when windows need the space. It also
       widens the last column to fill the screen, unless you've resized it.
+
+      The volume and brightness keys show the new level as a line in the gap below
+      the windows, or in a small tab on top of a full-screen window. If the bar
+      isn't running, wob shows it instead.
     '';
 
     includes = [ den.aspects.apps.sway ];

@@ -53,12 +53,20 @@
           '';
         };
 
+        # Finds Quickshell in the session's PATH, since only apps.niri brings it
+        show-level = pkgs.writeShellApplication {
+          name = "show-level";
+          runtimeInputs = [ pkgs.coreutils ];
+          text = builtins.readFile ./show-level.bash;
+        };
+
         brightness-hud = pkgs.writeShellApplication {
           name = "brightness-hud";
           runtimeInputs = with pkgs; [
             brightnessctl
             gawk
             jq
+            show-level
             util-linux
           ];
           text = builtins.readFile ./brightness-hud.bash;
@@ -68,6 +76,7 @@
           name = "volume-hud";
           runtimeInputs = with pkgs; [
             gawk
+            show-level
             wireplumber
           ];
           text = builtins.readFile ./volume-hud.bash;

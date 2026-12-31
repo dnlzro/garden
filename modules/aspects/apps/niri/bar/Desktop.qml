@@ -41,6 +41,12 @@ Scope {
         menuAtTop = atTop;
     }
 
+    // The volume or brightness changed. Only the focused screen shows it.
+    function showLevel(kind: string, percent: int, muted: bool): void {
+        if (workspace?.is_focused)
+            level.show(kind, percent, muted);
+    }
+
     // --- Keeping columns lined up with the edges of the screen ---
     // Niri scrolls just far enough to show the focused column. This scrolls a bit
     // more when that hides the next column or leaves empty space on the right.
@@ -392,6 +398,15 @@ layout {
             acceptedButtons: Qt.AllButtons
             onPressed: root.menuOpen = false
         }
+    }
+
+    Level {
+        id: level
+
+        screen: root.modelData
+        tab: root.edgeToEdge
+        // A full-screen window covers the bar too
+        centre: (root.screenWidth + (tab ? root.screenWidth - root.activeColumn.width : root.reservedLeft)) / 2
     }
 
     // The labels and the menu
