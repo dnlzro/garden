@@ -15,6 +15,7 @@
       roles.base
       roles.mac-workstation
       core.nixbuild
+      apps.ghostty
       apps.pangolin
     ];
   };

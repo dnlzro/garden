@@ -23,7 +23,6 @@ in
       apps.ai.t3code
       apps.browsers.zen
       apps.comma
-      apps.ghostty
       apps.gram
       apps.obsidian
       apps.shell.starship
