@@ -5,7 +5,7 @@ import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
 
-// Rounds the screen's corners
+// Rounds the screen's corners, except behind a fullscreen window
 Variants {
     id: root
 
@@ -31,7 +31,8 @@ Variants {
         implicitWidth: size
         implicitHeight: size
         exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.layer: WlrLayer.Overlay
+        // Niri draws fullscreen windows over this layer
+        WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.namespace: "niri-bar-corner"
         color: "transparent"
         mask: Region {}
