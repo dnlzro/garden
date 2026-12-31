@@ -35,13 +35,15 @@ Item {
         radius: Theme.windowRadius
         offset.y: 4
         blur: 18
-        color: "#26494b53"
+        color: Theme.shadow
     }
 
     Rectangle {
         anchors.fill: parent
         radius: Theme.windowRadius
-        color: Theme.desk
+        color: Theme.card
+        border.color: Theme.cardBorder
+        border.width: 1
     }
 
     Column {
@@ -187,7 +189,7 @@ Item {
                     width: segments.unit * (chosen ? 1.4 : 1)
                     height: 24
                     radius: 5
-                    color: chosen ? Theme.ink : Theme.pale
+                    color: chosen ? Theme.ink : hover.hovered ? Theme.controlHover : Theme.control
 
                     Label {
                         anchors.centerIn: parent
@@ -198,6 +200,8 @@ Item {
                     }
 
                     HoverHandler {
+                        id: hover
+
                         cursorShape: Qt.PointingHandCursor
                     }
 

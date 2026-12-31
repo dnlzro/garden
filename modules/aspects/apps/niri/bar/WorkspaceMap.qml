@@ -41,7 +41,7 @@ Column {
             width: 32
             height: Theme.rowHeight
             radius: 6
-            color: hover.hovered ? "#0f000000" : "transparent"
+            color: hover.hovered ? Theme.deskHover : "transparent"
 
             HoverHandler {
                 id: hover

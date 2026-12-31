@@ -143,11 +143,11 @@ cursor {
 // https://niri-wm.github.io/niri/Configuration:-Layout
 layout {
     // Set gaps around windows in logical pixels.
-    // The bar's Theme.qml has to match this, the background colour, and the
-    // corner radius below.
+    // The bar's Theme.qml has to match this and the corner radius below.
     gaps 8
 
-    background-color "#cdcdcf"
+    // The bar draws the desktop, so that it can follow dark mode
+    background-color "transparent"
 
     // When to center a column when changing focus, options are:
     // - "never", default behavior, focusing an off-screen column will keep at the left
@@ -347,9 +347,11 @@ animations {
     // slowdown 3.0
 }
 
-// Shows between workspaces while switching, and around them in the Overview
-overview {
-    backdrop-color "#cdcdcf"
+// The bar draws the desktop too, including between workspaces and around them in
+// the Overview
+layer-rule {
+    match namespace="^niri-bar-desktop$"
+    place-within-backdrop true
 }
 
 // Window rules let you adjust behavior for individual windows.

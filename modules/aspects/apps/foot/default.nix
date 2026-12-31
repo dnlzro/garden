@@ -18,7 +18,12 @@
     ];
 
     homeManager =
-      { config, ... }:
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
       {
         programs.foot = {
           enable = true;
@@ -26,6 +31,18 @@
         };
 
         xdg.configFile."foot/foot.ini" = config.lib.file.mkSymlink ./foot.ini;
+
+        # Start in the system's current mode. After that, the core.dark-mode aspect
+        # tells Foot when to switch.
+        systemd.user.services.foot.Service.ExecStart = lib.mkForce (
+          pkgs.writeShellScript "foot-server" ''
+            theme=light
+            if [[ "$(${lib.getExe pkgs.dconf} read /org/gnome/desktop/interface/color-scheme)" == *prefer-dark* ]]; then
+              theme=dark
+            fi
+            exec ${lib.getExe config.programs.foot.package} --server --override=initial-color-theme="$theme"
+          ''
+        );
       };
   };
 }

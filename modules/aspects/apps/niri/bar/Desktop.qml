@@ -130,6 +130,21 @@ Scope {
 
     // --- Windows ---
 
+    // The desktop, which config.kdl also puts behind the Overview
+    PanelWindow {
+        screen: root.modelData
+        anchors {
+            left: true
+            right: true
+            top: true
+            bottom: true
+        }
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Background
+        WlrLayershell.namespace: "niri-bar-desktop"
+        color: Theme.desk
+    }
+
     PanelWindow {
         id: bar
 

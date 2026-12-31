@@ -24,6 +24,6 @@ Item {
         x: root.empty ? 0 : root.filled + root.split
         width: root.width - x
         height: root.height
-        color: Theme.low
+        color: Theme.pale
     }
 }

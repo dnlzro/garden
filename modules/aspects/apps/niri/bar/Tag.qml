@@ -32,7 +32,7 @@ Rectangle {
 
         anchors.centerIn: parent
         text: root.text
-        color: Theme.paper
+        color: root.warning ? Theme.redText : Theme.paper
         font.pixelSize: 12
         font.weight: Font.DemiBold
     }

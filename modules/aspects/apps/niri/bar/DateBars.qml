@@ -12,7 +12,7 @@ Row {
 
             width: 3.6
             height: 9
-            color: System.now.getDate() & (16 >> index) ? Theme.date : Theme.pale
+            color: System.now.getDate() & (16 >> index) ? Theme.quiet : Theme.pale
         }
     }
 }
