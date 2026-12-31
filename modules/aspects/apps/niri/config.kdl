@@ -314,8 +314,8 @@ spawn-at-startup "lock-on-sleep"
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
 
 hotkey-overlay {
-    // Uncomment this line to disable the "Important Hotkeys" pop-up at startup.
-    // skip-at-startup
+    // Don't open the "Important Hotkeys" pop-up at startup. Mod+Shift+/ still does.
+    skip-at-startup
 }
 
 // Uncomment this line to ask the clients to omit their client-side decorations if possible.
