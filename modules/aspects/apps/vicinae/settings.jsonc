@@ -48,6 +48,18 @@
     "@Gelei/store.vicinae.bluetooth": {
       "preferences": {
         "connectionToggleable": true
+      },
+      "entrypoints": {
+        "devices": {
+          "shortcut": "super+shift+B"
+        }
+      }
+    },
+    "@rastsislaux/store.vicinae.pulseaudio": {
+      "entrypoints": {
+        "outputDevices": {
+          "shortcut": "super+shift+S"
+        }
       }
     },
     "applications": {
