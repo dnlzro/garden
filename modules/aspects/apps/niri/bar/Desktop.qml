@@ -31,18 +31,6 @@ Scope {
     readonly property int reservedLeft: tucked || (tuck && columns.length === 0) ? 0 : Theme.reserved
     readonly property real rightEdge: screenWidth - Theme.gap
 
-    // Windows round their widths to whole pixels, so a row of columns can be up to a
-    // few pixels narrower than the screen. Then a sliver of the next column over
-    // shows at the edge. These are how wide that can be on each side.
-    readonly property real sliverLeft: sliver(columns.map(c => c.x === null ? -1 : c.x - Theme.gap))
-    readonly property real sliverRight: sliver(columns.map(c => c.x === null ? -1 : rightEdge - c.x - c.width))
-
-    function sliver(spaces: var): real {
-        const space = spaces.find(s => s > 0 && s < 4);
-        // Edges can land between pixels
-        return space === undefined ? 0 : space + 1;
-    }
-
     property bool menuOpen: false
     // Which end of the bar the menu is at
     property bool menuAtTop: false
@@ -299,12 +287,6 @@ layout {
         }
 
         Rectangle {
-            width: root.sliverLeft
-            height: parent.height
-            color: Theme.desk
-        }
-
-        Rectangle {
             id: lane
 
             x: -bar.away * (Theme.lane + 1)
@@ -354,29 +336,6 @@ layout {
                 root.menuOpen = false;
                 Niri.focusWorkspace(id);
             }
-        }
-    }
-
-    // Covers slivers on the right, like the bar's window does on the left
-    PanelWindow {
-        screen: root.modelData
-        anchors {
-            right: true
-            top: true
-            bottom: true
-        }
-        implicitWidth: 5
-        exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.layer: WlrLayer.Top
-        WlrLayershell.namespace: "niri-bar-sliver"
-        color: "transparent"
-        mask: Region {}
-
-        Rectangle {
-            anchors.right: parent.right
-            width: root.sliverRight
-            height: parent.height
-            color: Theme.desk
         }
     }
 
