@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Niri's workspaces and tiled windows, from its event stream
+// Niri's workspaces and windows, from its event stream
 Singleton {
     id: root
 
@@ -12,9 +12,17 @@ Singleton {
     // By ID, with only the parts that the bar uses
     property var windows: ({})
     property bool overview: false
+    // Window IDs, from the most recently focused
+    property var recent: []
+    // When each window opened, except for those that were here before the bar
+    property var openedAt: ({})
+    // The windows that were floating before the bar started
+    property var floatingBefore: []
 
     // Mod+F, for whichever screen is focused
     signal fullAsked
+    // Mod+Alt+U, I, J, and K, for the focused window if it's floating
+    signal snapAsked(corner: string)
 
     // One entry per column, from left to right
     function columns(workspace: var): var {
@@ -58,12 +66,20 @@ Singleton {
     }
 
     function summary(w: var): var {
-        const layout = w.layout;
-        return {
+        return Object.assign({
             id: w.id,
             workspace: w.workspace_id,
+            floating: w.is_floating,
+            pid: w.pid,
+            exception: Floats.exceptionFor(w.app_id ?? "", w.title ?? "")
+        }, place(w.layout));
+    }
+
+    function place(layout: var): var {
+        return {
             column: layout.pos_in_scrolling_layout?.[0] ?? null,
             x: layout.tile_pos_in_workspace_view?.[0] ?? null,
+            y: layout.tile_pos_in_workspace_view?.[1] ?? null,
             width: layout.tile_size[0],
             height: layout.tile_size[1]
         };
@@ -82,6 +98,10 @@ Singleton {
         const changed = changes.filter(w => JSON.stringify(w) !== JSON.stringify(windows[w.id]));
         if (changed.length)
             windows = Object.assign({}, windows, byId(changed));
+    }
+
+    function focused(id: int): void {
+        recent = [id, ...recent.filter(other => other !== id && windows[other])];
     }
 
     function updateWorkspaces(change: var): void {
@@ -107,25 +127,33 @@ Singleton {
                 } : {});
             break;
         case "WindowsChanged":
+            const age = w => (w.focus_timestamp?.secs ?? 0) + (w.focus_timestamp?.nanos ?? 0) / 1e9;
+            recent = [...data.windows].sort((a, b) => age(b) - age(a)).map(w => w.id);
+            floatingBefore = data.windows.filter(w => w.is_floating).map(w => w.id);
             windows = byId(data.windows.map(summary));
             break;
         case "WindowOpenedOrChanged":
+            if (!windows[data.window.id])
+                openedAt[data.window.id] = Date.now();
             updateWindows([summary(data.window)]);
+            if (data.window.is_focused)
+                focused(data.window.id);
+            break;
+        case "WindowFocusChanged":
+            if (data.id !== null)
+                focused(data.id);
             break;
         case "WindowClosed":
             const rest = Object.assign({}, windows);
             delete rest[data.id];
+            delete openedAt[data.id];
             windows = rest;
             break;
         case "OverviewOpenedOrClosed":
             overview = data.is_open;
             break;
         case "WindowLayoutsChanged":
-            updateWindows(data.changes.filter(([id]) => windows[id]).map(([id, layout]) => summary({
-                        id: id,
-                        workspace_id: windows[id].workspace,
-                        layout: layout
-                    })));
+            updateWindows(data.changes.filter(([id]) => windows[id]).map(([id, layout]) => Object.assign({}, windows[id], place(layout))));
             break;
         }
     }

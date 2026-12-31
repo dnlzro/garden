@@ -15,8 +15,14 @@
       volume moves with what's playing. Point at a part to read it, scroll on the
       volume to change it, or click for a menu: a calendar at the top, and Wi-Fi and
       power modes at the bottom. Mod+B switches between Peek, where the bar is
-      always there, and Tuck, where it hides when windows need the space. It also
-      widens the last column to fill the screen, unless you've resized it.
+      always there, and Tuck, where it hides when windows need the space.
+
+      The bar also places windows. The first one in a workspace fills it, a second one
+      shares it, and any after that get half the screen. Floating windows start in the
+      middle from top to bottom, and can't take up more than half of the screen's width
+      or 80% of its height. Mod+Alt+U, I, J, and K snap the focused one to a corner, and
+      Mod+C centres it. The exceptions are in `bar/Floats.qml`, like Bitwarden's
+      pop-out, which goes in the top right corner of the browser window that opened it.
 
       The volume and brightness keys show the new level as a line in the gap below
       the windows, or in a small tab on top of a full-screen window.

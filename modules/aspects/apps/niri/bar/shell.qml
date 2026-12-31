@@ -18,8 +18,9 @@ ShellRoot {
         reloadableId: "state"
     }
 
-    // Mod+B runs `qs -c niri ipc call bar toggle`, and Mod+F calls `full`. The volume
-    // and brightness keys call `level`, through core.wayland-session.
+    // Mod+B runs `qs -c niri ipc call bar toggle`, Mod+F calls `full`, and
+    // Mod+Alt+U, I, J, and K call `snap`. The volume and brightness keys call `level`,
+    // through core.wayland-session.
     IpcHandler {
         function toggle(): void {
             state.tuck = !state.tuck;
@@ -27,6 +28,10 @@ ShellRoot {
 
         function full(): void {
             Niri.fullAsked();
+        }
+
+        function snap(corner: string): void {
+            Niri.snapAsked(corner);
         }
 
         function level(kind: string, percent: int, muted: bool): void {

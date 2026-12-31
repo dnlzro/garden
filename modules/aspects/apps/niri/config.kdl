@@ -358,8 +358,8 @@ overview {
     }
 }
 
-// Widths that the bar picks so that new windows fill the space on the right. This
-// has to come after the layout section, to override it.
+// Widths that the bar picks for new windows, and a height limit for floating ones.
+// This has to come after the layout section, to override it.
 include optional=true "~/.local/state/niri-bar.kdl"
 
 // Window rules let you adjust behavior for individual windows.
@@ -722,6 +722,13 @@ binds {
     // Move the focused window between the floating and the tiling layout.
     Mod+V       { toggle-window-floating; }
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
+
+    // Snap the focused floating window to a corner. The keys are laid out like the
+    // corners. Mod+C puts it in the middle.
+    Mod+Alt+U repeat=false hotkey-overlay-title="Snap a Floating Window to a Corner: U, I, J, K" { spawn "qs" "-c" "niri" "ipc" "call" "bar" "snap" "top-left"; }
+    Mod+Alt+I repeat=false hotkey-overlay-title=null { spawn "qs" "-c" "niri" "ipc" "call" "bar" "snap" "top-right"; }
+    Mod+Alt+J repeat=false hotkey-overlay-title=null { spawn "qs" "-c" "niri" "ipc" "call" "bar" "snap" "bottom-left"; }
+    Mod+Alt+K repeat=false hotkey-overlay-title=null { spawn "qs" "-c" "niri" "ipc" "call" "bar" "snap" "bottom-right"; }
 
     // Toggle tabbed column display mode.
     // Windows in this column will appear as vertical tabs,

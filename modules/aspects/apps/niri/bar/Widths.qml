@@ -3,10 +3,14 @@ import QtQuick
 // Decides how wide each column is. Widths here are shares of the space for windows,
 // like Niri's proportions.
 //
-// If a workspace's columns all fit on screen, the last one fills what's left, unless
-// you've resized it yourself. If they don't, they all get a bit narrower, to leave
-// room for the next one to peek in. Neither depends on which column is focused, so
-// moving the focus never resizes anything.
+// A new window fills an empty workspace. If there's one window already, that one
+// shrinks to half if it's wider, and the new one gets the rest. If there are more, they
+// stay as they are, and the new one gets half.
+//
+// Otherwise, if a workspace's columns all fit on screen, the last one fills what's
+// left, unless you've resized it yourself. If they don't, they all get a bit narrower,
+// to leave room for the next one to peek in. Neither depends on which column is
+// focused, so moving the focus never resizes anything.
 QtObject {
     id: root
 
@@ -21,7 +25,9 @@ QtObject {
     // By window, with the same entry for a whole column: the width it was given
     // (`base`), whether you chose that (`chosen`), what it's multiplied by for now (`scale`), the width it should have
     // now (`target`), the last one seen (`actual`), and whether it still has to get
-    // to the target (`pending`)
+    // to the target (`pending`). `exact` is for windows that opened beside two or more,
+    // which don't fill what's left. `yielded` is what a column was like before it shrank
+    // for a new window (`to`).
     property var known: ({})
     property bool started: false
     // The last few widths that new windows were told to open with
@@ -35,6 +41,8 @@ QtObject {
             const columns = Niri.columns(workspace);
             const shares = columns.map(c => (c.width + Theme.gap) / space);
             const current = scaleFor(shares);
+            const count = countWindows(columns);
+            const opened = started ? columns.filter(c => !c.windows.some(id => known[id])) : [];
             const row = columns.map((column, i) => {
                 const share = shares[i];
                 const entry = recall(column, share, current);
@@ -50,15 +58,23 @@ QtObject {
                 return {
                     id: column.windows[0],
                     entry: entry,
+                    fresh: opened.includes(column),
+                    // Whether to resize it even if it's maximized
+                    force: false,
                     maximized: maximized
                 };
             });
+            if (opened.length === 1)
+                makeRoom(row, count - 1);
+            else if (row.length === 1)
+                takeBack(row[0].entry);
 
             const scale = scaleFor(row.map(c => c.entry.base));
             let others = 0;
             row.forEach(({
                     id,
                     entry,
+                    force,
                     maximized
                 }, i) => {
                 entry.scale = scale;
@@ -67,14 +83,17 @@ QtObject {
                     // Nothing peeks in after the last one
                     if (entry.base === 1)
                         target = 1;
-                    if (!entry.chosen)
+                    if (count <= 2)
+                        entry.exact = false;
+                    if (!entry.chosen && !entry.exact)
                         target = Math.max(target, 1 - others);
                 }
                 others += target;
-                if (maximized || Math.abs(target - entry.target) <= 0.0005)
+                if (!force && (maximized || Math.abs(target - entry.target) <= 0.0005))
                     return;
                 entry.target = target;
-                entry.pending = true;
+                // Rounding can mean that nothing changes, so there's no answer to wait for
+                entry.pending = Math.abs(target - entry.actual) > 0.004;
                 Niri.action("SetWindowWidth", {
                     id: id,
                     change: {
@@ -87,15 +106,64 @@ QtObject {
         started = true;
     }
 
+    function countWindows(columns: var): int {
+        return columns.reduce((sum, c) => sum + c.windows.length, 0);
+    }
+
+    // The width that a column keeps when another one opens. If it's filling what's
+    // left, that's wider than its base.
+    function kept(entry: var): real {
+        return entry.chosen ? entry.base : Math.min(1, Math.max(entry.base, entry.target / entry.scale));
+    }
+
+    // A window just opened, beside this many others
+    function makeRoom(row: var, others: int): void {
+        for (const column of row) {
+            const entry = column.entry;
+            if (column.fresh) {
+                entry.exact = others > 1;
+                continue;
+            }
+            delete entry.yielded;
+            if (others > 1) {
+                entry.base = kept(entry);
+            } else if (column.maximized || kept(entry) > usual) {
+                entry.yielded = {
+                    to: row.find(c => c.fresh).id,
+                    base: entry.base,
+                    chosen: entry.chosen
+                };
+                entry.base = usual;
+                entry.chosen = false;
+                column.force = column.maximized;
+            }
+        }
+    }
+
+    // Goes back to the width from before a window opened, once that one closes or
+    // floats
+    function takeBack(entry: var): void {
+        if (!entry.yielded)
+            return;
+        const other = Niri.windows[entry.yielded.to];
+        if (!other || other.floating) {
+            entry.base = entry.yielded.base;
+            entry.chosen = entry.yielded.chosen;
+        }
+        delete entry.yielded;
+    }
+
     // The width for the next window that opens in a workspace, so that it doesn't
     // have to change right after
     function offer(columns: var): var {
-        const bases = columns.map(c => known[c.windows[0]]?.base ?? usual);
-        const scale = scaleFor([...bases, usual]);
-        const active = columns.findIndex(c => c.active);
-        const last = active === -1 || active === columns.length - 1;
-        const left = 1 - scale * bases.reduce((a, b) => a + b, 0);
-        const width = last ? Math.max(usual * scale, left) : usual * scale;
+        const count = countWindows(columns);
+        const entries = columns.map(c => known[c.windows[0]]);
+        const bases = entries.map(e => e?.base ?? usual);
+        let width = 1;
+        if (count === 1)
+            width = 1 - Math.min(usual, entries[0] ? kept(entries[0]) : usual);
+        else if (count > 1)
+            width = usual * scaleFor([...entries.map(e => e ? kept(e) : usual), usual]);
         if (offers[0] !== width)
             offers = [width, ...offers.slice(0, 2)];
         return {
@@ -148,6 +216,7 @@ QtObject {
             entry.base = tidy(share / entry.scale);
             entry.target = share;
             entry.chosen = true;
+            delete entry.yielded;
         }
         entry.actual = share;
         entry.pending = false;

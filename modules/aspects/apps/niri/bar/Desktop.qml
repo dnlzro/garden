@@ -59,6 +59,8 @@ Scope {
 
     function settle(): void {
         widths.run(workspaces, screenWidth - reservedLeft - Theme.gap, modelData.height, adjusting.running);
+        if (Floats.run(workspaces, screenWidth, modelData.height, reservedLeft))
+            following.restart();
         if (!workspace?.is_focused)
             return;
         settings.update(widths.offer(columns));
@@ -143,6 +145,11 @@ Scope {
             root.settle();
         }
 
+        function onSnapAsked(corner: string): void {
+            if (root.workspace?.is_focused)
+                Floats.snap(root.workspace.active_window_id ?? -1, corner, root.screenWidth, root.modelData.height, root.reservedLeft);
+        }
+
         target: Niri
     }
 
@@ -180,6 +187,15 @@ Scope {
         onTriggered: root.settle()
     }
 
+    // Looks at new floating windows again, in case they or their openers are still
+    // changing
+    Timer {
+        id: following
+
+        interval: 100
+        onTriggered: root.settle()
+    }
+
     // Gives windows time to resize after the reserved space changes
     Timer {
         id: adjusting
@@ -189,7 +205,8 @@ Scope {
     }
 
     // Settings that config.kdl includes: the widths for the next window and for
-    // Mod+R, and the colour of the spot where a dragged window would land
+    // Mod+R, the colour of the spot where a dragged window would land, and the size
+    // limits for floating windows
     FileView {
         id: settings
 
@@ -202,6 +219,11 @@ layout {
     default-column-width { proportion ${offer.width.toFixed(5)}; }
     preset-column-widths { ${presets.join("; ")}; }
     insert-hint { color "${Theme.low}80"; }
+}
+window-rule {
+    match is-floating=true
+    max-width ${Floats.maxWidth(screenWidth)}
+    max-height ${Floats.maxHeight(modelData.height)}
 }
 `;
             if (text === written)
