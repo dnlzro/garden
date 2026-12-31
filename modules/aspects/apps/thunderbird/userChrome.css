@@ -1,0 +1,30 @@
+/* Thunderbird has no setting that turns off tasks, so hide them */
+
+/* Sidebar button, and its entry in the menu for a hidden sidebar */
+#tasksButton,
+#spacesPopupButtonTasks,
+/* Toolbar buttons */
+button[is="space-button"][space="tasks"],
+#sidePanelNewTask,
+/* Tasks in the Today Pane, and the arrows that switch to them */
+#todo-tab-panel,
+#today-pane-splitter,
+#today-pane-cycler-prev,
+#today-pane-cycler-next,
+/* App menu */
+#appmenu_calendar-new-task-menu-item,
+#appmenu-create-task,
+/* Menu bar */
+#calendar-new-task-menuitem,
+#calNewTask2,
+#calMenuSwitchToTask,
+#calTasksMenu,
+#calTasksInViewMenuitem,
+/* Right-click menus */
+#calendar-item-context-menu-newtodo-menuitem,
+#calendar-view-context-menu-newtodo,
+#calendar-item-context-menu-convert-task-menuitem,
+#agenda-context-menu-convert-task-menuitem,
+#calendar-context-convert-to-task {
+  display: none !important;
+}
