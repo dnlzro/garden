@@ -96,13 +96,25 @@ let
 
   # Niri doesn't draw on a virtual machine's screen, since that has no GPU. Sway
   # can, so run Niri in a window there.
+  session-config = pkgs.writeText "session.kdl" ''
+    // The same as in ../../apps/niri/config.kdl
+    input {
+        disable-power-key-handling
+    }
+    binds {
+        XF86PowerOff repeat=false {
+            press { spawn "lock-screen" "--held"; }
+            release { spawn-sh "touch $XDG_RUNTIME_DIR/lock-screen/released"; }
+        }
+    }
+  '';
   windowed-niri = pkgs.writeShellScript "niri" ''
     if [[ $1 != --config && $1 != --session ]]; then
       exec ${pkgs.niri}/bin/niri "$@"
     fi
     if [[ $1 == --session ]]; then
       # That always draws on the screen, so do the rest of what it does
-      set -- -- systemctl --user import-environment WAYLAND_DISPLAY NIRI_SOCKET
+      set -- --config ${session-config} -- systemctl --user import-environment WAYLAND_DISPLAY NIRI_SOCKET
     fi
     config=$XDG_RUNTIME_DIR/sway-config
     cat > "$config" <<EOF
@@ -300,6 +312,19 @@ in
         machine.screenshot("lock-fallback")
         machine.send_chars("correct horse\n")
         unlocked()
+
+    with subtest("The power button locks, but its press doesn't unlock"):
+        machine.succeed("rm -rf /run/user/1000/lock-screen/released")
+        machine.send_monitor_command("sendkey power 2000")
+        machine.wait_for_file(LOCKED, 2)
+        machine.fail("test -e /run/user/1000/lock-screen/released")
+        machine.fail("pgrep fprintd-verify")
+        machine.wait_for_file("/run/user/1000/lock-screen/released", 5)
+        machine.wait_until_succeeds("pgrep fprintd-verify", 2)
+        touch("verify-match")
+        machine.wait_until_fails(f"test -e {LOCKED}", 20)
+        machine.sleep(2)
+        machine.fail("pgrep -u alice -f lock-screen")
 
     with subtest("The screen can lock again while it's unlocking"):
         lock()

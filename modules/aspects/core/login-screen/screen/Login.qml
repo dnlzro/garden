@@ -222,7 +222,7 @@ Singleton {
         target: root
         property: "open"
         to: 1
-        duration: root.opens ? 240 : 620
+        duration: root.opens ? 240 : 480
         onFinished: root.settle()
     }
 
@@ -351,7 +351,7 @@ Singleton {
             target: root
             property: "open"
             to: 0
-            duration: 430
+            duration: 320
         }
         NumberAnimation {
             target: root
@@ -385,15 +385,17 @@ Singleton {
             property: "iris"
             from: 1
             to: 0
-            duration: 620
-            easing.type: Easing.InOutCubic
+            duration: 420
+            // Quick to start, so that it feels immediate
+            easing.type: Easing.Bezier
+            easing.bezierCurve: [0.25, 0.1, 0.25, 1, 1, 1]
         }
         NumberAnimation {
             target: root
             property: "ink"
             from: 0
             to: 1
-            duration: 140
+            duration: 90
         }
     }
 

@@ -16,6 +16,7 @@ let
       pkgs.glib
       pkgs.grim
       pkgs.hyprlock
+      pkgs.jq
       pkgs.quickshell
       pkgs.swayidle
       pkgs.util-linux

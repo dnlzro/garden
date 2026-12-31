@@ -45,7 +45,8 @@ ShellRoot {
 
     Process {
         id: camera
-        command: ["sh", "-c", 'for screen; do grim -t ppm -o "$screen" "$PICTURES/$screen.ppm" & done; wait', "sh", ...Quickshell.screens.map(s => s.name)]
+        // lock-screen.bash is taking them, and holds this until it's done
+        command: ["flock", `${root.pictures}/camera`, "true"]
         onExited: root.cover()
     }
 

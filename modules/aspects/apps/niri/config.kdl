@@ -445,11 +445,11 @@ binds {
     Mod+D hotkey-overlay-title="Run an Application: Vicinae" { spawn "vicinae" "toggle"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen" { spawn "lock-screen"; }
 
-    // Lock the screen, then sleep if there's no activity. It waits for the
-    // button's release, since the button is also the Touch ID sensor, which
-    // would unlock it.
-    XF86PowerOff {
-        release { spawn "lock-screen"; }
+    // Lock the screen, then sleep if there's no activity. The button is also the
+    // Touch ID sensor, so the lock screen only starts using it after the release.
+    XF86PowerOff repeat=false {
+        press   { spawn "lock-screen" "--held"; }
+        release { spawn-sh "touch $XDG_RUNTIME_DIR/lock-screen/released"; }
     }
 
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.

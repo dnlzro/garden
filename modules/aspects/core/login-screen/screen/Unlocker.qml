@@ -11,6 +11,8 @@ Scope {
     property string secret: ""
     // Whether to wait for a finger
     property bool sensing: true
+    // The finger that locked the screen might still be on the sensor
+    property bool held: Boolean(Quickshell.env("HELD"))
     property int mismatches: 0
     // Checks in a row that ended without a result
     property int errors: 0
@@ -35,6 +37,13 @@ Scope {
         }
 
         target: Login
+    }
+
+    Process {
+        running: root.held
+        // Gives up after a few seconds, in case nobody noticed the release
+        command: ["timeout", "3", "sh", "-c", 'until [ -e "$HELD" ]; do sleep 0.03; done; sleep 0.25']
+        onExited: root.held = false
     }
 
     PamContext {
@@ -70,7 +79,7 @@ Scope {
 
         // If this crashes, so does the check. Otherwise, it would keep the sensor.
         command: ["setpriv", "--pdeathsig", "TERM", "fprintd-verify", "-f", "any"]
-        running: root.sensing && !pause.running
+        running: root.sensing && !root.held && !pause.running
         onStarted: result = ""
 
         stdout: SplitParser {
