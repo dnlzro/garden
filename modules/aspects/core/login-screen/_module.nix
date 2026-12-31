@@ -96,6 +96,12 @@ let
     cp ${niriConfig} $out
   '';
 
+  # Anything printed on the console, even by a shell's startup files, would show
+  # before Niri does, and again once it quits
+  session = pkgs.writeShellScript "start-session" ''
+    exec ${lib.getExe' config.systemd.package "systemd-cat"} --identifier=niri-session niri-session
+  '';
+
   start = pkgs.writeShellApplication {
     name = "start-login-screen";
     runtimeInputs = [
@@ -106,8 +112,7 @@ let
     runtimeEnv = {
       CANCEL = cancel;
       LOGIN_USER = cfg.user;
-      # Runs in a login shell, which finds it
-      LOGIN_COMMAND = "niri-session";
+      LOGIN_COMMAND = session;
       FONTCONFIG_FILE = fontconfig;
       # The greeter's home is read-only, so fonts and shaders would otherwise be
       # processed again at every boot
@@ -181,6 +186,17 @@ in
     # NixOS uses `idle`, which waits up to 5 seconds for every other service to
     # finish starting, to keep boot messages off a text greeter
     systemd.services.greetd.serviceConfig.Type = lib.mkForce "simple";
+
+    # GRUB says what it's booting, which would stay on screen until the login screen
+    # starts. Its menu and errors still show.
+    boot.loader.grub.extraPerEntryConfig = "clear";
+
+    # The kernel always says that it's restarting, unless it's told to print
+    # nothing. This runs right before that, after systemd has turned messages up.
+    systemd.shutdownRamfs.contents."/etc/systemd/system-shutdown/quiet-console".source =
+      pkgs.writeShellScript "quiet-console" ''
+        echo 0 > /proc/sys/kernel/printk
+      '';
 
     # Niri handles the power button
     services.logind.settings.Login.HandlePowerKey = "ignore";

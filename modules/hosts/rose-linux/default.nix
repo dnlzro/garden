@@ -1,6 +1,7 @@
 {
   den,
   garden,
+  lib,
   ...
 }:
 let
@@ -56,6 +57,10 @@ in
       time.timeZone = "America/Toronto";
 
       aurora.desktop = "minimal";
+
+      # Aurora only adds a reminder about boot updates, which doesn't work in fish.
+      # Babelfish can't translate its `$-`, so every login shell printed an error.
+      environment.loginShellInit = lib.mkForce "";
 
       # New Aurora installer images (Beta 4+) assign per-install UUIDs and
       # mount via `/dev/disk/aurora/{root,boot,efi}`

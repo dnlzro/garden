@@ -212,6 +212,8 @@ in
         # Nothing's left holding the sensor
         machine.fail("pgrep fprintd-verify")
         machine.fail("test -e /run/login-screen/greeter/running")
+        # Nothing's on the console behind it
+        machine.fail("grep -q '[^ ]' /dev/vcs1")
 
 
     def sign_out():
@@ -220,6 +222,7 @@ in
 
 
     machine.wait_for_unit("greetd.service")
+    machine.succeed("echo 'echo noise' > /home/alice/.bash_profile")
 
     with subtest("Only the login screen can cancel Touch ID"):
         wait_for_screen()
