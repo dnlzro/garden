@@ -9,8 +9,8 @@
       The power button locks the screen, then the machine goes to sleep after 30
       seconds without activity, like on a Mac. Closing the lid locks the screen
       before it sleeps. The lock screen looks and works like `core.login-screen`,
-      and takes a fingerprint or the password. If it keeps crashing, Hyprlock
-      takes over.
+      and takes a fingerprint or the password. If it crashes, the screen stays
+      locked while it starts again.
     '';
 
     includes = with den.aspects; [

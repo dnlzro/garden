@@ -300,20 +300,12 @@ in
 
     with subtest("The screen stays locked after a crash"):
         lock()
-        for _ in range(2):
+        for _ in range(5):
             machine.succeed("pkill -KILL -u alice quickshell")
+            machine.succeed(f"test -e {LOCKED}")
             machine.sleep(3)
         machine.screenshot("lock-restarted")
         touch("verify-match")
-        unlocked()
-        lock()
-        for _ in range(3):
-            machine.succeed("pkill -KILL -u alice quickshell")
-            machine.sleep(3)
-        machine.wait_until_succeeds("pgrep -u alice hyprlock")
-        machine.sleep(2)
-        machine.screenshot("lock-fallback")
-        machine.send_chars("correct horse\n")
         unlocked()
 
     with subtest("The power button locks, but its press doesn't unlock"):

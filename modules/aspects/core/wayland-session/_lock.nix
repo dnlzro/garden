@@ -15,7 +15,6 @@ let
       # For `gdbus`
       pkgs.glib
       pkgs.grim
-      pkgs.hyprlock
       pkgs.jq
       pkgs.quickshell
       pkgs.swayidle
@@ -24,7 +23,6 @@ let
     ++ lib.optional config.services.fprintd.enable config.services.fprintd.package;
     runtimeEnv = {
       SCREEN = "${../login-screen/screen}/lock.qml";
-      HYPRLOCK_CONFIG = "${./hyprlock.conf}";
       SLEEP_AFTER_SECONDS = 30;
       # Its exit code once it's unlocked
       UNLOCKED = 10;
@@ -62,14 +60,13 @@ in
   ];
 
   security.pam.services = {
-    # Only for the password. Both lock screens ask fprintd about fingers
-    # themselves, so they can wait for either one. `login` has what Aurora adds to
+    # Only for the password. The lock screen asks fprintd about fingers
+    # itself, so it can wait for either one. `login` has what Aurora adds to
     # turn Touch ID back on after too many wrong fingers.
     lock-screen.text = ''
       auth substack login
       account include login
     '';
     login.fprintAuth = false;
-    hyprlock.fprintAuth = false;
   };
 }

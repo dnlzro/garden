@@ -48,8 +48,9 @@ if [[ ${1-} != --stay-awake ]]; then
 fi
 
 # If the lock screen crashes, the compositor keeps everything hidden, but there's
-# nothing to type a password into until another one starts
-for _ in 1 2 3; do
+# nothing to type a password into until another one starts. So once it's locked,
+# keep trying.
+for ((tries = 1; ; tries++)); do
 	COLOR_SCHEME=$(dconf read /org/gnome/desktop/interface/color-scheme || true)
 	export COLOR_SCHEME
 	status=0
@@ -58,10 +59,11 @@ for _ in 1 2 3; do
 		exit
 	fi
 	echo "The lock screen stopped without unlocking (status $status)" >&2
-	sleep 0.2
+	if [[ ! -e $LOCKED ]] && ((tries >= 3)); then
+		echo "Couldn't lock the screen" >&2
+		exit 1
+	fi
+	sleep 0.5
 	# By now, it would only be a picture of a locked screen
 	PICTURES=
 done
-
-touch "$LOCKED"
-hyprlock --config "$HYPRLOCK_CONFIG" {only}>&-
