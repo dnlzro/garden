@@ -257,45 +257,21 @@ layout {
             id: laneHover
         }
 
-        // Marks for the workspaces, in the gap that the hidden bar leaves
-        Column {
-            x: 2.5
-            y: Theme.padding
-            spacing: Theme.rowGap
-            opacity: root.barShown || root.edgeToEdge ? 0 : 1
+        // How far away the bar is: 0 is on screen, and 1 is hidden
+        property real away: root.barShown ? 0 : 1
 
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: 200
-                }
-            }
-
-            Repeater {
-                model: root.workspaces.length
-
-                Item {
-                    id: mark
-
-                    required property int index
-                    readonly property bool current: root.workspaces[index]?.is_active ?? false
-
-                    width: 3
-                    height: Theme.rowHeight
-
-                    Block {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 3
-                        height: mark.current ? 20 : 10
-                        color: mark.current ? Theme.ink : Theme.low
-                    }
-                }
+        Behavior on away {
+            NumberAnimation {
+                duration: 260
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theme.curve
             }
         }
 
         Rectangle {
             id: lane
 
-            x: root.barShown ? 0 : -Theme.lane - 1
+            x: -bar.away * (Theme.lane + 1)
             // An edge-to-edge window has no gap for the bar to cover
             width: root.edgeToEdge && !root.tucked ? Theme.reserved : Theme.lane
             height: parent.height
@@ -303,28 +279,9 @@ layout {
             topRightRadius: root.tucked ? Theme.windowRadius : 0
             bottomRightRadius: topRightRadius
 
-            Behavior on x {
-                NumberAnimation {
-                    duration: 260
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Theme.curve
-                }
-            }
-
             MouseArea {
                 anchors.fill: parent
                 onClicked: root.menuOpen = false
-            }
-
-            WorkspaceMap {
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: Theme.padding
-                workspaces: root.workspaces
-                fullWidth: root.screenWidth - root.reservedLeft - Theme.gap
-                onPicked: id => {
-                    root.menuOpen = false;
-                    Niri.focusWorkspace(id);
-                }
             }
 
             Status {
@@ -333,6 +290,21 @@ layout {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 onClicked: root.menuOpen = !root.menuOpen
+            }
+        }
+
+        // Stays when the lane slides away, as dots
+        WorkspaceMap {
+            anchors.fill: parent
+            workspaces: root.workspaces
+            fullWidth: root.screenWidth - root.reservedLeft - Theme.gap
+            gathered: !root.barShown
+            away: bar.away
+            // An edge-to-edge window has no gap for the dots
+            dotOpacity: root.edgeToEdge ? 0 : 1
+            onPicked: id => {
+                root.menuOpen = false;
+                Niri.focusWorkspace(id);
             }
         }
     }

@@ -3,16 +3,33 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 // One row per workspace, with a block for each column. A click switches to it.
-Column {
+// While the bar slides away, the blocks in each row merge into a dot, and the dots
+// gather in the gap beside the windows.
+Item {
     id: root
 
     required property var workspaces
     // The width that a full-width column and its gap take up
     required property real fullWidth
+    // Whether the rows are dots, or on their way there, and how far along they are
+    // (0 to 1)
+    required property bool gathered
+    required property real away
+    required property real dotOpacity
 
     signal picked(id: int)
 
-    spacing: Theme.rowGap
+    function between(shown: real, hidden: real): real {
+        return shown + (hidden - shown) * away;
+    }
+
+    opacity: between(1, dotOpacity)
+
+    Behavior on dotOpacity {
+        NumberAnimation {
+            duration: 200
+        }
+    }
 
     Repeater {
         model: root.workspaces.length
@@ -25,9 +42,14 @@ Column {
             readonly property bool current: workspace?.is_active ?? false
             readonly property var columns: Niri.columns(workspace)
             readonly property var shares: columns.map(c => (c.width + Theme.gap) / root.fullWidth)
+            // More than five columns only fit closer together
+            readonly property int spacing: shares.length > 5 ? 1 : 2
             readonly property var widths: {
                 const n = shares.length;
-                const room = Theme.content - blocks.spacing * (n - 1);
+                // An empty workspace
+                if (n === 0)
+                    return [5];
+                const room = Theme.content - spacing * (n - 1);
                 const unit = Math.min(12, room / shares.reduce((a, b) => a + b, 0));
                 const ideal = shares.map(s => Math.max(3, s * unit));
                 // The minimum width can push a row over, so shrink the wider ones
@@ -37,66 +59,85 @@ Column {
                     return ideal;
                 return slack >= extra ? ideal.map(w => w - (w - 3) * extra / slack) : ideal.map(() => room / n);
             }
+            // Where each block's middle is
+            readonly property var centres: {
+                const total = widths.reduce((a, b) => a + b, spacing * (widths.length - 1));
+                let x = (width - total) / 2;
+                return widths.map(w => {
+                    const centre = x + w / 2;
+                    x += w + spacing;
+                    return centre;
+                });
+            }
 
+            x: (Theme.lane - width) / 2
+            y: root.between(Theme.padding + index * (height + Theme.rowGap), Theme.dotTop + index * 2 * Theme.dot + (Theme.dot - height) / 2)
             width: 32
             height: Theme.rowHeight
             radius: 6
-            color: hover.hovered ? Theme.deskHover : "transparent"
+            color: hover.hovered && !root.gathered ? Theme.deskHover : "transparent"
 
             HoverHandler {
                 id: hover
 
+                enabled: !root.gathered
                 cursorShape: Qt.PointingHandCursor
             }
 
             MouseArea {
                 anchors.fill: parent
+                enabled: !root.gathered
                 onClicked: root.picked(row.workspace.id)
             }
 
-            // An empty workspace
-            Block {
-                anchors.centerIn: parent
-                visible: row.columns.length === 0
-                width: 5
-                height: 5
-                color: row.current ? Theme.ink : Theme.pale
-            }
+            Repeater {
+                model: row.widths.length
 
-            Row {
-                id: blocks
+                Block {
+                    id: block
 
-                anchors.centerIn: parent
-                // More than five columns only fit closer together
-                spacing: row.shares.length > 5 ? 1 : 2
+                    required property int index
+                    readonly property bool empty: row.columns.length === 0
+                    // In the map
+                    property real mapCentre: row.centres[index] ?? 0
+                    property real mapWidth: row.widths[index] ?? 3
+                    property real mapHeight: empty ? 5 : row.current ? 14 : 9
 
-                Repeater {
-                    model: row.columns.length
+                    x: root.between(mapCentre, Theme.gap / 2 - row.x) - width / 2
+                    anchors.verticalCenter: parent?.verticalCenter
+                    width: root.between(mapWidth, Theme.dot)
+                    height: root.between(mapHeight, Theme.dot)
+                    radius: root.between(Math.min(2.5, mapWidth / 2), Theme.dot / 2)
+                    // Stacked dots would have rougher edges
+                    visible: index === 0 || root.away < 1
+                    color: {
+                        if (root.gathered)
+                            return row.current ? Theme.ink : Theme.low;
+                        if (empty)
+                            return row.current ? Theme.ink : Theme.pale;
+                        return !row.current ? Theme.low : row.columns[index]?.active ? Theme.ink : Theme.mid;
+                    }
 
-                    Block {
-                        required property int index
-
-                        anchors.verticalCenter: parent?.verticalCenter
-                        width: row.widths[index] ?? 3
-                        height: row.current ? 14 : 9
-                        radius: Math.min(2.5, width / 2)
-                        color: !row.current ? Theme.low : row.columns[index]?.active ? Theme.ink : Theme.mid
-
-                        Behavior on width {
-                            NumberAnimation {
-                                duration: 300
-                                easing.type: Easing.OutCubic
-                            }
+                    Behavior on mapCentre {
+                        NumberAnimation {
+                            duration: 300
+                            easing.type: Easing.OutCubic
                         }
-                        Behavior on height {
-                            NumberAnimation {
-                                duration: 200
-                            }
+                    }
+                    Behavior on mapWidth {
+                        NumberAnimation {
+                            duration: 300
+                            easing.type: Easing.OutCubic
                         }
-                        Behavior on color {
-                            ColorAnimation {
-                                duration: 200
-                            }
+                    }
+                    Behavior on mapHeight {
+                        NumberAnimation {
+                            duration: 200
+                        }
+                    }
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 200
                         }
                     }
                 }

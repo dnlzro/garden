@@ -71,6 +71,11 @@ Singleton {
     readonly property int rowHeight: 22
     readonly property int rowGap: 6
 
+    // The hidden bar's dots for the workspaces, with as much space between them.
+    // They start where the curve of the window beside them ends.
+    readonly property int dot: 4
+    readonly property int dotTop: gap + windowRadius
+
     readonly property var curve: [0.2, 0.8, 0.2, 1, 1, 1]
 
     Process {
