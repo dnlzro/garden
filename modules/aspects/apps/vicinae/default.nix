@@ -69,6 +69,12 @@
           };
         };
 
+        # Qt only follows the system's light and dark modes by itself on GNOME and
+        # KDE. This makes it ask the desktop portal.
+        systemd.user.services.vicinae = lib.mkIf isLinux {
+          Service.Environment = [ "QT_QPA_PLATFORMTHEME=xdgdesktopportal" ];
+        };
+
         home.packages = lib.mkIf isDarwin [ darwinPackage ];
 
         launchd.agents.vicinae = lib.mkIf isDarwin {
