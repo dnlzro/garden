@@ -16,8 +16,9 @@
       Its side bar is made with Quickshell, and shows a map of the workspaces and
       their columns, the battery, and the time and date in binary. Point at a
       part to read it, or click for Wi-Fi and power modes. Mod+B switches between
-      Peek, where the bar is always there, and Tuck, where it hides when windows
-      need the space.
+      Peek, where the bar is always there, and Tuck, where it hides behind the
+      windows. It also sets how wide columns are, so that there's never empty
+      space on the right.
     '';
 
     includes = [ den.aspects.apps.sway ];

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 
 // Everything on one screen: the bar, its labels and menu, the reserved space, and
@@ -20,96 +21,183 @@ Scope {
     // Whether the active window is maximized to the edges, without gaps (Mod+M)
     readonly property bool edgeToEdge: (activeColumn?.height ?? 0) > modelData.height - Theme.gap
 
-    // Whether Tuck leaves the bar out because windows don't need its space
-    readonly property bool roomy: {
-        if (columns.length === 0)
-            return true;
-        // A lone column is centred, so it needs the same room on both sides
-        if (columns.length === 1)
-            return (screenWidth - columns[0].width) / 2 >= Theme.lane + Theme.gap;
-        // Columns shrink a bit once the bar has its space. Comparing with a fixed
-        // width, a bit under what's left beside the bar, stops them from going
-        // back and forth.
-        const total = columns.reduce((sum, c) => sum + c.width + Theme.gap, -Theme.gap);
-        return total < 0.985 * (screenWidth - Theme.reserved - 2 * Theme.gap);
-    }
-    readonly property bool tucked: tuck && !roomy
-    readonly property bool barShown: !tucked || laneHover.hovered || menuOpen || flash.running
+    readonly property bool tucked: tuck && columns.length > 0
+    readonly property bool barShown: !tucked || laneHover.hovered || menuOpen || Niri.overview || flash.running
 
-    readonly property int reservedLeft: !tuck || (roomy && columns.length > 1) ? Theme.reserved : 0
-    readonly property int reservedRight: !tuck ? Theme.reserved : 0
+    readonly property int reservedLeft: tuck ? 0 : Theme.reserved
+    readonly property real rightEdge: screenWidth - Theme.gap
 
     property bool menuOpen: false
 
-    // --- Keeping the focused column on its edge of the screen ---
-    // When the reserved space changes, Niri only makes sure that the focused
-    // column is on screen, so it can end up a bit off the edge it was on.
+    // --- Keeping columns lined up with the edges of the screen ---
+    // Niri scrolls just far enough to show the focused column. This scrolls a bit
+    // more when that hides the next column or leaves empty space on the right.
 
     // By workspace: the edge that its focused column was on, and the space that was
     // reserved at the time
     property var edges: ({})
+    // What the last scroll was for, to not try again if it didn't help
+    property string scrolledFor: ""
 
     function settle(): void {
-        const id = workspace?.id;
+        widths.run(workspaces, screenWidth - reservedLeft - Theme.gap, modelData.height, adjusting.running);
+        if (!workspace?.is_focused)
+            return;
+        settings.update(widths.offer(columns));
+
+        const id = workspace.id;
         const column = activeColumn;
-        if (id === undefined || column === null || column.x === null) {
+        if (column === null || column.x === null) {
             delete edges[id];
             return;
         }
 
-        const reserved = `${reservedLeft} ${reservedRight}`;
-        const left = Math.abs(column.x - reservedLeft - Theme.gap) < 4;
-        const right = Math.abs(screenWidth - reservedRight - Theme.gap - column.x - column.width) < 4;
-        const last = edges[id];
-        const changed = last !== undefined && last.reserved !== reserved;
-        const before = changed && last.window === workspace.active_window_id ? last.edge : null;
+        const leftEdge = reservedLeft + Theme.gap;
+        const left = Math.abs(column.x - leftEdge) < 4;
+        const right = Math.abs(rightEdge - column.x - column.width) < 4;
+        const past = edges[id];
+        const before = past !== undefined && past.reserved !== reservedLeft && past.window === workspace.active_window_id ? past.edge : null;
         edges[id] = {
             window: workspace.active_window_id,
-            reserved: reserved,
+            reserved: reservedLeft,
             edge: left && right ? "both" : left ? "left" : right ? "right" : null
         };
 
-        if (!changed || !workspace.is_focused)
+        const stops = scrollStops(column, leftEdge, before === "left" && !left, before === "right" && !right);
+        const situation = JSON.stringify([id, reservedLeft, columns]);
+        if (stops.length === 0 || situation === scrolledFor)
             return;
-
-        // Which end of the columns to scroll to
-        let end = null;
-        const total = columns.reduce((sum, c) => sum + c.width + Theme.gap, Theme.gap);
-        if (total <= screenWidth - reservedLeft - reservedRight + 1) {
-            // They all fit, so none should be cut off, even the unfocused ones
-            const first = columns[0];
-            const final = columns[columns.length - 1];
-            if (first.x === null || first.x < reservedLeft + Theme.gap - 2)
-                end = "First";
-            else if (final.x === null || final.x + final.width > screenWidth - reservedRight - Theme.gap + 2)
-                end = "Last";
-        } else if (before === "left" && !left) {
-            end = "Last";
-        } else if (before === "right" && !right) {
-            end = "First";
-        }
-        if (end === null)
-            return;
-
-        // Scroll away and back, so Niri brings the column in from the right side
-        Niri.action(`FocusColumn${end}`);
-        Niri.action("FocusColumn", {
-            index: column.index
-        });
+        scrolledFor = situation;
+        resting.restart();
+        for (const stop of [...stops, column])
+            Niri.action("FocusColumn", {
+                index: stop.index
+            });
         if (before !== null)
             edges[id].edge = before;
     }
 
-    onWorkspaceChanged: settling.restart()
-    onColumnsChanged: settling.restart()
-    onReservedLeftChanged: settling.restart()
-    onReservedRightChanged: settling.restart()
+    // The columns to scroll to before going back to the focused one, so that Niri
+    // brings it in from the right side
+    function scrollStops(column: var, leftEdge: real, offLeft: bool, offRight: bool): var {
+        const first = columns[0];
+        const last = columns[columns.length - 1];
+        const total = columns.reduce((sum, c) => sum + c.width + Theme.gap, 0);
+        if (total <= rightEdge - reservedLeft + 4) {
+            // They all fit, so none should be cut off, even the unfocused ones
+            if (first.x === null || first.x < leftEdge - 4)
+                return [first];
+            return last.x === null || last.x + last.width > rightEdge + 4 ? [last] : [];
+        }
 
+        // Empty space on the right
+        if (last.x !== null && last.x + last.width < rightEdge - 4)
+            return [first, last];
+
+        const at = columns.indexOf(column);
+        const next = columns[at + 1];
+        if (!tuck && next && (next.x === null || next.x > rightEdge)) {
+            // Line up a column on the left, as far back as still shows the whole
+            // focused one and the edge of the next
+            let start = at;
+            let room = rightEdge - leftEdge - Theme.reserved - column.width + 4;
+            while (start > 0 && room >= columns[start - 1].width + Theme.gap) {
+                start--;
+                room -= columns[start].width + Theme.gap;
+            }
+            return [last, columns[start]];
+        }
+        return offLeft ? [last] : offRight ? [first] : [];
+    }
+
+    onWorkspaceChanged: settling.start()
+    onColumnsChanged: settling.start()
+    onReservedLeftChanged: {
+        adjusting.restart();
+        settling.start();
+    }
+
+    Connections {
+        function onFullAsked(): void {
+            if (!root.workspace?.is_focused || root.activeColumn === null)
+                return;
+            widths.toggleFull(root.activeColumn);
+            root.settle();
+        }
+
+        target: Niri
+    }
+
+    // The settings for Niri have a colour in them
+    Connections {
+        function onDarkChanged(): void {
+            settling.start();
+        }
+
+        target: Theme
+    }
+
+    Widths {
+        id: widths
+
+        peekScale: root.tuck ? 1 : 1 - Theme.reserved / (root.screenWidth - root.reservedLeft - Theme.gap)
+    }
+
+    // Collects Niri's events about the same change
     Timer {
         id: settling
 
-        interval: 150
+        interval: 12
+        onTriggered: {
+            if (!resting.running)
+                root.settle();
+        }
+    }
+
+    // Lets a scroll finish before looking at the columns again
+    Timer {
+        id: resting
+
+        interval: 60
         onTriggered: root.settle()
+    }
+
+    // Gives windows time to resize after the reserved space changes
+    Timer {
+        id: adjusting
+
+        interval: 400
+        onTriggered: root.settle()
+    }
+
+    // Settings that config.kdl includes: the widths for the next window and for
+    // Mod+R, and the colour of the spot where a dragged window would land
+    FileView {
+        id: settings
+
+        property string written: ""
+
+        function update(offer: var): void {
+            const presets = offer.presets.map(p => `proportion ${p.toFixed(5)}`);
+            const text = `// Written by Niri's side bar
+layout {
+    default-column-width { proportion ${offer.width.toFixed(5)}; }
+    preset-column-widths { ${presets.join("; ")}; }
+    insert-hint { color "${Theme.low}80"; }
+}
+`;
+            if (text === written)
+                return;
+            written = text;
+            setText(text);
+        }
+
+        path: `${Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state"}/niri-bar.kdl`
+        preload: false
+        printErrors: false
+        // Niri would take up to half a second to notice
+        onSaved: Niri.action("LoadConfigFile")
+        onSaveFailed: error => console.warn("Couldn't save the settings for Niri:", FileViewError.toString(error))
     }
 
     // --- Showing the bar for a moment after switching workspaces ---
@@ -232,7 +320,7 @@ Scope {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: Theme.padding
                 workspaces: root.workspaces
-                fullWidth: root.screenWidth - root.reservedLeft - root.reservedRight - Theme.gap
+                fullWidth: root.screenWidth - root.reservedLeft - Theme.gap
                 onPicked: id => {
                     root.menuOpen = false;
                     Niri.focusWorkspace(id);
@@ -249,20 +337,42 @@ Scope {
         }
     }
 
-    // Reserves space on the right, where the next column shows
+    // An outline around each workspace in the Overview. Niri draws this layer once
+    // per workspace and zooms it out with the windows.
     PanelWindow {
+        id: outline
+
         screen: root.modelData
         anchors {
+            left: true
             right: true
             top: true
             bottom: true
         }
-        implicitWidth: 1
-        exclusiveZone: root.reservedRight
+        exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Bottom
-        WlrLayershell.namespace: "niri-bar-space"
+        WlrLayershell.namespace: "niri-bar-outline"
         color: "transparent"
         mask: Region {}
+
+        Rectangle {
+            x: root.reservedLeft
+            width: parent.width - x
+            height: parent.height
+            // Follows the windows' corners, a gap away
+            radius: Theme.windowRadius + Theme.gap
+            color: "transparent"
+            border.color: Theme.cardBorder
+            // Half as wide once it's zoomed out
+            border.width: 2
+            opacity: Niri.overview ? 1 : 0
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 200
+                }
+            }
+        }
     }
 
     // Closes the menu on a click outside it

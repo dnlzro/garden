@@ -14,18 +14,20 @@ Singleton {
 
     // Radix's gray scales (https://www.radix-ui.com/colors), where each step has a
     // purpose: 1-2 for backgrounds, 3-5 for controls (normal, hovered, and
-    // pressed), 6-8 for borders, 9-10 for solid fills, and 11-12 for text. A step
-    // does the same job in both scales, so pick colours by step, not by eye.
+    // pressed), 6-8 for borders, 9-10 for solid fills, and 11-12 for text. Except
+    // for the desktop, a step does the same job in both scales, so pick colours by
+    // step, not by eye.
     readonly property var gray: dark ? ["#111111", "#191919", "#222222", "#2a2a2a", "#313131", "#3a3a3a", "#484848", "#606060", "#6e6e6e", "#7b7b7b", "#b4b4b4", "#eeeeee"] : ["#fcfcfc", "#f9f9f9", "#f0f0f0", "#e8e8e8", "#e0e0e0", "#d9d9d9", "#cecece", "#bbbbbb", "#8d8d8d", "#838383", "#646464", "#202020"]
 
     function step(n: int): color {
         return gray[n - 1];
     }
 
-    // The desktop and the bar. Windows are step 1 (see ../../foot/foot.ini), so
-    // this has to stand out from them without a border.
-    readonly property color desk: step(3)
-    readonly property color deskHover: step(4)
+    // The desktop and the bar. Windows have to stand out from it without a border.
+    // In light mode they're lighter, at step 1. In dark mode the desktop is as dark
+    // as the scale goes, so they're at step 2 (see ../../foot/foot.ini).
+    readonly property color desk: step(dark ? 1 : 3)
+    readonly property color deskHover: step(dark ? 3 : 4)
 
     // The menu
     readonly property color card: step(2)

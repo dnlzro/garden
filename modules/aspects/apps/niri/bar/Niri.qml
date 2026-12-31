@@ -11,6 +11,10 @@ Singleton {
     property var workspaces: []
     // By ID, with only the parts that the bar uses
     property var windows: ({})
+    property bool overview: false
+
+    // Mod+F, for whichever screen is focused
+    signal fullAsked
 
     // One entry per column, from left to right
     function columns(workspace: var): var {
@@ -20,11 +24,13 @@ Singleton {
                 continue;
             const column = found[w.column] ?? {
                 index: w.column,
+                windows: [],
                 x: null,
                 width: 0,
                 height: 0,
                 active: false
             };
+            column.windows.push(w.id);
             column.x = w.x ?? column.x;
             column.width = Math.max(column.width, w.width);
             column.height = Math.max(column.height, w.height);
@@ -110,6 +116,9 @@ Singleton {
             const rest = Object.assign({}, windows);
             delete rest[data.id];
             windows = rest;
+            break;
+        case "OverviewOpenedOrClosed":
+            overview = data.is_open;
             break;
         case "WindowLayoutsChanged":
             updateWindows(data.changes.filter(([id]) => windows[id]).map(([id, layout]) => summary({

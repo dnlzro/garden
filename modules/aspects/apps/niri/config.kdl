@@ -157,9 +157,6 @@ layout {
     //   together with the previously focused column.
     center-focused-column "never"
 
-    // Center a column that's alone on its workspace.
-    always-center-single-column
-
     // You can customize the widths that "switch-preset-column-width" (Mod+R) toggles between.
     preset-column-widths {
         // Proportion sets the width as a fraction of the output width, taking gaps into account.
@@ -353,6 +350,17 @@ layer-rule {
     match namespace="^niri-bar-desktop$"
     place-within-backdrop true
 }
+
+overview {
+    // The bar outlines the workspaces instead
+    workspace-shadow {
+        off
+    }
+}
+
+// Widths that the bar picks so that there's never empty space on the right. This
+// has to come after the layout section, to override it.
+include optional=true "~/.local/state/niri-bar.kdl"
 
 // Window rules let you adjust behavior for individual windows.
 // Find more information on the wiki:
@@ -673,7 +681,8 @@ binds {
     Mod+Ctrl+Shift+R { switch-preset-window-height; }
     Mod+Ctrl+R { reset-window-height; }
 
-    Mod+F { maximize-column; }
+    // The bar decides how wide columns are, so it has to know about this one
+    Mod+F repeat=false hotkey-overlay-title="Make the Column Full Width or Back" { spawn "qs" "-c" "niri" "ipc" "call" "bar" "full"; }
     Mod+Shift+F { fullscreen-window; }
 
     // While maximize-column leaves gaps and borders around the window,
@@ -686,8 +695,8 @@ binds {
     // Makes the column "fill the rest of the space".
     Mod+Ctrl+F { expand-column-to-available-width; }
 
-    // Switch the side bar between Peek (always there) and Tuck (hides when windows
-    // need the space).
+    // Switch the side bar between Peek (always there) and Tuck (hides
+    // behind the windows).
     Mod+B repeat=false hotkey-overlay-title="Tuck the Bar Away or Bring It Back" { spawn "qs" "-c" "niri" "ipc" "call" "bar" "toggle"; }
 
     Mod+C { center-column; }
