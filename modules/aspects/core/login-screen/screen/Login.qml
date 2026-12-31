@@ -3,13 +3,9 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Services.Greetd
 
-// Signs in through greetd, and what the screen shows meanwhile.
-//
-// Touch ID and the password work at the same time. Each login first waits for a
-// finger (see ../touch-id.bash). Submitting a password cancels that, and then
-// PAM asks for the password.
+// What the screen shows while someone signs in or unlocks. Greeter.qml and
+// Unlocker.qml do the actual checking, and tell this how it went.
 Singleton {
     id: root
 
@@ -41,25 +37,23 @@ Singleton {
     // Sideways, in pixels
     property real shake: 0
 
-    // A password to send once PAM asks for it
-    property string secret: ""
-    property bool asked: false
+    // Whether there might be a sensor to listen to
+    property bool sensor: false
+    // Whether whoever's checking has said yes
     property bool ready: false
     // "" until the sensor is touched, then "reading", "match", or "no match"
     property string finger: ""
+
+    // Someone entered a password
+    signal submitted(password: string)
+    // They're in, and the screen has finished showing it
+    signal done
 
     Behavior on merge {
         NumberAnimation {
             duration: 300
             easing.type: Easing.OutCubic
         }
-    }
-
-    function start(): void {
-        asked = false;
-        ready = false;
-        touchId = false;
-        Greetd.createSession(Quickshell.env("LOGIN_USER"));
     }
 
     function edit(text: string): void {
@@ -76,35 +70,54 @@ Singleton {
     function submit(): void {
         if (mode !== "idle" || typed === "")
             return;
+        const password = typed;
         held = typed.length;
-        secret = typed;
         mode = "checking";
         typed = "";
-        if (asked)
-            answer();
-        else if (touchId)
-            cancelTouchId();
-        // Otherwise, one of them is about to be true, and it's sent then
+        submitted(password);
     }
 
-    function answer(): void {
-        asked = false;
-        const password = secret;
-        secret = "";
-        Greetd.respond(password);
+    function accept(): void {
+        ready = true;
+        if (finger === "match")
+            settle();
+        else
+            enter();
     }
 
-    function cancelTouchId(): void {
-        touchId = false;
-        // Waits for the sensor's side to open it, which it already has
-        Quickshell.execDetached(["timeout", "1", "sh", "-c", 'printf x > "$CANCEL"']);
+    // The wrong password
+    function reject(): void {
+        if (mode !== "checking")
+            return;
+        mode = "wrong";
+        wrong.restart();
+    }
+
+    // Neither right nor wrong
+    function fail(): void {
+        finger = "";
+        open = 0;
+        dot = 1;
+        mode = "idle";
+        failed = true;
+    }
+
+    // What the sensor found
+    function sensed(match: bool): void {
+        if (mode !== "finger")
+            read();
+        if (mode !== "finger")
+            return;
+        finger = match ? "match" : "no match";
+        settle();
     }
 
     // Someone touched the sensor
     function read(): void {
-        if (mode !== "idle" && mode !== "back")
+        if (!editable)
             return;
         wrong.stop();
+        shake = 0;
         red = false;
         finger = "reading";
         mode = "finger";
@@ -127,108 +140,18 @@ Singleton {
     }
 
     function enter(): void {
+        mismatch.stop();
+        folding.stop();
+        shake = 0;
+        red = false;
         mode = "in";
         (byFinger ? closing : leaving).restart();
     }
 
-    function launch(): void {
-        Greetd.launch(Quickshell.env("LOGIN_COMMAND").split(" "), ["XDG_SESSION_TYPE=wayland", "XDG_SESSION_DESKTOP=niri", "XDG_CURRENT_DESKTOP=niri"], true);
-    }
-
-    Component.onCompleted: {
-        if (Greetd.available)
-            start();
-        else
-            failed = true;
-    }
-
-    Connections {
-        function onAuthMessage(message: string, error: bool, responseRequired: bool, echoResponse: bool): void {
-            if (responseRequired) {
-                root.touchId = false;
-                root.asked = true;
-                if (root.mode === "checking")
-                    root.answer();
-                return;
-            }
-
-            switch (message.trim()) {
-            case "touch-id: ready":
-                root.touchId = true;
-                // Submitted before the sensor was ready
-                if (root.mode === "checking")
-                    root.cancelTouchId();
-                break;
-            case "touch-id: match":
-                root.touchId = false;
-                if (root.mode !== "finger")
-                    root.read();
-                root.finger = "match";
-                root.settle();
-                break;
-            case "touch-id: no match":
-                if (root.mode !== "finger")
-                    root.read();
-                if (root.mode === "finger") {
-                    root.finger = "no match";
-                    root.settle();
-                }
-                break;
-            case "touch-id: stopped":
-            case "touch-id: off":
-                root.touchId = false;
-                break;
-            }
-        }
-
-        function onReadyToLaunch(): void {
-            root.ready = true;
-            if (root.finger === "match")
-                root.settle();
-            else
-                root.enter();
-        }
-
-        function onAuthFailure(message: string): void {
-            root.asked = false;
-            root.touchId = false;
-            retry.interval = 250;
-            retry.restart();
-            if (root.mode === "checking") {
-                root.mode = "wrong";
-                wrong.restart();
-            }
-        }
-
-        function onError(error: string): void {
-            console.warn("greetd:", error);
-            // Only about cleaning up after a wrong password
-            if (retry.running)
-                return;
-            root.secret = "";
-            root.finger = "";
-            root.open = 0;
-            root.dot = 1;
-            root.mode = "idle";
-            root.failed = true;
-            retry.interval = 1000;
-            retry.restart();
-        }
-
-        target: Greetd
-    }
-
-    // After a login fails, Quickshell cancels it. It would mistake greetd's reply to
-    // that for a successful login if the next one had already started.
-    Timer {
-        id: retry
-        onTriggered: root.start()
-    }
-
-    // The sensor only reports to PAM once it has a result, but fprintd tells
+    // Checking a finger only gives a result at the end, but fprintd tells
     // everyone when there's a finger on it
     Process {
-        running: Quickshell.env("CANCEL") !== null
+        running: root.sensor
         command: ["gdbus", "monitor", "--system", "--dest", "net.reactivated.Fprint"]
 
         stdout: SplitParser {
@@ -399,7 +322,7 @@ Singleton {
             easing.type: Easing.OutCubic
         }
         ScriptAction {
-            script: root.launch()
+            script: root.done()
         }
     }
 
@@ -411,7 +334,7 @@ Singleton {
             duration: 380
         }
         ScriptAction {
-            script: root.launch()
+            script: root.done()
         }
     }
 }

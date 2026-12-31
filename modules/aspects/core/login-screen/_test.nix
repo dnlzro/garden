@@ -95,10 +95,14 @@ let
       '';
 
   # Niri doesn't draw on a virtual machine's screen, since that has no GPU. Sway
-  # can, so run the login screen's Niri in a window there.
+  # can, so run Niri in a window there.
   windowed-niri = pkgs.writeShellScript "niri" ''
-    if [[ $1 != --config ]]; then
+    if [[ $1 != --config && $1 != --session ]]; then
       exec ${pkgs.niri}/bin/niri "$@"
+    fi
+    if [[ $1 == --session ]]; then
+      # That always draws on the screen, so do the rest of what it does
+      set -- -- systemctl --user import-environment WAYLAND_DISPLAY NIRI_SOCKET
     fi
     config=$XDG_RUNTIME_DIR/sway-config
     cat > "$config" <<EOF
@@ -123,7 +127,10 @@ in
   name = "login-screen";
 
   nodes.machine = {
-    imports = [ ./_module.nix ];
+    imports = [
+      ./_module.nix
+      ../wayland-session/_lock.nix
+    ];
 
     garden.login-screen = {
       enable = true;
@@ -139,6 +146,27 @@ in
       isNormalUser = true;
       password = "correct horse";
     };
+
+    # Since Sway starts it here
+    systemd.user.services.niri.serviceConfig = {
+      ExecStart = [
+        ""
+        "${niri}/bin/niri --session"
+      ];
+      NotifyAccess = "all";
+    };
+
+    # Instead of sleeping, note whether the screen was locked by then
+    systemd.services.systemd-suspend.serviceConfig.ExecStart = [
+      ""
+      (pkgs.writeShellScript "pretend-to-sleep" ''
+        if [[ -e /run/user/1000/lock-screen/locked ]]; then
+          echo locked > /run/slept
+        else
+          echo unlocked > /run/slept
+        fi
+      '')
+    ];
 
     services.fprintd.enable = true;
     systemd.services.fprintd.serviceConfig.ExecStart = [
@@ -198,6 +226,90 @@ in
         wait_for_screen()
         machine.send_chars("correct horse\n")
         signed_in()
+        sign_out()
+
+    LOCKED = "/run/user/1000/lock-screen/locked"
+
+
+    def lock():
+        machine.succeed("systemd-run --user -M alice@ --collect --unit lock /run/current-system/sw/bin/lock-screen --stay-awake")
+        machine.wait_for_file(LOCKED, 20)
+        machine.wait_until_succeeds("pgrep -u alice fprintd-verify")
+        time.sleep(2)
+
+
+    def unlocked():
+        machine.wait_until_fails("systemctl --user -M alice@ is-active lock", 20)
+        machine.fail(f"test -e {LOCKED}")
+        machine.fail("pgrep fprintd-verify")
+        # Niri has to agree
+        machine.wait_until_succeeds("journalctl -b | grep 'niri.*unlock'", 5)
+
+
+    with subtest("A password unlocks the screen, but not a wrong one"):
+        wait_for_screen()
+        machine.send_chars("correct horse\n")
+        signed_in()
+        time.sleep(4)
+        machine.screenshot("session")
+        lock()
+        machine.screenshot("locked")
+        machine.send_chars("wrong horse\n")
+        machine.sleep(1)
+        machine.screenshot("lock-checking")
+        machine.sleep(5)
+        machine.succeed(f"test -e {LOCKED}")
+        machine.send_chars("correct horse\n")
+        unlocked()
+        machine.screenshot("unlocked")
+
+    with subtest("A finger unlocks the screen, but not a wrong one"):
+        lock()
+        touch("verify-no-match")
+        machine.sleep(4)
+        machine.succeed(f"test -e {LOCKED}")
+        touch("verify-unknown-error")
+        machine.sleep(3)
+        touch("verify-match")
+        unlocked()
+
+    with subtest("Too many wrong fingers leave the password"):
+        lock()
+        for _ in range(3):
+            touch("verify-no-match")
+            machine.wait_until_fails("test -e /run/fake-touch")
+            machine.sleep(3)
+        machine.fail("pgrep fprintd-verify")
+        machine.send_chars("correct horse\n")
+        unlocked()
+
+    with subtest("The screen stays locked after a crash"):
+        lock()
+        for _ in range(2):
+            machine.succeed("pkill -KILL -u alice quickshell")
+            machine.sleep(3)
+        machine.screenshot("lock-restarted")
+        touch("verify-match")
+        unlocked()
+        lock()
+        for _ in range(3):
+            machine.succeed("pkill -KILL -u alice quickshell")
+            machine.sleep(3)
+        machine.wait_until_succeeds("pgrep -u alice hyprlock")
+        machine.sleep(2)
+        machine.screenshot("lock-fallback")
+        machine.send_chars("correct horse\n")
+        unlocked()
+
+    with subtest("The screen locks before the machine sleeps"):
+        machine.succeed("systemd-run --user -M alice@ --collect --unit lock /run/current-system/sw/bin/lock-on-sleep")
+        machine.sleep(1)
+        machine.succeed("systemctl suspend")
+        machine.wait_for_file("/run/slept", 20)
+        machine.succeed("grep -x locked /run/slept")
+        machine.send_chars("correct horse\n")
+        machine.wait_until_fails(f"test -e {LOCKED}", 20)
+        machine.fail("pgrep fprintd-verify")
         sign_out()
 
     with subtest("The wrong finger doesn't sign in"):

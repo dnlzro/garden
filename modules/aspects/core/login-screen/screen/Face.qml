@@ -8,6 +8,8 @@ import Quickshell
 Item {
     id: root
 
+    // Buttons at the bottom, and what each one tells systemctl to do
+    property var actions: [["Sleep", "suspend"], ["Restart", "reboot"], ["Shut down", "poweroff"]]
     readonly property string time: Qt.formatTime(clock.date, "HHmm")
     readonly property bool resting: (Login.mode === "idle" || Login.mode === "back") && Login.count === 0
     readonly property color ink: Login.red ? Theme.red : Theme.ink
@@ -276,7 +278,7 @@ Item {
         }
 
         Repeater {
-            model: [["Sleep", "suspend"], ["Restart", "reboot"], ["Shut down", "poweroff"]]
+            model: root.actions
 
             Edge {
                 id: action

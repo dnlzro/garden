@@ -7,11 +7,13 @@ import Quickshell
 Singleton {
     id: root
 
-    // Nobody has signed in yet, so there's no dark mode setting to read. Work it
-    // out from the sun, like the core.dark-mode aspect does.
+    // The dark mode setting, which only the lock screen has. Before someone signs
+    // in, there's none to read, so work it out from the sun, like the
+    // core.dark-mode aspect does.
+    property string system: Quickshell.env("COLOR_SCHEME") ?? ""
     readonly property string latitude: Quickshell.env("LATITUDE") ?? ""
     readonly property string longitude: Quickshell.env("LONGITUDE") ?? ""
-    readonly property bool dark: latitude === "" || !Sun.isUp(clock.date, Number(latitude), Number(longitude))
+    readonly property bool dark: system !== "" ? system.includes("prefer-dark") : latitude === "" || !Sun.isUp(clock.date, Number(latitude), Number(longitude))
 
     // Has to match the desktop's colour, since the desktop comes next
     readonly property color desk: dark ? "#111111" : "#f0f0f0"

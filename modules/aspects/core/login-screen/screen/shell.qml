@@ -2,7 +2,10 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
+// The login screen. lock.qml is the lock screen.
 ShellRoot {
+    Greeter {}
+
     Variants {
         model: Quickshell.screens
 

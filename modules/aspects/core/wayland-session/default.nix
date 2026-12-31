@@ -8,7 +8,9 @@
 
       The power button locks the screen, then the machine goes to sleep after 30
       seconds without activity, like on a Mac. Closing the lid locks the screen
-      before it sleeps. Hyprlock unlocks it with a fingerprint or the password.
+      before it sleeps. The lock screen looks and works like `core.login-screen`,
+      and takes a fingerprint or the password. If it keeps crashing, Hyprlock
+      takes over.
     '';
 
     includes = with den.aspects; [
@@ -20,35 +22,6 @@
     nixos =
       { pkgs, ... }:
       let
-        lock-screen = pkgs.writeShellApplication {
-          name = "lock-screen";
-          runtimeInputs = with pkgs; [
-            hyprlock
-            swayidle
-          ];
-          runtimeEnv = {
-            HYPRLOCK_CONFIG = "${./hyprlock.conf}";
-            SLEEP_AFTER_SECONDS = 30;
-          };
-          text = builtins.readFile ./lock-screen.bash;
-        };
-
-        # Runs for the whole session, and locks before any sleep, including
-        # closing the lid.
-        lock-on-sleep = pkgs.writeShellApplication {
-          name = "lock-on-sleep";
-          runtimeInputs = with pkgs; [
-            hyprlock
-            swayidle
-          ];
-          runtimeEnv.HYPRLOCK_CONFIG = "${./hyprlock.conf}";
-          text = ''
-            # Hyprlock runs until unlocked, so just give it a moment to lock
-            # shellcheck disable=SC2016
-            exec swayidle -w before-sleep 'hyprlock --config "$HYPRLOCK_CONFIG" & sleep 1'
-          '';
-        };
-
         # Finds Quickshell in the session's PATH, since only apps.niri brings it
         show-level = pkgs.writeShellApplication {
           name = "show-level";
@@ -79,17 +52,13 @@
         };
       in
       {
+        imports = [ ./_lock.nix ];
+
         environment.systemPackages = [
-          lock-screen
-          lock-on-sleep
           brightness-hud
           volume-hud
           pkgs.wl-clipboard
         ];
-
-        # Hyprlock only uses PAM for the password. It talks to fprintd itself,
-        # so it can wait for both at once.
-        security.pam.services.hyprlock.fprintAuth = false;
 
         # The compositors bind the power button. logind still handles holding it.
         services.logind.settings.Login.HandlePowerKey = "ignore";
