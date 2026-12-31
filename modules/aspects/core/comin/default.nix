@@ -6,6 +6,11 @@
 let
   comin = garden.lib.requireInput "comin" "core.comin";
 
+  # comin evaluates with `nix derivation show`, then builds the .drv that leaves
+  # in the store. iets (core.iets) doesn't write one, so have it always run the
+  # real Nix here. Otherwise a host could stop deploying, even to fix itself.
+  realNix.IETS_NIX_FALLBACK = "always";
+
   description = ''
     Pull-based deploys with comin (https://github.com/nlewo/comin).
 
@@ -75,7 +80,10 @@ in
         };
       };
 
-    nixos.imports = [ comin.nixosModules.comin ];
+    nixos = {
+      imports = [ comin.nixosModules.comin ];
+      systemd.services.comin.environment = realNix;
+    };
 
     darwin =
       {
@@ -125,6 +133,7 @@ in
         # doesn't run it again; it just stays listed as "running".
         launchd.daemons.comin.serviceConfig = lib.mkIf cfg.enable {
           AbandonProcessGroup = true;
+          EnvironmentVariables = realNix;
         };
         system.activationScripts.preActivation.text = lib.mkIf cfg.enable ''
           cominPid=$({ /bin/launchctl list com.github.nlewo.comin 2>/dev/null || true; } |

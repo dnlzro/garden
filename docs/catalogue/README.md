@@ -72,6 +72,7 @@ This page is generated from the aspects' descriptions and the metadata's declara
 | [`core.github-known-hosts`](../../modules/aspects/core/github-known-hosts.nix) | Trust GitHub's SSH host keys (see garden.githubHostKeys), so fetching from GitHub over SSH never stops at a prompt about an unknown host. |
 | [`core.home-symlinks`](../../modules/aspects/core/home-symlinks.nix) | Link dotfiles to their copies in your local flake checkout, like GNU Stow, so you can edit them without a rebuild. |
 | [`core.hostname`](../../modules/aspects/core/hostname.nix) | Den's hostname battery, plus a formatted display name and a NixOS `networking.hostId` derived from the hostname. |
+| [`core.iets`](../../modules/aspects/core/iets.nix) | iets (https://github.com/numtide/iets), a faster Nix evaluator. It stands in for `nix`, `nix-build`, `nix-shell`, and `nix-instantiate`, and hands whatever it doesn't support to the real Nix, which still runs the daemon. |
 | [`core.impermanence`](../../modules/aspects/core/impermanence/default.nix) | Impermanence (https://github.com/nix-community/impermanence): the host starts from an empty root filesystem at every boot, and keeps only the state that an aspect declares, so nothing builds up unnoticed. |
 | [`core.mac-trackpad`](../../modules/aspects/core/mac-trackpad/default.nix) | Makes the pointer and two-finger scrolling accelerate like on macOS when you use a trackpad in Sway, Hyprland, or Niri, with the acceleration curves and speeds from a MacBook Air. Mice get macOS's pointer acceleration too, but their scroll wheels don't change. Sway's `pointer_accel`, Hyprland's `sensitivity`, and Niri's `accel-speed` scale the pointer, and 0 is the same speed as macOS. Their scroll factors scale scrolling. |
 | [`core.mdns`](../../modules/aspects/core/mdns.nix) | Make a NixOS host reachable as `<hostname>.local` on the LAN, and let it resolve other hosts' `.local` names. |
@@ -153,7 +154,7 @@ What an app aspect's app can open, as a function called with only
 
 | Aspect | What it's for |
 | ------ | ------------- |
-| [`roles.base`](../../modules/aspects/roles/base.nix) | The Base role, which nearly every host includes: Nix's own settings, nixpkgs with this flake's overlays, and hardware detection on NixOS. |
+| [`roles.base`](../../modules/aspects/roles/base.nix) | The Base role, which nearly every host includes: Nix's own settings, a faster evaluator (iets), nixpkgs with this flake's overlays, and hardware detection on NixOS. |
 | [`roles.linux-workstation`](../../modules/aspects/roles/linux-workstation.nix) | A NixOS machine that someone sits at, with the Sway window manager, the Vicinae launcher, ReGreet as its login greeter, compressed zram swap, and `systemd-oomd` watching user apps. |
 | [`roles.mac-workstation`](../../modules/aspects/roles/mac-workstation.nix) | A Mac that someone sits at. It sets up macOS (defaults, Touch ID for `sudo`, Home Manager apps linked into `~/Applications`, and so on), and deploys itself only overnight, so it never switches while in use. |
 | [`roles.server`](../../modules/aspects/roles/server.nix) | A headless NixOS machine that you reach over SSH. It deploys itself from this flake's main branch, reboots overnight when a deployment needs it, and lets `nh` show package diffs when you deploy to it by hand. |
