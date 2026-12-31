@@ -3,7 +3,7 @@
   den.aspects.roles.linux-workstation = {
     description = ''
       A NixOS machine that someone sits at, with the Niri window manager,
-      the Vicinae launcher, ReGreet as its login greeter, no window buttons,
+      the Vicinae launcher, a login screen made with Quickshell, no window buttons,
       compressed zram swap, and `systemd-oomd` watching user apps.
 
       Home Manager config in its aspects reaches a user only if the user
@@ -14,7 +14,7 @@
       apps.niri
       apps.vicinae
       core.dark-mode
-      core.regreet
+      core.login-screen
       core.window-buttons
       core.zram
     ];

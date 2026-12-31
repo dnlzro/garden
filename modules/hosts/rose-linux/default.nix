@@ -70,10 +70,6 @@ in
       aurora.flatpak.enable = false;
       aurora.fexMesa.enable = false;
 
-      # Aurora leaves Touch ID off at login. ReGreet logs in through greetd,
-      # which uses the `login` PAM service.
-      security.pam.services.login.fprintAuth = true;
-
       # Aurora adds a CPU power budget to the Power Saver profile. Switch
       # profiles with `powerprofilesctl`.
       services.power-profiles-daemon.enable = true;
