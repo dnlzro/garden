@@ -126,7 +126,13 @@ Item {
                 // The ones that aren't on yet wait where they'll appear. When they
                 // all leave at once, they stay where they were.
                 property real place: 0
+                // The first one of a new password doesn't come from where it was in
+                // the last one, unless that's still fading out
+                property int before: 0
+                property bool sliding: false
                 function put(): void {
+                    sliding = before > 0 || opacity > 0;
+                    before = count;
                     if (count > 0)
                         place = Login.mode === "in" && !Login.opens ? 0 : (index - (count - 1) / 2) * Math.min(13, 640 / count);
                 }
@@ -150,6 +156,8 @@ Item {
                 visible: opacity > 0
 
                 Behavior on place {
+                    enabled: dot.sliding
+
                     NumberAnimation {
                         duration: 300
                         easing.type: Easing.OutCubic

@@ -291,6 +291,15 @@ Singleton {
         PauseAnimation {
             duration: 350
         }
+        // Back to normal before it turns into the colon
+        PropertyAction {
+            target: root
+            property: "red"
+            value: false
+        }
+        PauseAnimation {
+            duration: 150
+        }
         NumberAnimation {
             target: root
             property: "open"
@@ -299,14 +308,6 @@ Singleton {
         }
         ScriptAction {
             script: root.forget()
-        }
-        PauseAnimation {
-            duration: 150
-        }
-        PropertyAction {
-            target: root
-            property: "red"
-            value: false
         }
     }
 
@@ -321,7 +322,16 @@ Singleton {
         }
         Shake {}
         PauseAnimation {
-            duration: 500
+            duration: 350
+        }
+        // Back to normal before the colon returns
+        PropertyAction {
+            target: root
+            property: "red"
+            value: false
+        }
+        PauseAnimation {
+            duration: 150
         }
         PropertyAction {
             target: root
@@ -330,11 +340,6 @@ Singleton {
         }
         PauseAnimation {
             duration: 250
-        }
-        PropertyAction {
-            target: root
-            property: "red"
-            value: false
         }
         PropertyAction {
             target: root
