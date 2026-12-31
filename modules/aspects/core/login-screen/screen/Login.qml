@@ -30,10 +30,25 @@ Singleton {
     // How far the colon has turned into the fingerprint, from 0 to 1
     property real open: 0
     // How far the colon's dots have joined into one
-    property real merge: count > 0 || mode === "in" ? 1 : 0
+    property real merge: count > 0 || mode === "in" || !covered ? 1 : 0
     // The size of that dot
     property real dot: 1
     property bool red: false
+    // How wide the colon's dots are (see Glyph.qml)
+    readonly property real dotSize: 4.4
+
+    // The lock screen closes in on a dot (see Iris.qml), and fades away as soon as
+    // it's unlocked. The login screen doesn't, since there's nothing behind it. It
+    // ends up empty instead.
+    property bool opens: false
+    // How far it has faded away, from 0 to 1
+    property real fade: 0
+    // How far the hole is open, from 0 to 1
+    property real iris: 0
+    // How much the dot is filled in, which only changes while the hole is closed
+    property real ink: 1
+    readonly property bool covered: iris === 0 && ink === 1
+
     // Sideways, in pixels
     property real shake: 0
 
@@ -46,8 +61,11 @@ Singleton {
 
     // Someone entered a password
     signal submitted(password: string)
-    // They're in, and the screen has finished showing it
+    // They're in, and the screen is ready for what's next. lock.qml sends this for
+    // the lock screen.
     signal done
+    // It has faded away
+    signal opened
 
     Behavior on merge {
         NumberAnimation {
@@ -56,9 +74,27 @@ Singleton {
         }
     }
 
+    function close(): void {
+        shutting.restart();
+    }
+
+    // Someone's in a hurry
+    function finishClosing(): void {
+        if (!shutting.running)
+            return;
+        shutting.stop();
+        iris = 0;
+        ink = 1;
+    }
+
+    function uncover(): void {
+        uncovering.restart();
+    }
+
     function edit(text: string): void {
         if (!editable)
             return;
+        finishClosing();
         wrong.stop();
         shake = 0;
         red = false;
@@ -79,7 +115,8 @@ Singleton {
 
     function accept(): void {
         ready = true;
-        if (finger === "match")
+        // Only the login screen finishes the fingerprint first
+        if (finger === "match" && !opens)
             settle();
         else
             enter();
@@ -116,6 +153,7 @@ Singleton {
     function read(): void {
         if (!editable)
             return;
+        finishClosing();
         wrong.stop();
         shake = 0;
         red = false;
@@ -145,7 +183,8 @@ Singleton {
         shake = 0;
         red = false;
         mode = "in";
-        (byFinger ? closing : leaving).restart();
+        if (!opens)
+            (byFinger ? closing : leaving).restart();
     }
 
     // Checking a finger only gives a result at the end, but fprintd tells
@@ -183,7 +222,7 @@ Singleton {
         target: root
         property: "open"
         to: 1
-        duration: 620
+        duration: root.opens ? 240 : 620
         onFinished: root.settle()
     }
 
@@ -335,6 +374,41 @@ Singleton {
         }
         ScriptAction {
             script: root.done()
+        }
+    }
+
+    SequentialAnimation {
+        id: shutting
+
+        NumberAnimation {
+            target: root
+            property: "iris"
+            from: 1
+            to: 0
+            duration: 620
+            easing.type: Easing.InOutCubic
+        }
+        NumberAnimation {
+            target: root
+            property: "ink"
+            from: 0
+            to: 1
+            duration: 140
+        }
+    }
+
+    SequentialAnimation {
+        id: uncovering
+
+        NumberAnimation {
+            target: root
+            property: "fade"
+            to: 1
+            duration: 140
+            easing.type: Easing.OutQuad
+        }
+        ScriptAction {
+            script: root.opened()
         }
     }
 }

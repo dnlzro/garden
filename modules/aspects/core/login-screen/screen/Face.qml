@@ -11,7 +11,7 @@ Item {
     // Buttons at the bottom, and what each one tells systemctl to do
     property var actions: [["Sleep", "suspend"], ["Restart", "reboot"], ["Shut down", "poweroff"]]
     readonly property string time: Qt.formatTime(clock.date, "HHmm")
-    readonly property bool resting: (Login.mode === "idle" || Login.mode === "back") && Login.count === 0
+    readonly property bool resting: (Login.mode === "idle" || Login.mode === "back") && Login.count === 0 && Login.covered
     readonly property color ink: Login.red ? Theme.red : Theme.ink
 
     SystemClock {
@@ -94,6 +94,7 @@ Item {
             open: Login.open
             merge: Login.merge
             dot: Login.dot
+            visible: Login.covered
             pulsing: Login.finger === "reading" && Login.open === 1
             color: root.ink
             // The first character's dot takes over from the colon
@@ -127,7 +128,7 @@ Item {
                 property real place: 0
                 function put(): void {
                     if (count > 0)
-                        place = Login.mode === "in" ? 0 : (index - (count - 1) / 2) * Math.min(13, 640 / count);
+                        place = Login.mode === "in" && !Login.opens ? 0 : (index - (count - 1) / 2) * Math.min(13, 640 / count);
                 }
                 onCountChanged: put()
                 Connections {
@@ -144,8 +145,8 @@ Item {
                 height: 7
                 radius: 3.5
                 color: root.ink
-                scale: on ? 1 : 0
-                opacity: on && Login.mode !== "in" && !Login.byFinger ? pulse : 0
+                scale: !on ? 0 : Login.mode === "in" && !Login.opens ? Login.dotSize / 7 : 1
+                opacity: on && (Login.mode !== "in" || Login.opens) && !Login.byFinger ? pulse : 0
                 visible: opacity > 0
 
                 Behavior on place {

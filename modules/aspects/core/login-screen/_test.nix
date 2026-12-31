@@ -232,7 +232,7 @@ in
 
 
     def lock():
-        machine.succeed("systemd-run --user -M alice@ --collect --unit lock /run/current-system/sw/bin/lock-screen --stay-awake")
+        machine.succeed("systemd-run --user -M alice@ --collect --unit lock /run/current-system/sw/bin/lock-screen")
         machine.wait_for_file(LOCKED, 20)
         machine.wait_until_succeeds("pgrep -u alice fprintd-verify")
         time.sleep(2)
@@ -300,6 +300,26 @@ in
         machine.screenshot("lock-fallback")
         machine.send_chars("correct horse\n")
         unlocked()
+
+    with subtest("The screen can lock again while it's unlocking"):
+        lock()
+        touch("verify-match")
+        machine.wait_until_fails(f"test -e {LOCKED}", 20)
+        machine.succeed("systemd-run --user -M alice@ --collect --unit again /run/current-system/sw/bin/lock-screen")
+        machine.wait_until_fails("systemctl --user -M alice@ is-active lock", 20)
+        machine.wait_for_file(LOCKED, 20)
+        machine.sleep(2)
+
+    with subtest("The machine sleeps after a while"):
+        machine.succeed("rm -f /run/slept")
+        machine.wait_for_file("/run/slept", 45)
+        machine.succeed("grep -x locked /run/slept")
+        machine.send_chars("correct horse\n")
+        machine.wait_until_fails("systemctl --user -M alice@ is-active again", 20)
+        # It doesn't sleep once it's unlocked
+        machine.succeed("rm /run/slept")
+        machine.sleep(35)
+        machine.fail("test -e /run/slept")
 
     with subtest("The screen locks before the machine sleeps"):
         machine.succeed("systemd-run --user -M alice@ --collect --unit lock /run/current-system/sw/bin/lock-on-sleep")

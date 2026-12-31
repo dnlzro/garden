@@ -14,6 +14,7 @@ let
       pkgs.dconf
       # For `gdbus`
       pkgs.glib
+      pkgs.grim
       pkgs.hyprlock
       pkgs.quickshell
       pkgs.swayidle
