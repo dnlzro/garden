@@ -2,10 +2,10 @@
   den.aspects.core.mac-trackpad = {
     description = ''
       Makes the pointer and two-finger scrolling accelerate like on macOS when
-      you use a trackpad in Sway, Hyprland, or Niri, with the acceleration
+      you use a trackpad in Sway or Niri, with the acceleration
       curves and speeds from a MacBook Air. Mice get macOS's pointer
       acceleration too, but their scroll wheels don't change. Sway's
-      `pointer_accel`, Hyprland's `sensitivity`, and Niri's `accel-speed` scale
+      `pointer_accel` and Niri's `accel-speed` scale
       the pointer, and 0 is the same speed as macOS. Their scroll factors scale
       scrolling.
     '';
@@ -13,7 +13,7 @@
     nixos =
       { pkgs, ... }:
       let
-        # Only for these three, since everything that uses libinput would otherwise
+        # Only for these two, since everything that uses libinput would otherwise
         # need to be rebuilt
         libinput = pkgs.libinput.overrideAttrs (old: {
           patches = (old.patches or [ ]) ++ [ ./libinput.patch ];
@@ -35,11 +35,6 @@
             inherit libinput;
             wlroots_0_20 = pkgs.wlroots_0_20.override { inherit libinput; };
           };
-        };
-
-        programs.hyprland.package = pkgs.hyprland.override {
-          inherit libinput;
-          aquamarine = pkgs.aquamarine.override { inherit libinput; };
         };
 
         programs.niri.package = pkgs.niri.override { inherit libinput; };
