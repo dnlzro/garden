@@ -1,13 +1,12 @@
 import QtQuick
 
-// Decides how wide each column is, so that a row of columns never leaves empty
-// space on the right. Widths here are shares of the space for windows, like Niri's
-// proportions.
+// Decides how wide each column is. Widths here are shares of the space for windows,
+// like Niri's proportions.
 //
-// If a workspace's columns all fit on screen, the last one fills what's left. If
-// they don't, they all get a bit narrower, to leave room for the next one to peek
-// in. Neither depends on which column is focused, so moving the focus never
-// resizes anything.
+// If a workspace's columns all fit on screen, the last one fills what's left, unless
+// you've resized it yourself. If they don't, they all get a bit narrower, to leave
+// room for the next one to peek in. Neither depends on which column is focused, so
+// moving the focus never resizes anything.
 QtObject {
     id: root
 
@@ -20,10 +19,11 @@ QtObject {
     required property real peekScale
 
     // By window, with the same entry for a whole column: the width it was given
-    // (`base`), what it's multiplied by for now (`scale`), the width it should have
+    // (`base`), whether you chose that (`chosen`), what it's multiplied by for now (`scale`), the width it should have
     // now (`target`), the last one seen (`actual`), and whether it still has to get
     // to the target (`pending`)
     property var known: ({})
+    property bool started: false
     // The last few widths that new windows were told to open with
     property var offers: []
 
@@ -38,6 +38,9 @@ QtObject {
             const row = columns.map((column, i) => {
                 const share = shares[i];
                 const entry = recall(column, share, current);
+                // After a restart, a gap on the right must have been on purpose
+                if (!started && i === columns.length - 1 && shares.reduce((a, b) => a + b, 0) < 0.99)
+                    entry.chosen = true;
                 for (const id of column.windows)
                     next[id] = entry;
                 // Changing the width of a maximized column would restore it
@@ -64,7 +67,8 @@ QtObject {
                     // Nothing peeks in after the last one
                     if (entry.base === 1)
                         target = 1;
-                    target = Math.max(target, 1 - others);
+                    if (!entry.chosen)
+                        target = Math.max(target, 1 - others);
                 }
                 others += target;
                 if (maximized || Math.abs(target - entry.target) <= 0.0005)
@@ -80,6 +84,7 @@ QtObject {
             });
         }
         known = next;
+        started = true;
     }
 
     // The width for the next window that opens in a workspace, so that it doesn't
@@ -105,8 +110,9 @@ QtObject {
         const entry = known[column.windows[0]];
         if (!entry)
             return;
-        if (entry.base === 1) {
-            entry.base = entry.before ?? usual;
+        entry.chosen = entry.base === 1 || entry.target > 0.995;
+        if (entry.chosen) {
+            entry.base = entry.before ?? (entry.base < 1 ? entry.base : usual);
         } else {
             entry.before = entry.base;
             entry.base = 1;
@@ -123,6 +129,7 @@ QtObject {
         const id = column.windows.find(id => known[id]);
         return Object.assign({}, known[id] ?? {
             base: offers.some(o => Math.abs(o - share) < 0.004) ? usual : tidy(share / scale),
+            chosen: false,
             scale: scale,
             target: share,
             actual: share,
@@ -135,12 +142,12 @@ QtObject {
             return;
         if (adjusting && Math.abs(share - entry.actual) < 0.05)
             return;
-        // Some windows round their widths
-        const slack = entry.pending ? 0.02 : 0.004;
-        if (Math.abs(share - entry.target) > slack) {
-            // Someone else changed it
+        // After asking for a width, this is the window's answer, even if it's a bit
+        // off. Any other change is from someone else.
+        if (!entry.pending && Math.abs(share - entry.actual) > (adjusting ? 0.05 : 0.004)) {
             entry.base = tidy(share / entry.scale);
             entry.target = share;
+            entry.chosen = true;
         }
         entry.actual = share;
         entry.pending = false;

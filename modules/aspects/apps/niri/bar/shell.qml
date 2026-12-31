@@ -10,7 +10,7 @@ ShellRoot {
         id: state
 
         // Peek keeps the bar on screen, with the edge of the next column across
-        // from it. Tuck hides the bar behind the windows.
+        // from it. Tuck hides the bar when windows need the space.
         property bool tuck: false
 
         reloadableId: "state"

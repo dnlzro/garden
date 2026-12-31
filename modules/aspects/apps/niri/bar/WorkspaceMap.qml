@@ -2,7 +2,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// One row per workspace, with a block for each column. A click switches to it.
+// One row per workspace, with a block for each column, in the middle of the bar. A
+// click switches to it.
 // While the bar slides away, the blocks in each row merge into a dot, and the dots
 // gather in the gap beside the windows.
 Item {
@@ -17,6 +18,11 @@ Item {
     required property real away
     required property real dotOpacity
 
+    // Moves everything over smoothly when a workspace comes or goes
+    property real count: workspaces.length
+    readonly property real mapTop: (height - count * (Theme.rowHeight + Theme.rowGap) + Theme.rowGap) / 2
+    readonly property real dotTop: (height - (2 * count - 1) * Theme.dot) / 2
+
     signal picked(id: int)
 
     function between(shown: real, hidden: real): real {
@@ -24,6 +30,14 @@ Item {
     }
 
     opacity: between(1, dotOpacity)
+
+    Behavior on count {
+        NumberAnimation {
+            duration: 260
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.curve
+        }
+    }
 
     Behavior on dotOpacity {
         NumberAnimation {
@@ -73,7 +87,7 @@ Item {
             }
 
             x: (Theme.lane - width) / 2
-            y: root.between(Theme.padding + index * (height + Theme.rowGap), Theme.dotTop + index * 2 * Theme.dot + (Theme.dot - height) / 2)
+            y: root.between(root.mapTop + index * (height + Theme.rowGap), root.dotTop + index * 2 * Theme.dot + (Theme.dot - height) / 2)
             width: 32
             height: Theme.rowHeight
             radius: 6

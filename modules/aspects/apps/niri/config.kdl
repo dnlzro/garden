@@ -358,7 +358,7 @@ overview {
     }
 }
 
-// Widths that the bar picks so that there's never empty space on the right. This
+// Widths that the bar picks so that new windows fill the space on the right. This
 // has to come after the layout section, to override it.
 include optional=true "~/.local/state/niri-bar.kdl"
 
@@ -695,8 +695,8 @@ binds {
     // Makes the column "fill the rest of the space".
     Mod+Ctrl+F { expand-column-to-available-width; }
 
-    // Switch the side bar between Peek (always there) and Tuck (hides
-    // behind the windows).
+    // Switch the side bar between Peek (always there) and Tuck (hides when windows
+    // need the space).
     Mod+B repeat=false hotkey-overlay-title="Tuck the Bar Away or Bring It Back" { spawn "qs" "-c" "niri" "ipc" "call" "bar" "toggle"; }
 
     Mod+C { center-column; }

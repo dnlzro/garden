@@ -21,13 +21,25 @@ Scope {
     // Whether the active window is maximized to the edges, without gaps (Mod+M)
     readonly property bool edgeToEdge: (activeColumn?.height ?? 0) > modelData.height - Theme.gap
 
-    readonly property bool tucked: tuck && columns.length > 0
+    // Whether Tuck leaves the bar out, since the windows don't need its space. They
+    // shrink a bit once the bar has it, so comparing with a bit less than what's left
+    // beside the bar stops them from going back and forth.
+    readonly property bool roomy: columns.reduce((sum, c) => sum + c.width + Theme.gap, -Theme.gap) < 0.985 * (screenWidth - Theme.reserved - 2 * Theme.gap)
+    readonly property bool tucked: tuck && !roomy
     readonly property bool barShown: !tucked || laneHover.hovered || menuOpen || Niri.overview || flash.running
 
-    readonly property int reservedLeft: tuck ? 0 : Theme.reserved
+    readonly property int reservedLeft: tucked || (tuck && columns.length === 0) ? 0 : Theme.reserved
     readonly property real rightEdge: screenWidth - Theme.gap
 
     property bool menuOpen: false
+    // Which end of the bar the menu is at
+    property bool menuAtTop: false
+
+    // A click on one end of the bar
+    function toggleMenu(atTop: bool): void {
+        menuOpen = !menuOpen || menuAtTop !== atTop;
+        menuAtTop = atTop;
+    }
 
     // --- Keeping columns lined up with the edges of the screen ---
     // Niri scrolls just far enough to show the focused column. This scrolls a bit
@@ -285,11 +297,23 @@ layout {
             }
 
             Status {
-                id: status
+                id: topStatus
 
+                atTop: true
+                shown: root.barShown
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: parent.top
+                onClicked: root.toggleMenu(true)
+            }
+
+            Status {
+                id: bottomStatus
+
+                atTop: false
+                shown: root.barShown
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
-                onClicked: root.menuOpen = !root.menuOpen
+                onClicked: root.toggleMenu(false)
             }
         }
 
@@ -379,16 +403,26 @@ layout {
 
         // Set by hand, since closing the window even for a moment makes a label flash
         property bool labelled: false
+        readonly property string hovered: topStatus.hovered || bottomStatus.hovered
+
+        onHoveredChanged: {
+            if (hovered === "") {
+                fading.restart();
+            } else {
+                fading.stop();
+                labelled = true;
+            }
+        }
 
         visible: root.menuOpen || controls.opacity > 0 || labelled
         screen: root.modelData
         anchors {
             left: true
+            top: true
             bottom: true
         }
         margins.left: Theme.lane
         implicitWidth: Theme.gap + controls.width + margin
-        implicitHeight: controls.height + 16 + margin
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "niri-bar-flyout"
@@ -398,43 +432,36 @@ layout {
             item: root.menuOpen ? controls : null
         }
 
-        Item {
-            id: tags
+        // Keeps the window up while a label fades out
+        Timer {
+            id: fading
 
-            // Keeps the window up while a label fades out
-            Timer {
-                id: fading
+            interval: 150
+            onTriggered: flyout.labelled = false
+        }
 
-                interval: 150
-                onTriggered: flyout.labelled = false
-            }
+        Repeater {
+            model: [topStatus, bottomStatus]
 
-            Connections {
-                function onHoveredChanged(): void {
-                    if (status.hovered === "") {
-                        fading.restart();
-                    } else {
-                        fading.stop();
-                        flyout.labelled = true;
+            Item {
+                id: tags
+
+                required property Status modelData
+
+                y: modelData.y
+
+                Repeater {
+                    model: tags.modelData.parts.length
+
+                    Tag {
+                        required property int index
+                        readonly property var info: tags.modelData.parts[index]
+
+                        y: tags.modelData.centre(index) - height / 2
+                        text: info?.label ?? ""
+                        warning: info?.warning ?? false
+                        shown: flyout.hovered === info?.key && !root.menuOpen
                     }
-                }
-
-                target: status
-            }
-
-            anchors.fill: parent
-
-            Repeater {
-                model: status.parts.length
-
-                Tag {
-                    required property int index
-                    readonly property var info: status.parts[index]
-
-                    y: tags.height - status.centre(index) - height / 2
-                    text: info?.label ?? ""
-                    warning: info?.warning ?? false
-                    shown: status.hovered === info?.key && !root.menuOpen
                 }
             }
         }
@@ -443,8 +470,7 @@ layout {
             id: controls
 
             x: Theme.gap + (root.menuOpen ? 0 : -6)
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 16
+            y: root.menuAtTop ? 16 : parent.height - height - 16
             opacity: root.menuOpen ? 1 : 0
             focus: true
             Keys.onEscapePressed: root.menuOpen = false
