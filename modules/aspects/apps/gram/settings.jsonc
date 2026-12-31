@@ -36,6 +36,9 @@
   // Behaviour
 
   "vim_mode": true,
+  "smooth_scroll": {
+    "enabled": true
+  },
 
   // Language-specific configuration
 
