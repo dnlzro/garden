@@ -36,8 +36,12 @@ ShellRoot {
         target: "bar"
     }
 
+    Reveal {
+        id: reveal
+    }
+
     Variants {
-        model: Quickshell.screens
+        model: reveal.covered ? Quickshell.screens : []
 
         Desktop {
             id: desktop

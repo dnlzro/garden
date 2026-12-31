@@ -53,13 +53,27 @@ Scope {
         }
 
         function onDone(): void {
-            Greetd.launch(Quickshell.env("LOGIN_COMMAND").split(" "), ["XDG_SESSION_TYPE=wayland", "XDG_SESSION_DESKTOP=niri", "XDG_CURRENT_DESKTOP=niri"], true);
+            settle.start();
         }
 
         target: Login
     }
 
+    // The last frame stays on the display while the desktop starts, so make sure
+    // it's the empty one
+    Timer {
+        id: settle
+        interval: 50
+        // Keeps running after this, until greetd closes it
+        onTriggered: Greetd.launch(Quickshell.env("LOGIN_COMMAND").split(" "), ["XDG_SESSION_TYPE=wayland", "XDG_SESSION_DESKTOP=niri", "XDG_CURRENT_DESKTOP=niri", `LOGIN_DESK=${Theme.desk}`], false)
+    }
+
     Connections {
+        function onLaunched(): void {
+            // Tells ../_module.nix that it didn't crash
+            Quickshell.execDetached(["sh", "-c", 'touch "$XDG_RUNTIME_DIR/signed-in"']);
+        }
+
         function onAuthMessage(message: string, error: bool, responseRequired: bool, echoResponse: bool): void {
             if (responseRequired) {
                 Login.touchId = false;

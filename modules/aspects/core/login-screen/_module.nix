@@ -47,13 +47,13 @@ let
       # For `gdbus`
       pkgs.glib
       pkgs.quickshell
+      # For `setpriv`
+      pkgs.util-linux
       config.systemd.package
     ];
     text = ''
-      # Quickshell only exits normally once someone has signed in
-      if quickshell --path ${./screen}; then
-        touch "$XDG_RUNTIME_DIR/signed-in"
-      fi
+      # This only ends if it crashes, or once greetd closes the login screen
+      quickshell --path ${./screen} || true
       niri msg action quit --skip-confirmation
     '';
   };
@@ -99,6 +99,15 @@ let
   # Anything printed on the console, even by a shell's startup files, would show
   # before Niri does, and again once it quits
   session = pkgs.writeShellScript "start-session" ''
+    printf '\e[?25l'
+    # The login screen's colour, for Niri's bar to fade from (see
+    # ../../apps/niri/bar/Reveal.qml). Until that's ready, Niri leaves the login
+    # screen on the display, if it has ../../apps/niri/wait-for-layer.patch.
+    if [[ -n $LOGIN_DESK ]]; then
+      export NIRI_WAIT_FOR_LAYER=niri-bar-reveal
+      echo "$LOGIN_DESK" > "$XDG_RUNTIME_DIR/login-desk"
+      unset LOGIN_DESK
+    fi
     exec ${lib.getExe' config.systemd.package "systemd-cat"} --identifier=niri-session niri-session
   '';
 
@@ -107,6 +116,7 @@ let
     runtimeInputs = [
       niri
       pkgs.coreutils
+      pkgs.quickshell
       config.systemd.package
     ];
     runtimeEnv = {
@@ -126,6 +136,7 @@ let
       XCURSOR_PATH = "${cfg.cursorTheme}/share/icons";
     };
     text = ''
+      # Greeter.qml creates this
       signed_in=$XDG_RUNTIME_DIR/signed-in
       rm -f "$signed_in"
       touch ${running}
@@ -134,9 +145,27 @@ let
       # The console shows for a moment before and after, so keep it blank: hide the
       # cursor, and send logs to the journal
       printf '\e[?25l\e[H\e[2J'
-      systemd-cat --identifier=login-screen niri --config ${checkedNiriConfig} || true
+      systemd-cat --identifier=login-screen niri --config ${checkedNiriConfig} &
+      niri=$!
+      # greetd asks for this once the desktop has had time to take over the display,
+      # and then every second. Niri quits after Quickshell does, or else by force.
+      close() {
+        if [[ ! $closing ]]; then
+          closing=1
+          # It can't answer while it's waiting to draw
+          timeout 0.5 quickshell kill --any-display --path ${./screen} |& systemd-cat --identifier=login-screen || true
+        else
+          kill "$niri" 2>/dev/null || true
+        fi
+      }
+      closing=
+      trap close TERM
+      # Being told to close interrupts `wait`
+      while kill -0 "$niri" 2>/dev/null; do
+        wait "$niri" || true
+      done
 
-      if [[ -e $signed_in ]]; then
+      if [[ $closing || -e $signed_in ]]; then
         exit
       fi
 
@@ -180,7 +209,16 @@ in
   config = lib.mkIf cfg.enable {
     services.greetd = {
       enable = true;
-      settings.default_session.command = lib.getExe start;
+      # Lets the login screen stay up until the desktop takes over the display, like
+      # GDM does. Otherwise, the display turns off in between.
+      package = pkgs.greetd.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ./session-vt.patch ];
+      });
+      settings = {
+        default_session.command = lib.getExe start;
+        # logind only starts text logins on the first 6
+        terminal.session_vt = 7;
+      };
     };
 
     # NixOS uses `idle`, which waits up to 5 seconds for every other service to

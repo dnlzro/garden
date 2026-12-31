@@ -1,0 +1,62 @@
+diff --git a/src/backend/tty.rs b/src/backend/tty.rs
+index efaf3c9..d9b04b2 100644
+--- a/src/backend/tty.rs
++++ b/src/backend/tty.rs
+@@ -102,6 +102,9 @@ pub struct Tty {
+     // Whether the debug tinting is enabled.
+     debug_tint: bool,
+     ipc_outputs: Arc<Mutex<IpcOutputMap>>,
++    // Don't draw anything until a layer surface with this namespace is there, so that whatever
++    // was on the display before stays on it.
++    wait_for_layer: Option<String>,
+ }
+ 
+ pub type TtyRenderer<'render> = MultiRenderer<
+@@ -517,6 +520,23 @@ impl Tty {
+         }
+         info!("using as the render node: {node_path}");
+ 
++        let wait_for_layer = std::env::var("NIRI_WAIT_FOR_LAYER")
++            .ok()
++            .filter(|namespace| !namespace.is_empty());
++        if wait_for_layer.is_some() {
++            // It might never come.
++            let timer = Timer::from_duration(Duration::from_millis(1500));
++            event_loop
++                .insert_source(timer, |_, _, state| {
++                    if let Some(namespace) = state.backend.tty().wait_for_layer.take() {
++                        warn!("gave up on waiting for the layer surface {namespace:?}");
++                        state.niri.queue_redraw_all();
++                    }
++                    TimeoutAction::Drop
++                })
++                .unwrap();
++        }
++
+         Ok(Self {
+             config,
+             session,
+@@ -531,6 +551,7 @@ impl Tty {
+             update_output_config_on_resume: false,
+             debug_tint: false,
+             ipc_outputs: Arc::new(Mutex::new(HashMap::new())),
++            wait_for_layer,
+         })
+     }
+ 
+@@ -1902,6 +1923,15 @@ impl Tty {
+             return rv;
+         }
+ 
++        if let Some(namespace) = &self.wait_for_layer {
++            let mut layers = niri.mapped_layer_surfaces.keys();
++            if !layers.any(|layer| layer.namespace() == namespace) {
++                return rv;
++            }
++            debug!("drawing the first frame, since the layer surface {namespace:?} is there");
++            self.wait_for_layer = None;
++        }
++
+         let mut renderer = match self.gpu_manager.renderer(
+             &self.primary_render_node,
+             &device.render_node.unwrap_or(self.primary_render_node),

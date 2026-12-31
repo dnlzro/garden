@@ -31,8 +31,12 @@
         nixpkgs.overlays = [
           (_: _: {
             niri = inputs'.nixpkgs.legacyPackages.niri.overrideAttrs (old: {
-              # Keeps the window rules' `scroll-factor` from slowing mouse wheels
-              patches = (old.patches or [ ]) ++ [ ./wheel-scroll-factor.patch ];
+              patches = (old.patches or [ ]) ++ [
+                # Keeps the window rules' `scroll-factor` from slowing mouse wheels
+                ./wheel-scroll-factor.patch
+                # Keeps the login screen on the display until the bar covers it
+                ./wait-for-layer.patch
+              ];
             });
           })
         ];

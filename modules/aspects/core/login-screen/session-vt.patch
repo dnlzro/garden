@@ -1,0 +1,563 @@
+diff --git a/greetd/src/config/mod.rs b/greetd/src/config/mod.rs
+index 2d1d645..d87198a 100644
+--- a/greetd/src/config/mod.rs
++++ b/greetd/src/config/mod.rs
+@@ -50,6 +50,7 @@ pub struct ConfigInternal {
+ pub struct ConfigTerminal {
+     pub vt: VtSelection,
+     pub switch: bool,
++    pub session_vt: Option<usize>,
+ }
+ 
+ #[derive(Debug, Eq, PartialEq)]
+@@ -186,6 +187,11 @@ fn parse_config(config_str: &str) -> Result<ConfigFile, Error> {
+                 .unwrap_or(&"true")
+                 .parse()
+                 .map_err(|e| format!("could not parse switch: {}", e))?,
++            session_vt: section
++                .get("session_vt")
++                .map(|vt| vt.parse())
++                .transpose()
++                .map_err(|e| format!("could not parse session_vt: {}", e))?,
+         }),
+         None => Err("no terminal specified"),
+     }?;
+@@ -293,6 +299,7 @@ command = \"agreety\"
+                 terminal: ConfigTerminal {
+                     vt: VtSelection::Specific(1),
+                     switch: true,
++                    session_vt: None,
+                 },
+                 default_session: ConfigSession {
+                     command: "agreety".to_string(),
+@@ -305,6 +312,21 @@ command = \"agreety\"
+         );
+     }
+ 
++    #[test]
++    fn session_vt() {
++        let config = parse_config(
++            "
++[terminal]
++vt = 1
++session_vt = 7
++[default_session]
++command = \"agreety\"
++",
++        )
++        .expect("config didn't parse");
++        assert_eq!(config.terminal.session_vt, Some(7));
++    }
++
+     #[test]
+     fn initial_session() {
+         let config = parse_config(
+@@ -322,6 +344,7 @@ user = \"john\"
+                 terminal: ConfigTerminal {
+                     vt: VtSelection::Specific(1),
+                     switch: true,
++                    session_vt: None,
+                 },
+                 default_session: ConfigSession {
+                     command: "agreety".to_string(),
+@@ -355,6 +378,7 @@ runfile = \"/path/to/greetd.state\"
+                 terminal: ConfigTerminal {
+                     vt: VtSelection::Specific(1),
+                     switch: true,
++                    session_vt: None,
+                 },
+                 default_session: ConfigSession {
+                     command: "agreety".to_string(),
+@@ -399,6 +423,7 @@ vt = 1
+                 terminal: ConfigTerminal {
+                     vt: VtSelection::Specific(1),
+                     switch: true,
++                    session_vt: None,
+                 },
+                 default_session: ConfigSession {
+                     command: "agreety".to_string(),
+@@ -423,6 +448,7 @@ vt = next
+                 terminal: ConfigTerminal {
+                     vt: VtSelection::Next,
+                     switch: true,
++                    session_vt: None,
+                 },
+                 default_session: ConfigSession {
+                     command: "agreety".to_string(),
+@@ -447,6 +473,7 @@ vt = current
+                 terminal: ConfigTerminal {
+                     vt: VtSelection::Current,
+                     switch: true,
++                    session_vt: None,
+                 },
+                 default_session: ConfigSession {
+                     command: "agreety".to_string(),
+diff --git a/greetd/src/context.rs b/greetd/src/context.rs
+index 6bd4d82..b2c937f 100644
+--- a/greetd/src/context.rs
++++ b/greetd/src/context.rs
+@@ -31,7 +31,33 @@ struct SessionSet {
+     time: Instant,
+ }
+ 
++/// A greeter that stays on its own VT while the session it started takes over the
++/// display.
++struct OutgoingGreeter {
++    child: SessionChild,
++    stop_at: Instant,
++}
++
++impl OutgoingGreeter {
++    /// How long a session gets to draw something before its greeter goes away.
++    const OVERLAP: Duration = Duration::from_secs(10);
++    /// How long the greeter gets to quit by itself.
++    const PATIENCE: Duration = Duration::from_secs(5);
++
++    /// Stop the greeter if it's time to, and check again in a second.
++    fn check(&self) {
++        let now = Instant::now();
++        if now >= self.stop_at + Self::PATIENCE {
++            self.child.kill();
++        } else if now >= self.stop_at {
++            self.child.term();
++        }
++        alarm::set(1);
++    }
++}
++
+ struct ContextInner {
++    outgoing: Option<OutgoingGreeter>,
+     current: Option<SessionChildSet>,
+     scheduled: Option<SessionSet>,
+     configuring: Option<SessionSet>,
+@@ -45,6 +71,7 @@ pub struct Context {
+     greeter_service: String,
+     pam_service: String,
+     term_mode: TerminalMode,
++    session_term_mode: Option<TerminalMode>,
+     source_profile: bool,
+     runfile: String,
+     listener_path: String,
+@@ -57,12 +84,14 @@ impl Context {
+         greeter_service: String,
+         pam_service: String,
+         term_mode: TerminalMode,
++        session_term_mode: Option<TerminalMode>,
+         source_profile: bool,
+         runfile: String,
+         listener_path: String,
+     ) -> Context {
+         Context {
+             inner: RwLock::new(ContextInner {
++                outgoing: None,
+                 current: None,
+                 scheduled: None,
+                 configuring: None,
+@@ -72,12 +101,21 @@ impl Context {
+             greeter_service,
+             pam_service,
+             term_mode,
++            session_term_mode,
+             source_profile,
+             runfile,
+             listener_path,
+         }
+     }
+ 
++    /// Where to run a session. Users can have their own VT.
++    fn term_mode(&self, class: &SessionClass) -> &TerminalMode {
++        match (class, &self.session_term_mode) {
++            (SessionClass::User, Some(mode)) => mode,
++            _ => &self.term_mode,
++        }
++    }
++
+     /// Directly start an unauthenticated session, bypassing the normal
+     /// scheduling. This function does not take the inner lock, and can thus
+     /// be used while it is held.
+@@ -88,6 +126,7 @@ impl Context {
+         service: &str,
+         cmd: Vec<String>,
+     ) -> Result<SessionChild, Error> {
++        let term_mode = self.term_mode(&class);
+         let mut scheduled_session = Session::new_external()?;
+         scheduled_session
+             .initiate(
+@@ -95,7 +134,7 @@ impl Context {
+                 class,
+                 user,
+                 false,
+-                &self.term_mode,
++                term_mode,
+                 self.source_profile,
+                 &self.listener_path,
+             )
+@@ -182,6 +221,9 @@ impl Context {
+             if inner.current.is_none() {
+                 return Err("session not active".into());
+             }
++            if inner.outgoing.is_some() {
++                return Err("a session has already started".into());
++            }
+             if inner.configuring.is_some() {
+                 return Err("a session is already being configured".into());
+             }
+@@ -201,7 +243,7 @@ impl Context {
+                 SessionClass::User,
+                 &username,
+                 true,
+-                &self.term_mode,
++                self.term_mode(&SessionClass::User),
+                 self.source_profile,
+                 &self.listener_path,
+             )
+@@ -277,6 +319,31 @@ impl Context {
+                     s.session.send_args(cmd, env).await?;
+ 
+                     let mut inner = self.inner.write().await;
++
++                    if self.session_term_mode.is_some() {
++                        // The session has its own VT, so it can start while the
++                        // greeter is still on the display. Keep the lock until
++                        // it's current, or else check_children could miss its exit.
++                        if inner.outgoing.is_some()
++                            || !matches!(&inner.current, Some(c) if c.is_greeter)
++                        {
++                            s.session.cancel().await?;
++                            return Err("a session has already started".into());
++                        }
++                        let child = s.session.start().await?;
++                        let greeter = inner.current.replace(SessionChildSet {
++                            child,
++                            time: Instant::now(),
++                            is_greeter: false,
++                        });
++                        inner.outgoing = greeter.map(|g| OutgoingGreeter {
++                            child: g.child,
++                            stop_at: Instant::now() + OutgoingGreeter::OVERLAP,
++                        });
++                        alarm::set(1);
++                        return Ok(());
++                    }
++
+                     std::mem::swap(&mut session, &mut inner.scheduled);
+                     drop(inner);
+ 
+@@ -303,6 +370,11 @@ impl Context {
+         // Keep trying to terminate the greeter until it gives up.
+         let mut inner = self.inner.write().await;
+ 
++        if let Some(greeter) = &inner.outgoing {
++            greeter.check();
++            return Ok(());
++        }
++
+         if let Some(mut p) = inner.scheduled.take() {
+             if let Some(g) = inner.current.take() {
+                 if p.time.elapsed() > Duration::from_secs(10) {
+@@ -344,6 +416,21 @@ impl Context {
+                 // We got an exit, see if it's something we need to clean up.
+                 Ok(WaitStatus::Exited(pid, ..)) | Ok(WaitStatus::Signaled(pid, ..)) => {
+                     let mut inner = self.inner.write().await;
++
++                    if matches!(&inner.outgoing, Some(g) if g.child.owns_pid(pid)) {
++                        inner.outgoing = None;
++                        if inner.current.is_none() {
++                            // The session was already over, so its VT is free now.
++                            sleep(Duration::from_secs(1)).await;
++                            inner.current = Some(SessionChildSet {
++                                child: self.start_greeter().await?,
++                                time: Instant::now(),
++                                is_greeter: true,
++                            });
++                        }
++                        continue;
++                    }
++
+                     let (was_greeter, sesion_length) = match &inner.current {
+                         Some(s) if s.child.owns_pid(pid) => {
+                             let res = (s.is_greeter, s.time.elapsed());
+@@ -353,6 +440,14 @@ impl Context {
+                         _ => continue,
+                     };
+ 
++                    if let Some(greeter) = &mut inner.outgoing {
++                        // The session ended early, such as from a crash. The next
++                        // greeter needs this one's VT, so wait for it to quit.
++                        greeter.stop_at = greeter.stop_at.min(Instant::now());
++                        greeter.check();
++                        continue;
++                    }
++
+                     match inner.scheduled.take() {
+                         Some(mut scheduled) => {
+                             // Our greeter finally bit the dust so we can
+@@ -410,6 +505,9 @@ impl Context {
+         if let Some(mut sess) = inner.scheduled.take() {
+             let _ = sess.session.cancel().await;
+         }
++        if let Some(greeter) = inner.outgoing.take() {
++            greeter.child.term();
++        }
+         if let Some(sess) = inner.current.take() {
+             sess.child.term();
+         }
+diff --git a/greetd/src/server.rs b/greetd/src/server.rs
+index b215c4a..ea810f5 100644
+--- a/greetd/src/server.rs
++++ b/greetd/src/server.rs
+@@ -26,7 +26,7 @@ fn reset_vt(term_mode: &TerminalMode) -> Result<(), Error> {
+             term.kd_setmode(terminal::KdMode::Text)?;
+             term.vt_setactivate(*vt)?;
+         }
+-        TerminalMode::Stdin => (),
++        TerminalMode::Graphical { .. } | TerminalMode::Stdin => (),
+     }
+     Ok(())
+ }
+@@ -37,7 +37,7 @@ fn wait_vt(term_mode: &TerminalMode) -> Result<(), Error> {
+             let term = Terminal::open(path)?;
+             term.vt_waitactive(*vt)?;
+         }
+-        TerminalMode::Stdin => (),
++        TerminalMode::Graphical { .. } | TerminalMode::Stdin => (),
+     }
+     Ok(())
+ }
+@@ -232,6 +232,14 @@ pub async fn main(config: Config) -> Result<(), Error> {
+     let (listener_path, listener) = Listener::create(u.uid, u.gid)?;
+ 
+     let term_mode = get_tty(&config)?;
++    let session_term_mode = config
++        .file
++        .terminal
++        .session_vt
++        .map(|vt| TerminalMode::Graphical {
++            path: format!("/dev/tty{}", vt),
++            vt,
++        });
+ 
+     if !config.file.terminal.switch {
+         wait_vt(&term_mode).map_err(|e| format!("unable to wait VT: {}", e))?;
+@@ -243,6 +251,7 @@ pub async fn main(config: Config) -> Result<(), Error> {
+         greeter_service.to_string(),
+         service.to_string(),
+         term_mode.clone(),
++        session_term_mode,
+         config.file.general.source_profile,
+         config.file.general.runfile,
+         listener_path,
+diff --git a/greetd/src/session/worker.rs b/greetd/src/session/worker.rs
+index 71c9d10..32a5598 100644
+--- a/greetd/src/session/worker.rs
++++ b/greetd/src/session/worker.rs
+@@ -28,6 +28,11 @@ pub enum TerminalMode {
+         vt: usize,
+         switch: bool,
+     },
++    /// Switch to the VT in graphics mode, so that the console never shows.
++    Graphical {
++        path: String,
++        vt: usize,
++    },
+     Stdin,
+ }
+ 
+@@ -95,6 +100,24 @@ impl SessionChildToParent {
+     }
+ }
+ 
++/// Makes a VT usable again once its graphical session ends. If the session never
++/// started, this also returns to the VT that was active before.
++struct GraphicalVt {
++    term: terminal::Terminal,
++    previous: Option<usize>,
++}
++
++impl Drop for GraphicalVt {
++    fn drop(&mut self) {
++        let _ = self.term.kd_setmode(terminal::KdMode::Text);
++        let _ = self.term.vt_mode_clean();
++        if let Some(vt) = self.previous {
++            // Leaves that VT's mode alone, since the greeter still controls it
++            let _ = self.term.vt_activate(vt);
++        }
++    }
++}
++
+ /// The entry point for the session worker process. The session worker is
+ /// responsible for the entirety of the session setup and execution. It is
+ /// started by Session::start.
+@@ -166,8 +189,31 @@ fn worker(sock: &UnixDatagram) -> Result<(), Error> {
+     // Make this process a session leader.
+     setsid().map_err(|e| format!("unable to become session leader: {}", e))?;
+ 
++    let mut graphical_vt = None;
++
+     match tty {
+         TerminalMode::Stdin => (),
++        TerminalMode::Graphical { path, vt } => {
++            pam.set_item(PamItemType::TTY, &format!("tty{}", vt))?;
++            pam.putenv(&format!("XDG_VTNR={}", vt))?;
++
++            let term = terminal::Terminal::open(&path)?;
++            term.term_clear()?;
++            let previous = term.vt_get_current()?;
++            let graphical_vt = graphical_vt.insert(GraphicalVt {
++                term,
++                previous: (previous != vt).then_some(previous),
++            });
++            let term = &graphical_vt.term;
++
++            // Before switching, or else the console would be drawn
++            term.kd_setmode(terminal::KdMode::Graphics)?;
++            term.vt_setactivate(vt)?;
++
++            term.term_connect_pipes()?;
++            term.term_take_ctty()?;
++            term.vt_mode_process()?;
++        }
+         TerminalMode::Terminal { path, vt, switch } => {
+             // Tell PAM what TTY we're targetting, which is used by logind.
+             pam.set_item(PamItemType::TTY, &format!("tty{}", vt))?;
+@@ -280,6 +326,11 @@ fn worker(sock: &UnixDatagram) -> Result<(), Error> {
+         }
+     };
+ 
++    // From here on, the parent decides what to show once the session ends.
++    if let Some(vt) = &mut graphical_vt {
++        vt.previous = None;
++    }
++
+     // Signal the inner PID to the parent process.
+     SessionChildToParent::FinalChildPid(child.as_raw() as u64).send(sock)?;
+     sock.shutdown(std::net::Shutdown::Both)?;
+diff --git a/greetd/src/terminal/ioctl.rs b/greetd/src/terminal/ioctl.rs
+index 4c072b4..711c53e 100644
+--- a/greetd/src/terminal/ioctl.rs
++++ b/greetd/src/terminal/ioctl.rs
+@@ -6,13 +6,17 @@ pub const KDGRAPHICS: i32 = 0x01;
+ pub const VT_OPENQRY: u16 = 0x5600;
+ pub const VT_SETMODE: u16 = 0x5602;
+ pub const VT_GETSTATE: u16 = 0x5603;
++pub const VT_RELDISP: u16 = 0x5605;
+ pub const VT_ACTIVATE: u16 = 0x5606;
+ pub const VT_WAITACTIVE: u16 = 0x5607;
+ pub const VT_SETACTIVATE: u16 = 0x560F;
+ pub const VT_AUTO: u8 = 0;
++pub const VT_PROCESS: u8 = 1;
++pub const VT_ACKACQ: i32 = 2;
+ pub const TIOCSCTTY: u16 = 0x540E;
+ 
+ ioctl_write_int_bad!(kd_setmode, KDSETMODE);
++ioctl_write_int_bad!(vt_reldisp, VT_RELDISP);
+ ioctl_write_int_bad!(vt_activate, VT_ACTIVATE);
+ ioctl_write_int_bad!(vt_waitactive, VT_WAITACTIVE);
+ ioctl_write_ptr_bad!(vt_setmode, VT_SETMODE, vt_mode);
+diff --git a/greetd/src/terminal/mod.rs b/greetd/src/terminal/mod.rs
+index 987f6cc..c97f042 100644
+--- a/greetd/src/terminal/mod.rs
++++ b/greetd/src/terminal/mod.rs
+@@ -3,7 +3,10 @@ mod ioctl;
+ use crate::error::Error;
+ use nix::{
+     fcntl::{open, OFlag},
+-    sys::stat::Mode,
++    sys::{
++        signal::{sigaction, SaFlags, SigAction, SigHandler, SigSet, Signal},
++        stat::Mode,
++    },
+     unistd::{close, dup2, write},
+ };
+ use std::{ffi::CStr, os::unix::io::RawFd};
+@@ -23,6 +26,16 @@ impl KdMode {
+     }
+ }
+ 
++/// Allows a switch away from the VT on stdin.
++extern "C" fn release_vt(_: libc::c_int) {
++    let _ = unsafe { ioctl::vt_reldisp(0, 1) };
++}
++
++/// Acknowledges a switch to the VT on stdin.
++extern "C" fn acquire_vt(_: libc::c_int) {
++    let _ = unsafe { ioctl::vt_reldisp(0, ioctl::VT_ACKACQ) };
++}
++
+ pub struct Terminal {
+     fd: RawFd,
+     autoclose: bool,
+@@ -101,7 +114,7 @@ impl Terminal {
+     }
+ 
+     /// Switches to the specified VT and waits for completion of switch.
+-    fn vt_activate(&self, target_vt: usize) -> Result<(), Error> {
++    pub fn vt_activate(&self, target_vt: usize) -> Result<(), Error> {
+         if let Err(v) = unsafe { ioctl::vt_activate(self.fd, target_vt as i32) } {
+             return Err(format!("terminal: unable to activate: {}", v).into());
+         }
+@@ -120,7 +133,7 @@ impl Terminal {
+     }
+ 
+     /// Set the VT mode to VT_AUTO with everything cleared.
+-    fn vt_mode_clean(&self) -> Result<(), Error> {
++    pub fn vt_mode_clean(&self) -> Result<(), Error> {
+         let mode = ioctl::vt_mode {
+             mode: ioctl::VT_AUTO,
+             waitv: 0,
+@@ -137,6 +150,36 @@ impl Terminal {
+         }
+     }
+ 
++    /// Let this process approve switches to and from this terminal, which has to
++    /// be on stdin already. The kernel refuses to leave a VT that is in graphics
++    /// mode and VT_AUTO, so without this, nobody could switch away until the
++    /// session takes control of the VT.
++    pub fn vt_mode_process(&self) -> Result<(), Error> {
++        for (signal, handler) in [
++            (Signal::SIGUSR1, release_vt as extern "C" fn(libc::c_int)),
++            (Signal::SIGUSR2, acquire_vt),
++        ] {
++            let action = SigAction::new(
++                SigHandler::Handler(handler),
++                SaFlags::SA_RESTART,
++                SigSet::empty(),
++            );
++            unsafe { sigaction(signal, &action) }
++                .map_err(|e| format!("terminal: unable to handle signal: {}", e))?;
++        }
++
++        let mode = ioctl::vt_mode {
++            mode: ioctl::VT_PROCESS,
++            waitv: 0,
++            relsig: Signal::SIGUSR1 as u16,
++            acqsig: Signal::SIGUSR2 as u16,
++            frsig: 0,
++        };
++        unsafe { ioctl::vt_setmode(self.fd, &mode) }
++            .map_err(|e| format!("terminal: unable to set vt mode: {}", e))?;
++        Ok(())
++    }
++
+     /// Set a VT mode, switch to the VT and wait for its activation. On Linux,
+     /// this will use VT_SETACTIVATE, which will both set the mode and switch
+     /// to the VT under the kernel console lock. On other platforms,
+diff --git a/man/greetd-5.scd b/man/greetd-5.scd
+index 29b7045..a510c56 100644
+--- a/man/greetd-5.scd
++++ b/man/greetd-5.scd
+@@ -47,6 +47,14 @@ This section contains terminal configuration.
+ 
+ 	Default is true.
+ 
++*session_vt* = N
++	The VT number to run user sessions on, in graphics mode. The greeter then
++	keeps running on *vt* while the session starts, so that the console never
++	shows in between. greetd stops the greeter after 10 seconds.
++
++	Only for graphical sessions. By default, sessions run on *vt* once the
++	greeter exits.
++
+ ## general
+ 
+ This section contains general configuration that does not fit in other sections

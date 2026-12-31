@@ -152,6 +152,8 @@ in
       enable = true;
       package = niri;
     };
+    # Off in apps.niri too. It would outlive the login screen.
+    services.gnome.gnome-keyring.enable = false;
     hardware.graphics.enable = true;
 
     users.users.alice = {
@@ -208,7 +210,13 @@ in
 
     def signed_in():
         machine.wait_until_succeeds("systemctl --user -M alice@ is-active niri.service", 60)
-        machine.wait_until_fails("pgrep -u greeter")
+        # The desktop takes over before the login screen closes
+        machine.succeed("pgrep -u greeter quickshell")
+        machine.succeed("grep -x tty7 /sys/class/tty/tty0/active")
+        # Niri's bar starts with the login screen's colour
+        machine.succeed("grep -x '#111111' /run/user/1000/login-desk")
+        machine.wait_until_fails("pgrep -u greeter", 30)
+        machine.succeed("systemctl --user -M alice@ is-active niri.service")
         # Nothing's left holding the sensor
         machine.fail("pgrep fprintd-verify")
         machine.fail("test -e /run/login-screen/greeter/running")
@@ -351,6 +359,18 @@ in
         machine.wait_until_fails(f"test -e {LOCKED}", 20)
         machine.fail("pgrep fprintd-verify")
         sign_out()
+
+    with subtest("A session that crashes right away leads back to the login screen"):
+        wait_for_screen()
+        before = machine.succeed("pgrep -u greeter quickshell").strip()
+        machine.succeed("mv /home/alice/.bash_profile /home/alice/profile")
+        machine.succeed("echo 'exit 1' > /home/alice/.bash_profile")
+        machine.send_chars("correct horse\n")
+        machine.wait_until_fails(f"test -e /proc/{before}", 30)
+        machine.succeed("mv /home/alice/profile /home/alice/.bash_profile")
+        wait_for_screen()
+        machine.succeed("grep -x tty1 /sys/class/tty/tty0/active")
+        machine.screenshot("after-crash")
 
     with subtest("The wrong finger doesn't sign in"):
         wait_for_screen()

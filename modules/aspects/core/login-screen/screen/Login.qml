@@ -191,7 +191,8 @@ Singleton {
     // everyone when there's a finger on it
     Process {
         running: root.sensor
-        command: ["gdbus", "monitor", "--system", "--dest", "net.reactivated.Fprint"]
+        // Or else it would outlive a crash
+        command: ["setpriv", "--pdeathsig", "TERM", "gdbus", "monitor", "--system", "--dest", "net.reactivated.Fprint"]
 
         stdout: SplitParser {
             onRead: line => {
