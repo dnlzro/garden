@@ -26,7 +26,7 @@ Scope {
     // beside the bar stops them from going back and forth.
     readonly property bool roomy: columns.reduce((sum, c) => sum + c.width + Theme.gap, -Theme.gap) < 0.985 * (screenWidth - Theme.reserved - 2 * Theme.gap)
     readonly property bool tucked: tuck && !roomy
-    readonly property bool barShown: !tucked || laneHover.hovered || menuOpen || Niri.overview || flash.running
+    readonly property bool barShown: !tucked || laneHover.hovered || menuOpen || Niri.overview
 
     readonly property int reservedLeft: tucked || (tuck && columns.length === 0) ? 0 : Theme.reserved
     readonly property real rightEdge: screenWidth - Theme.gap
@@ -218,21 +218,9 @@ layout {
         onSaveFailed: error => console.warn("Couldn't save the settings for Niri:", FileViewError.toString(error))
     }
 
-    // --- Showing the bar for a moment after switching workspaces ---
-
     readonly property int workspaceId: workspace?.id ?? -1
 
-    onWorkspaceIdChanged: {
-        if (tuck)
-            flash.restart();
-        menuOpen = false;
-    }
-
-    Timer {
-        id: flash
-
-        interval: 1100
-    }
+    onWorkspaceIdChanged: menuOpen = false
 
     // --- Windows ---
 
