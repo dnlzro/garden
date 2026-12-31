@@ -3,8 +3,8 @@
   den.aspects.roles.linux-workstation = {
     description = ''
       A NixOS machine that someone sits at, with the Sway window manager,
-      the Vicinae launcher, ReGreet as its login greeter, compressed zram swap,
-      and `systemd-oomd` watching user apps.
+      the Vicinae launcher, ReGreet as its login greeter, no window buttons,
+      compressed zram swap, and `systemd-oomd` watching user apps.
 
       Home Manager config in its aspects reaches a user only if the user
       includes `den.batteries.host-aspects`.
@@ -15,6 +15,7 @@
       apps.vicinae
       core.dark-mode
       core.regreet
+      core.window-buttons
       core.zram
     ];
 
