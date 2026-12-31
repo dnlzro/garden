@@ -414,7 +414,7 @@ layout {
             }
         }
 
-        visible: root.menuOpen || controls.opacity > 0 || labelled
+        visible: root.menuOpen || calendar.visible || controls.visible || labelled
         screen: root.modelData
         anchors {
             left: true
@@ -429,7 +429,7 @@ layout {
         WlrLayershell.keyboardFocus: root.menuOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         color: "transparent"
         mask: Region {
-            item: root.menuOpen ? controls : null
+            item: !root.menuOpen ? null : root.menuAtTop ? calendar : controls
         }
 
         // Keeps the window up while a label fades out
@@ -466,24 +466,23 @@ layout {
             }
         }
 
-        Controls {
-            id: controls
-
-            x: Theme.gap + (root.menuOpen ? 0 : -6)
-            y: root.menuAtTop ? 16 : parent.height - height - 16
-            opacity: root.menuOpen ? 1 : 0
+        Item {
+            anchors.fill: parent
             focus: true
             Keys.onEscapePressed: root.menuOpen = false
 
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: 140
-                }
+            Calendar {
+                id: calendar
+
+                y: 16
+                open: root.menuOpen && root.menuAtTop
             }
-            Behavior on x {
-                NumberAnimation {
-                    duration: 140
-                }
+
+            Controls {
+                id: controls
+
+                y: parent.height - height - 16
+                open: root.menuOpen && !root.menuAtTop
             }
         }
     }

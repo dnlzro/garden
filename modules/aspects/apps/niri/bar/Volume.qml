@@ -72,7 +72,7 @@ Item {
             y: (root.height - height) / 2
             radius: width / 2
             antialiasing: true
-            color: Sound.muted ? Theme.low : Theme.ink
+            color: Sound.silent ? Theme.low : Theme.ink
 
             // Eases back to resting
             Behavior on factor {

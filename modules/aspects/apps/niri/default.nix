@@ -16,10 +16,10 @@
       Its side bar is made with Quickshell, and shows a map of the workspaces and
       their columns, the time and date in binary, the volume, and the battery. The
       volume moves with what's playing. Point at a part to read it, scroll on the
-      volume to change it, or click for Wi-Fi and power modes. Mod+B switches
-      between Peek, where the bar is always there, and Tuck, where it hides when
-      windows need the space. It also widens the last column to fill the screen,
-      unless you've resized it.
+      volume to change it, or click for a menu: a calendar at the top, and Wi-Fi and
+      power modes at the bottom. Mod+B switches between Peek, where the bar is
+      always there, and Tuck, where it hides when windows need the space. It also
+      widens the last column to fill the screen, unless you've resized it.
     '';
 
     includes = [ den.aspects.apps.sway ];
