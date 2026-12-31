@@ -2,16 +2,22 @@
 {
   den.aspects.apps.niri = {
     description = ''
-      Niri, a scrollable-tiling Wayland compositor for NixOS, with its default
-      look and key bindings. You pick between it and `apps.sway` at the login
+      Niri, a scrollable-tiling Wayland compositor for NixOS, with its
+      default key bindings. You pick between it and `apps.sway` at the login
       screen. Its config is linked in place so you can edit it without a rebuild.
 
       It comes from this flake's nixpkgs, even on a host that's built on another
       one (like `rose-linux`), since the global shortcuts in Vicinae's settings
       need Niri 26.12.
 
-      It brings `apps.sway`, since it uses the same lock screen, terminal, and
-      wob HUD. Waybar is its status bar.
+      It brings `apps.sway`, since it uses the same lock screen, terminal, fonts,
+      and wob HUD.
+
+      Its side bar is made with Quickshell, and shows a map of the workspaces and
+      their columns, the battery, and the time and date in binary. Point at a
+      part to read it, or click for Wi-Fi and power modes. Mod+B switches between
+      Peek, where the bar is always there, and Tuck, where it hides when windows
+      need the space.
     '';
 
     includes = [ den.aspects.apps.sway ];
@@ -54,12 +60,12 @@
       {
         home.packages = with pkgs; [
           playerctl
-          waybar
+          quickshell
         ];
 
         xdg.configFile = {
           "niri/config.kdl" = mkSymlink ./config.kdl;
-          "niri/waybar.jsonc" = mkSymlink ./waybar.jsonc;
+          "quickshell/niri" = mkSymlink ./bar;
         };
       };
   };

@@ -143,9 +143,11 @@ cursor {
 // https://niri-wm.github.io/niri/Configuration:-Layout
 layout {
     // Set gaps around windows in logical pixels.
-    gaps 16
+    // The bar's Theme.qml has to match this, the background colour, and the
+    // corner radius below.
+    gaps 8
 
-    background-color "#1e1e1e"
+    background-color "#cdcdcf"
 
     // When to center a column when changing focus, options are:
     // - "never", default behavior, focusing an off-screen column will keep at the left
@@ -154,6 +156,9 @@ layout {
     // - "on-overflow", focusing a column will center it if it doesn't fit
     //   together with the previously focused column.
     center-focused-column "never"
+
+    // Center a column that's alone on its workspace.
+    always-center-single-column
 
     // You can customize the widths that "switch-preset-column-width" (Mod+R) toggles between.
     preset-column-widths {
@@ -189,8 +194,8 @@ layout {
 
     // You can change how the focus ring looks.
     focus-ring {
-        // Uncomment this line to disable the focus ring.
-        // off
+        // Unfocused windows are see-through instead (see the window rules).
+        off
 
         // How many logical pixels the ring extends out from the windows.
         width 4
@@ -302,9 +307,8 @@ layout {
 // which may be more convenient to use.
 // See the binds section below for more spawn examples.
 
-// This line starts waybar, a commonly used bar for Wayland compositors.
-// ~/.config/waybar is Hyprland's.
-spawn-sh-at-startup "exec waybar --config ~/.config/niri/waybar.jsonc"
+// The side bar and the rounded screen corners, from ./bar
+spawn-at-startup "qs" "-c" "niri"
 
 // Lock before any sleep, including closing the lid
 spawn-at-startup "lock-on-sleep"
@@ -341,6 +345,11 @@ animations {
 
     // Slow down all animations by this factor. Values below 1 speed them up instead.
     // slowdown 3.0
+}
+
+// Shows between workspaces while switching, and around them in the Overview
+overview {
+    backdrop-color "#cdcdcf"
 }
 
 // Window rules let you adjust behavior for individual windows.
@@ -391,11 +400,17 @@ window-rule {
     // block-out-from "screencast" kind="hide"
 }
 
-// Example: enable rounded corners for all windows.
-// (This example rule is commented out with a "/-" in front.)
-/-window-rule {
-    geometry-corner-radius 12
+// Round the corners of all windows.
+window-rule {
+    geometry-corner-radius 10
     clip-to-geometry true
+}
+
+// Fade the windows that aren't focused. That's all of them while a menu or the
+// launcher has the keyboard.
+window-rule {
+    match is-active=false
+    opacity 0.5
 }
 
 binds {
@@ -668,6 +683,10 @@ binds {
     // Expand the focused column to space not taken up by other fully visible columns.
     // Makes the column "fill the rest of the space".
     Mod+Ctrl+F { expand-column-to-available-width; }
+
+    // Switch the side bar between Peek (always there) and Tuck (hides when windows
+    // need the space).
+    Mod+B repeat=false hotkey-overlay-title="Tuck the Bar Away or Bring It Back" { spawn "qs" "-c" "niri" "ipc" "call" "bar" "toggle"; }
 
     Mod+C { center-column; }
 

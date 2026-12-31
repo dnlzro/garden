@@ -4,8 +4,8 @@
     description = ''
       System-wide dark and light mode on Linux. darkman switches at sunrise and
       sunset in Toronto, wherever the machine is. It sets the GNOME colour
-      scheme that the desktop portal reports, which GTK apps and Zen follow,
-      and signals Foot to switch themes.
+      scheme that the desktop portal reports, which GTK apps and Zen follow. Foot
+      stays light.
     '';
 
     nixos.programs.dconf.enable = true;
@@ -23,17 +23,10 @@
           };
           scripts.color-scheme = ''
             case "$1" in
-              dark)
-                scheme=prefer-dark
-                signal=USR1
-                ;;
-              *)
-                scheme=prefer-light
-                signal=USR2
-                ;;
+              dark) scheme=prefer-dark ;;
+              *) scheme=prefer-light ;;
             esac
             ${lib.getExe pkgs.dconf} write /org/gnome/desktop/interface/color-scheme "'$scheme'"
-            ${pkgs.procps}/bin/pkill -"$signal" -x foot || true
           '';
         };
       };
