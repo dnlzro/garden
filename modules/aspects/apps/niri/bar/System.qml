@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Networking
 import Quickshell.Services.UPower
 
@@ -54,5 +55,23 @@ Singleton {
         id: clock
 
         precision: SystemClock.Minutes
+    }
+
+    // The clock's timer stops while the machine sleeps, so it would be behind for up
+    // to a minute after. Turning it off and on again updates it.
+    Process {
+        running: true
+        // Or else it would outlive a crash
+        command: ["setpriv", "--pdeathsig", "TERM", "dbus-monitor", "--system", "type='signal',sender='org.freedesktop.login1',interface='org.freedesktop.login1.Manager',member='PrepareForSleep'"]
+
+        stdout: SplitParser {
+            // It's true before sleeping, and false after
+            onRead: line => {
+                if (line.trim() !== "boolean false")
+                    return;
+                clock.enabled = false;
+                clock.enabled = true;
+            }
+        }
     }
 }

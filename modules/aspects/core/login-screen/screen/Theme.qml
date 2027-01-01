@@ -13,7 +13,7 @@ Singleton {
     property string system: Quickshell.env("COLOR_SCHEME") ?? ""
     readonly property string latitude: Quickshell.env("LATITUDE") ?? ""
     readonly property string longitude: Quickshell.env("LONGITUDE") ?? ""
-    readonly property bool dark: system !== "" ? system.includes("prefer-dark") : latitude === "" || !Sun.isUp(clock.date, Number(latitude), Number(longitude))
+    readonly property bool dark: system !== "" ? system.includes("prefer-dark") : latitude === "" || !Sun.isUp(Now.date, Number(latitude), Number(longitude))
 
     // Has to match the desktop's colour, since the desktop comes next
     readonly property color desk: dark ? "#111111" : "#f0f0f0"
@@ -23,9 +23,4 @@ Singleton {
 
     // Unifora comes from Pleasance, so not every machine has it
     readonly property string font: Qt.fontFamilies().includes("Unifora") ? "Unifora" : "sans-serif"
-
-    SystemClock {
-        id: clock
-        precision: SystemClock.Minutes
-    }
 }
