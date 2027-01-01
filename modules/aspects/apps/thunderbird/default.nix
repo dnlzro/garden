@@ -44,6 +44,9 @@
               "datareporting.healthreport.uploadEnabled" = false;
               # Don't add everyone you email to an address book
               "mail.collect_email_address_outgoing" = false;
+              # Start replies above the quote, with the signature in between
+              "mail.identity.default.reply_on_top" = 1;
+              "mail.identity.default.sig_bottom" = false;
               # Load chrome/userChrome.css (symlinked below)
               "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
             };
