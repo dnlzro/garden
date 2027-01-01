@@ -669,11 +669,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797814568,
-        "narHash": "sha256-kvvLshMVMVuMXyrgIJlpVfq+lt5cmf17qXcBW1baVNI=",
+        "lastModified": 1798732442,
+        "narHash": "sha256-HfRR7NdkjbbOiMk6fuEy3yzCw+6L+cBAbHwn3CPnQhE=",
         "owner": "eordano",
         "repo": "nix-hug",
-        "rev": "da5ce552bc36ad3e728e8986c612376c2806dab9",
+        "rev": "5fce139a15954d48be322da83822ce9db12eef4a",
         "type": "github"
       },
       "original": {
