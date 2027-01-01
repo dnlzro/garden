@@ -9,11 +9,11 @@
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "t3code-web";
   # The version of T3 Code it's for, then our own revision
-  version = "0.1.18.1";
+  version = "0.1.18.2";
 
   src = fetchzip {
     url = "https://github.com/dnlzro/t3code/releases/download/web-${finalAttrs.version}/web.tar.gz";
-    hash = "sha256-eSfCb/6ZcURljLUxRitCOFDKF4NKJ7AUfhOLlVJUEcU=";
+    hash = "sha256-YZZ5QBBJgRqVz9rIfMlhHAvaFYwSUMHDsveVz4988wE=";
     stripRoot = false;
   };
 
