@@ -358,6 +358,13 @@ overview {
     }
 }
 
+gestures {
+    // Don't open the Overview from the top-left corner
+    hot-corners {
+        off
+    }
+}
+
 // Widths that the bar picks for new windows, and a height limit for floating ones.
 // This has to come after the layout section, to override it.
 include optional=true "~/.local/state/niri-bar.kdl"
@@ -483,15 +490,8 @@ binds {
     // Some laptops have a key for toggling the touchpad.
     XF86TouchpadToggle repeat=false { toggle-touchpad; }
 
-    // Open/close the Overview: a zoomed-out view of workspaces and windows.
-    // You can also move the mouse into the top-left hot corner,
-    // or do a four-finger swipe up on a touchpad.
-    //
-    // This is a release bind.
-    // Press and release Mod by itself to trigger it.
-    Mod {
-        release { toggle-overview; }
-    }
+    // The Overview, a zoomed-out view of workspaces and windows, has no key.
+    // To open/close it, do a four-finger swipe up on a touchpad.
 
     // You can also bind both press and release actions like so.
     // If the press action fires, the release action
