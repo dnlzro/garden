@@ -91,28 +91,12 @@ let
       };
 
   # Each public definition's aspects, with the file it's in
-  definitions =
-    lib.concatMap (
-      def:
-      map (aspect: aspect // { file = lib.removePrefix root def.file; }) (
-        aspectsIn [ ] (def.value.aspects or { })
-      )
-    ) (lib.filter (def: isPublic def.file) options.den.definitionsWithLocations)
-    # Each namespace's aspects, like `seeds.checkouts`
-    ++ lib.concatMap (
-      namespace:
-      lib.concatMap (
-        def:
-        map (
-          aspect:
-          aspect
-          // {
-            path = [ namespace ] ++ aspect.path;
-            file = lib.removePrefix root def.file;
-          }
-        ) (aspectsIn [ ] def.value)
-      ) (lib.filter (def: isPublic def.file) (options.${namespace}.definitionsWithLocations or [ ]))
-    ) (lib.attrNames config.den.ful);
+  definitions = lib.concatMap (
+    def:
+    map (aspect: aspect // { file = lib.removePrefix root def.file; }) (
+      aspectsIn [ ] (def.value.aspects or { })
+    )
+  ) (lib.filter (def: isPublic def.file) options.den.definitionsWithLocations);
 
   # Every aspect, by name. An aspect can be defined in more than one file (a
   # Nested aspect in its parent's, too): its file is the one closest to its
@@ -332,8 +316,7 @@ let
   # The settings page: every setting that this flake's own files declare.
   # They're found the way the settings walker (../den/schema/_settings-type.nix)
   # finds them, but in each public definition as written, so Pleasance's are
-  # left out. That walker reads only `den.aspects`, so the Seeds (which take
-  # Home Manager options instead) have none.
+  # left out.
 
   # Keys that the settings walker skips: Den's structural keys, and, below the
   # top level, Class names and Attributes
