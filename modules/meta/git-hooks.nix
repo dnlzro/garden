@@ -19,8 +19,8 @@
           pkgs.emptyFile;
 
       pre-commit = {
-        # The only hook runs `nix flake check`, so adding the hooks to the
-        # flake's checks would make `nix flake check` run itself.
+        # The only hook runs the flake's checks, so adding the hooks to them
+        # would make them run themselves.
         check.enable = false;
 
         settings = {
@@ -28,8 +28,10 @@
 
           hooks.flake-check = {
             enable = true;
-            name = "nix flake check";
-            entry = "nix flake check";
+            name = "flake checks";
+            # The same checks as `nix flake check`, which iets hands to the real
+            # Nix. CI still runs that, for the outputs that aren't checks.
+            entry = "iets build .#checks";
             pass_filenames = false;
             always_run = true;
           };
