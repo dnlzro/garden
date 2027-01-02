@@ -139,31 +139,24 @@ in
       '';
     };
 
-    includes = [
-      den.policies.pocket-id-clients-from-fleet
+    includes = [ den.policies.pocket-id-clients-from-fleet ];
 
-      (
-        { host, ... }:
+    # Passkeys only work over HTTPS, which the host's reverse proxy provides
+    #
+    # Den checks these values for every output, so leave them out without
+    # Pleasance, whose domain they need (see
+    # /docs/inputs-chicken-or-the-egg.md)
+    pangolin-resources =
+      { host, ... }:
+      lib.optionals garden.optionalInputs.pleasance.available [
         {
-          name = "services/pocket-id/${host.name}";
-          # Passkeys only work over HTTPS, which the host's reverse proxy
-          # provides
-          #
-          # Den checks these values for every output, so leave them out
-          # without Pleasance, whose domain they need (see
-          # /docs/inputs-chicken-or-the-egg.md)
-          pangolin-resources = lib.optionals garden.optionalInputs.pleasance.available [
-            {
-              name = "Pocket ID";
-              domain = garden.domains.anonymous.pocket-id;
-              inherit (host.settings.services.pocket-id) port;
-              # Services and Pangolin's clients sign in through it from anywhere
-              access = "public";
-            }
-          ];
+          name = "Pocket ID";
+          domain = garden.domains.anonymous.pocket-id;
+          inherit (host.settings.services.pocket-id) port;
+          # Services and Pangolin's clients sign in through it from anywhere
+          access = "public";
         }
-      )
-    ];
+      ];
 
     nixos =
       {
