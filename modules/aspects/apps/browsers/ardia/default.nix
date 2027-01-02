@@ -1,3 +1,4 @@
+{ den, ... }:
 let
   ardiaApp = self': "${self'.packages.ardia-bin}/Applications/Ardia.app";
 in
@@ -10,10 +11,12 @@ in
       `macos.file-handlers`).
     '';
 
-    homeManager = { self', ... }: {
+    includes = [ den.aspects.apps.browsers.bookmarks ];
+
+    homeManager = { browser-bookmarks, self', ... }: {
       imports = [
         ./_module.nix
-        ./_bookmarks.nix
+        (import ./_bookmarks.nix browser-bookmarks)
         ./_policies.nix
         ./_settings.nix
       ];

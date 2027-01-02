@@ -1,4 +1,5 @@
 {
+  den,
   inputs,
   ...
 }:
@@ -29,8 +30,11 @@ in
       `macos.dock-apps`) and opened for web links (see `macos.file-handlers`).
     '';
 
+    includes = [ den.aspects.apps.browsers.bookmarks ];
+
     homeManager =
       {
+        browser-bookmarks,
         config,
         pkgs,
         ...
@@ -43,7 +47,7 @@ in
           # imports. Zen-specific ones (spaces, pins, sessions) come from Zen's
           # own module.
           ./_addons.nix
-          ./_bookmarks.nix
+          (import ./_bookmarks.nix browser-bookmarks)
           ./_keyboard-shortcuts.nix
           ./_policies.nix
           ./_profiles.nix
