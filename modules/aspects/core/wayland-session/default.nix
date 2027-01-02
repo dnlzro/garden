@@ -4,7 +4,8 @@
     description = ''
       What Niri needs around it on NixOS: a lock screen, commands for the volume
       and brightness keys, a clipboard tool, and the cursor, font, and terminal
-      that its config names. `apps.niri` brings it.
+      that its config names. Electron apps run natively on Wayland. `apps.niri`
+      brings it.
 
       The power button locks the screen, then the machine goes to sleep after 30
       seconds without activity, like on a Mac. Leaving it idle dims, turns off
@@ -58,6 +59,9 @@
           volume-hud
           pkgs.wl-clipboard
         ];
+
+        # Run nixpkgs Electron apps (like Obsidian) natively on Wayland
+        environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
         # Niri binds the power button. logind still handles holding it.
         services.logind.settings.Login.HandlePowerKey = "ignore";
