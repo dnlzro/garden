@@ -30,4 +30,3 @@ New to the flake? Start with the [README](../README.md), which walks through how
 - [install-host](../modules/meta/install-host/README.md): install a NixOS host onto a machine over SSH.
 - [rose-linux](../modules/hosts/rose-linux/README.md): install NixOS on `rose-linux`.
 - [Corten-Matrix](../modules/aspects/services/corten-matrix/README.md): set up the iMessage bridge, and fix common problems.
-- [Compost](../.compost/README.md): old config that's out of use but might come back.

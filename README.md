@@ -35,7 +35,6 @@ Each host is named after a plant (see [Gardening](docs/gardening.md)).
 | `pkgs/` | Local packages in `nixpkgs` layout ([details](docs/pkgs.md)) |
 | `.secrets/` | Master public keys and rekeyed secrets |
 | `docs/` | Notes and generated catalogue |
-| `.compost/` | Retired config kept for reference ([details](.compost/README.md)) |
 
 [Pleasance](docs/pleasance.md) is a private companion flake with the same `modules/` layout. Its files extend public aspects at the same paths.
 
