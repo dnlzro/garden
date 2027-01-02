@@ -8,6 +8,7 @@ let
   aurora = garden.lib.requireInput "aurora" "rose-linux";
   inherit (aurora.inputs) apple-silicon;
   auroraSources = builtins.fromJSON (builtins.readFile "${aurora}/sources.json");
+  auroraModules = builtins.attrNames (builtins.readDir "${aurora}/modules");
 in
 {
   flake-file.inputs.aurora = {
@@ -95,6 +96,13 @@ in
       # (`wifi_ps`, enabled on battery and in Power Saver).
       networking.networkmanager.wifi.powersave = true;
 
+      # Bound USB-attached block devices so sustained external writes can't
+      # fill the global writeback cache and stall writes to the internal SSD
+      # (fedora-aurora#1298, alarm-aurora#1122).
+      services.udev.extraRules = ''
+        ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", SUBSYSTEMS=="usb", ATTR{bdi/max_ratio}="40", ATTR{bdi/strict_limit}="1"
+      '';
+
       # Aurora's Apple Silicon mpv defaults (nixos-aurora#876): hardware video
       # decoding, no redundant Vulkan async queues, and no uncompressed
       # RGBA16F swapchains for standard-gamut SDR video.
@@ -116,6 +124,13 @@ in
         {
           assertion = auroraSources.aurora-firstboot.commit == "3ef4cd0df1703c17966f24f92a19431f85c492e9";
           message = "rose-linux: aurora-firstboot was updated; check if aurora-power-modes now manages Wi-Fi power save (`wifi_ps`) and drop `networking.networkmanager.wifi.powersave`.";
+        }
+        {
+          assertion =
+            !(lib.any (name: lib.hasInfix "usb-bdi" name) auroraModules)
+            && !(lib.hasInfix "bdi/max_ratio" (builtins.readFile "${aurora}/modules/platform.nix"))
+            && !(lib.hasInfix "bdi/max_ratio" (builtins.readFile "${aurora}/modules/system-fixes.nix"));
+          message = "rose-linux: nixos-aurora now caps USB block writeback (`bdi/max_ratio`); drop the udev rule in modules/hosts/rose-linux/default.nix.";
         }
         {
           assertion = !(builtins.pathExists "${aurora}/modules/mpv.conf");
