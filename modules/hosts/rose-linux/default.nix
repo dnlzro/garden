@@ -79,6 +79,30 @@ in
       # profiles with `powerprofilesctl`.
       services.power-profiles-daemon.enable = true;
 
+      # Aurora's Apple Silicon mpv defaults (nixos-aurora#876): hardware video
+      # decoding, no redundant Vulkan async queues, and no uncompressed
+      # RGBA16F swapchains for standard-gamut SDR video.
+      environment.etc."mpv/mpv.conf".text = ''
+        hwdec=auto-safe
+        vulkan-async-compute=no
+        vulkan-async-transfer=no
+
+        [aurora-sdr]
+        profile-desc=Disable colorspace hint on standard-gamut SDR video
+        profile-cond=get("video-params/gamma") ~= nil and get("video-params/gamma") ~= "pq" and get("video-params/gamma") ~= "hlg" and get("video-params/gamma") ~= "scrgb" and get("video-params/gamma") ~= "v-log" and get("video-params/gamma") ~= "s-log1" and get("video-params/gamma") ~= "s-log2" and get("video-params/colormatrix") ~= "dolbyvision" and get("video-params/sig-peak", 1) <= 1 and (get("video-params/primaries") == "bt.709" or get("video-params/primaries") == "bt.601-525" or get("video-params/primaries") == "bt.601-625")
+        profile-restore=copy
+        target-colorspace-hint=no
+
+        [default]
+      '';
+
+      assertions = [
+        {
+          assertion = !(builtins.pathExists "${aurora}/modules/mpv.conf");
+          message = "rose-linux: nixos-aurora now ships `/etc/mpv/mpv.conf` (PR #876); drop the override in modules/hosts/rose-linux/default.nix.";
+        }
+      ];
+
       # Tools for the Neural Engine. Test it with `omarchy-ane-smoke`.
       aurora.ane.enable = true;
 
