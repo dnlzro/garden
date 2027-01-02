@@ -469,27 +469,28 @@ in
               assertion = badPaths == [ ];
               message = "Paths in pathAccess should start with /: ${lib.concatStringsSep ", " badPaths}";
             }
-            {
-              # Pangolin's main branch has both fixes, so any release after
-              # 1.28.3 should too
-              assertion =
-                !(
-                  config.services.pangolin.runtime.grantTokenActions
-                  && lib.versionOlder "1.28.3" config.services.pangolin.package.version
-                );
-              message = ''
+          ];
+
+        warnings =
+          map (
+            service:
+            "Pangolin won't serve ${service.name} (${service.domain}): ${service.site} doesn't run Newt."
+          ) unreachable
+          # Pangolin's main branch has both fixes, so any release after 1.28.3
+          # should too. This is a warning, not an assertion, so that it doesn't
+          # hold back nixpkgs updates.
+          ++
+            lib.optional
+              (
+                config.services.pangolin.runtime.grantTokenActions
+                && lib.versionOlder "1.28.3" config.services.pangolin.package.version
+              )
+              ''
                 Pangolin ${config.services.pangolin.package.version} should include the fixes for:
                 - https://github.com/fosrl/pangolin/issues/4341: drop runtime.grantTokenActions (and the option itself from declarative-runtime)
                 - https://github.com/fosrl/pangolin/issues/4343: disable_private_http_placeholder now works; check whether settings.traefik.prefer_wildcard_cert is still needed
-                Then remove this assertion.
+                Then remove this warning.
               '';
-            }
-          ];
-
-        warnings = map (
-          service:
-          "Pangolin won't serve ${service.name} (${service.domain}): ${service.site} doesn't run Newt."
-        ) unreachable;
 
         age.secrets = lib.mkMerge [
           {

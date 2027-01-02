@@ -115,6 +115,8 @@ tree_state() {
 verify() {
 	git add --all
 	if nix flake check --keep-going >"$tmp/check.log" 2>&1; then
+		# Such as a workaround that's no longer needed (see the summary)
+		grep '^evaluation warning:' "$tmp/check.log" | sort -u >"$tmp/warnings" || true
 		return 0
 	fi
 	echo "   nix flake check failed:" >&2
@@ -373,6 +375,12 @@ fi
 		echo "### Dropped"
 		echo
 		printf -- '- %s\n' "${dropped[@]}"
+	fi
+	if [[ -s "$tmp/warnings" ]]; then
+		echo
+		echo "### Warnings"
+		echo
+		sed 's/^evaluation warning:/-/' "$tmp/warnings"
 	fi
 } | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
 

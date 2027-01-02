@@ -127,27 +127,28 @@ in
           [default]
         '';
 
-        assertions = [
-          {
-            assertion = auroraSources.aurora-firstboot.commit == "3ef4cd0df1703c17966f24f92a19431f85c492e9";
-            message = "rose-linux: aurora-firstboot was updated; check if aurora-power-modes now manages Wi-Fi power save (`wifi_ps`) and drop `networking.networkmanager.wifi.powersave`.";
-          }
-          {
-            assertion =
-              !(options.aurora ? qos) && !(pkgs ? aurora-qos) && !(config.systemd.services ? aurora-qos);
-            message = "rose-linux: aurora-qos is now available in nixos-aurora; enable it and remove this assertion.";
-          }
-          {
-            assertion =
-              !(lib.any (name: lib.hasInfix "usb-bdi" name) auroraModules)
-              && !(lib.hasInfix "bdi/max_ratio" (builtins.readFile "${aurora}/modules/platform.nix"))
-              && !(lib.hasInfix "bdi/max_ratio" (builtins.readFile "${aurora}/modules/system-fixes.nix"));
-            message = "rose-linux: nixos-aurora now caps USB block writeback (`bdi/max_ratio`); drop the udev rule in modules/hosts/rose-linux/default.nix.";
-          }
-          {
-            assertion = !(builtins.pathExists "${aurora}/modules/mpv.conf");
-            message = "rose-linux: nixos-aurora now ships `/etc/mpv/mpv.conf` (PR #876); drop the override in modules/hosts/rose-linux/default.nix.";
-          }
+        # Workarounds to drop once Aurora has its own. These are warnings, not
+        # assertions, so that one being due doesn't hold back Aurora's updates.
+        warnings = lib.mkMerge [
+          (lib.mkIf (auroraSources.aurora-firstboot.commit != "3ef4cd0df1703c17966f24f92a19431f85c492e9") [
+            "rose-linux: aurora-firstboot was updated; check if aurora-power-modes now manages Wi-Fi power save (`wifi_ps`) and drop `networking.networkmanager.wifi.powersave`."
+          ])
+          (lib.mkIf (options.aurora ? qos || pkgs ? aurora-qos || config.systemd.services ? aurora-qos) [
+            "rose-linux: aurora-qos is now available in nixos-aurora; enable it and remove this warning."
+          ])
+          (lib.mkIf
+            (
+              lib.any (name: lib.hasInfix "usb-bdi" name) auroraModules
+              || lib.hasInfix "bdi/max_ratio" (builtins.readFile "${aurora}/modules/platform.nix")
+              || lib.hasInfix "bdi/max_ratio" (builtins.readFile "${aurora}/modules/system-fixes.nix")
+            )
+            [
+              "rose-linux: nixos-aurora now caps USB block writeback (`bdi/max_ratio`); drop the udev rule in modules/hosts/rose-linux/default.nix."
+            ]
+          )
+          (lib.mkIf (builtins.pathExists "${aurora}/modules/mpv.conf") [
+            "rose-linux: nixos-aurora now ships `/etc/mpv/mpv.conf` (PR #876); drop the override in modules/hosts/rose-linux/default.nix."
+          ])
         ];
 
         # Tools for the Neural Engine. Test it with `omarchy-ane-smoke`.
