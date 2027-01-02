@@ -5,6 +5,10 @@
     # deploys at 03:30
     schedule = "0 0 * * *";
     pushes = true;
-    run = "nix run .#update -- --push";
+    # Fetches inputs all at once, as in ./check.nix
+    run = ''
+      nix flake prefetch-inputs
+      nix run .#update -- --push
+    '';
   };
 }
