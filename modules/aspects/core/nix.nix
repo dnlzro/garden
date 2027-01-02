@@ -61,13 +61,26 @@ in
       };
     };
 
-    nixos.nix = {
-      gc.dates = systemdTime gc;
-      optimise.dates = [ (systemdTime optimise) ];
+    nixos = {
+      nix = {
+        gc.dates = systemdTime gc;
+        optimise.dates = [ (systemdTime optimise) ];
 
-      # Keep background Nix builds from hitching the desktop or services
-      daemonCPUSchedPolicy = "batch";
-      daemonIOSchedClass = "idle";
+        # Keep background Nix builds from hitching the desktop or services
+        daemonCPUSchedPolicy = "batch";
+        daemonIOSchedClass = "idle";
+      };
+
+      # Match `nix-optimise.service` so missed overnight GC runs don't fire on
+      # battery at full priority when a laptop wakes up
+      systemd.services.nix-gc = {
+        unitConfig.ConditionACPower = true;
+        serviceConfig = {
+          CPUSchedulingPolicy = "idle";
+          IOSchedulingClass = "idle";
+          Nice = 19;
+        };
+      };
     };
 
     darwin.nix = {
