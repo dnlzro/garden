@@ -1,10 +1,7 @@
 { den, ... }:
 {
   den.hosts.aarch64-darwin.rose = {
-    users.daniel = {
-      classes = [ "homeManager" ];
-      uid = 502;
-    };
+    users.daniel.uid = 502;
     settings.core.comin.url = "https://github.com/dnlzro/garden.git";
   };
 

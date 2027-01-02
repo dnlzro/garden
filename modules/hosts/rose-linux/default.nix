@@ -21,7 +21,7 @@ in
   den.hosts.aarch64-linux.rose-linux = {
     # Build on Aurora's pinned nixpkgs so Aurora's overlays hit its binary cache
     instantiate = aurora.inputs.nixpkgs.lib.nixosSystem;
-    users.daniel.classes = [ "homeManager" ];
+    users.daniel = { };
   };
 
   den.aspects.rose-linux = {

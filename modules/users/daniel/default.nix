@@ -9,11 +9,11 @@ let
 in
 {
   den.users.daniel = {
+    classes = [ "homeManager" ];
     identity = {
       name = "Daniel Lazaro";
       email = "git@dlazaro.ca";
     };
-
     settings.apps.obsidian.vaultsDirectory = "notes";
   };
 
