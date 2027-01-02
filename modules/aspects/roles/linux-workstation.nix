@@ -23,6 +23,9 @@
       # Run nixpkgs Electron apps (like Obsidian) natively on Wayland
       environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
+      # Skip weekly SSD TRIM while running on battery
+      systemd.services.fstrim.unitConfig.ConditionACPower = true;
+
       # NixOS runs `systemd-oomd` with nothing to watch by default. Scoping it
       # to `app.slice` spares the compositor in `session.slice`.
       systemd.user.slices.app.sliceConfig = {
