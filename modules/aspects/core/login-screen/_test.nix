@@ -138,6 +138,9 @@ in
 {
   name = "login-screen";
 
+  # It takes about 6 minutes in CI. Each wait can take 15 by default.
+  globalTimeout = 15 * 60;
+
   nodes.machine = {
     imports = [
       ./_module.nix
