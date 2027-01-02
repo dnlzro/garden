@@ -7,6 +7,7 @@
 let
   aurora = garden.lib.requireInput "aurora" "rose-linux";
   inherit (aurora.inputs) apple-silicon;
+  auroraSources = builtins.fromJSON (builtins.readFile "${aurora}/sources.json");
 in
 {
   flake-file.inputs.aurora = {
@@ -89,6 +90,11 @@ in
       # `schedutil`, but only turns it on for KDE and GNOME.
       programs.gamemode.enable = true;
 
+      # Temporary until `nixos-aurora` bumps `aurora-firstboot` past
+      # 3ef4cd0df1 and `aurora-power-modes` takes over Wi-Fi power saving
+      # (`wifi_ps`, enabled on battery and in Power Saver).
+      networking.networkmanager.wifi.powersave = true;
+
       # Aurora's Apple Silicon mpv defaults (nixos-aurora#876): hardware video
       # decoding, no redundant Vulkan async queues, and no uncompressed
       # RGBA16F swapchains for standard-gamut SDR video.
@@ -107,6 +113,10 @@ in
       '';
 
       assertions = [
+        {
+          assertion = auroraSources.aurora-firstboot.commit == "3ef4cd0df1703c17966f24f92a19431f85c492e9";
+          message = "rose-linux: aurora-firstboot was updated; check if aurora-power-modes now manages Wi-Fi power save (`wifi_ps`) and drop `networking.networkmanager.wifi.powersave`.";
+        }
         {
           assertion = !(builtins.pathExists "${aurora}/modules/mpv.conf");
           message = "rose-linux: nixos-aurora now ships `/etc/mpv/mpv.conf` (PR #876); drop the override in modules/hosts/rose-linux/default.nix.";
