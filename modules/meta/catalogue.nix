@@ -453,7 +453,7 @@ in
 {
   perSystem =
     { pkgs, ... }:
-    lib.optionalAttrs (inputs ? files) {
+    {
       files.file = {
         "docs/catalogue/README.md".text = catalogue;
         "docs/catalogue/settings.md".text = settingsPage;
@@ -461,8 +461,7 @@ in
       // lib.listToAttrs (
         map (host: lib.nameValuePair "docs/catalogue/${host.name}.md" { text = hostPage host; }) hosts
       );
-    }
-    // {
+
       checks.aspect-descriptions =
         lib.throwIf (undescribed != [ ])
           "These aspects have no description (give each one a `description`, saying what it's for):\n${lib.concatLines undescribed}"

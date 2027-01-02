@@ -3,7 +3,6 @@
 {
   den,
   garden,
-  inputs,
   lib,
   rootPath,
   ...
@@ -97,7 +96,5 @@ let
   '';
 in
 {
-  perSystem = lib.optionalAttrs (inputs ? files) {
-    files.file."README.md".text = readme;
-  };
+  perSystem.files.file."README.md".text = readme;
 }

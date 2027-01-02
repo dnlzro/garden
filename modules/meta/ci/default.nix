@@ -3,7 +3,6 @@
 # for it beside `githubWorkflow`.
 {
   config,
-  inputs,
   lib,
   self,
   ...
@@ -169,7 +168,7 @@ in
             } > $out
           '';
       in
-      lib.optionalAttrs (inputs ? files) {
+      {
         files.file = lib.mapAttrs' (
           name: job:
           lib.nameValuePair ".github/workflows/${name}.yml" {
@@ -177,8 +176,7 @@ in
             format = withHeader;
           }
         ) cfg.jobs;
-      }
-      // {
+
         # `nix flake check` doesn't evaluate darwinConfigurations by itself, so
         # this forces it.
         #
