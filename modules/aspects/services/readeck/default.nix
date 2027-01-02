@@ -43,7 +43,7 @@ in
             inherit port;
             trusted_proxies = lib.mkDefault [ "127.0.0.1" ];
           }
-          // lib.optionalAttrs (proxied && garden.optionalInputs.pleasance.available) {
+          // lib.optionalAttrs proxied {
             base_url = lib.mkDefault "https://${hostName}";
           };
         };
