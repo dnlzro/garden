@@ -11,13 +11,12 @@
     homeManager =
       {
         config,
-        identity,
         pkgs,
         user,
         ...
       }:
       let
-        inherit (builtins.head identity) name email;
+        inherit (user.identity) name email;
       in
       {
         programs.jujutsu = {

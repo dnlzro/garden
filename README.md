@@ -30,7 +30,7 @@ Each host is named after a plant (see [Gardening](docs/gardening.md)).
 | `modules/hosts/<host>/` | Host declarations, host aspects, and host keys/secrets |
 | `modules/users/<user>/` | User aspects, per-host overrides (`<host>.nix`), and user keys/secrets |
 | `modules/aspects/` | Reusable aspects (`apps/`, `core/`, `fonts/`, `integrations/`, `macos/`, `roles/`, `secrets/`, `services/`) |
-| `modules/den/` | `den.default`, host/user schema options (`settings`, `keys`, `secrets`, `uid`), shared attributes, extra classes |
+| `modules/den/` | `den.default`, host/user schema options (`settings`, `keys`, `secrets`, `uid`, `identity`), extra classes |
 | `modules/meta/` | Dev shell, formatting, CI, catalogue generation, `install-host`, and `bootstrap` ([details](docs/meta.md)) |
 | `pkgs/` | Local packages in `nixpkgs` layout ([details](docs/pkgs.md)) |
 | `.secrets/` | Master public keys and rekeyed secrets |

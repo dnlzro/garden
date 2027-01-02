@@ -8,7 +8,14 @@ let
   pleasanceUrl = lib.removePrefix "git+" config.flake-file.inputs.pleasance.url;
 in
 {
-  den.users.daniel.settings.apps.obsidian.vaultsDirectory = "notes";
+  den.users.daniel = {
+    identity = {
+      name = "Daniel Lazaro";
+      email = "git@dlazaro.ca";
+    };
+
+    settings.apps.obsidian.vaultsDirectory = "notes";
+  };
 
   den.aspects.daniel = {
     includes = [
@@ -35,11 +42,6 @@ in
       apps.nixpkgs-track
       apps.yt-dlp
     ]);
-
-    identity = {
-      name = "Daniel Lazaro";
-      email = "git@dlazaro.ca";
-    };
 
     homeManager =
       { config, ... }:
