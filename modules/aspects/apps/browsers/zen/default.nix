@@ -4,15 +4,14 @@
   ...
 }:
 let
-
   # Built against this host's `pkgs`, so a host on another `nixpkgs` pin doesn't
-  # pull a second glibc/GTK/FFmpeg closure
-  zenPackage = pkgs: (import inputs.zen-browser { inherit pkgs; }).beta-unwrapped;
+  # pull a second glibc/GTK/FFmpeg closure. Named just "Zen", instead of "Zen
+  # Browser (Beta)".
+  zenPackage =
+    pkgs:
+    (import inputs.zen-browser { inherit pkgs; }).beta-unwrapped.override { applicationName = "Zen"; };
 
-  # Rename the app to "Zen", so it isn't "Zen Browser (Beta)"
-  zenMacPackage = pkgs: (zenPackage pkgs).override { applicationName = "Zen"; };
-
-  zenApp = pkgs: "${zenMacPackage pkgs}/Applications/Zen.app";
+  zenApp = pkgs: "${zenPackage pkgs}/Applications/Zen.app";
 in
 {
   flake-file.inputs = {
@@ -25,7 +24,7 @@ in
   den.aspects.apps.browsers.zen = {
     description = ''
       Zen, a Firefox browser, from its beta releases, with its add-ons,
-      bookmarks, keyboard shortcuts, policies, and profiles. On macOS, the app is
+      bookmarks, keyboard shortcuts, policies, and profiles. The app is
       renamed to just "Zen". It can be pinned to the Dock (see
       `macos.dock-apps`) and opened for web links (see `macos.file-handlers`).
     '';
@@ -66,7 +65,7 @@ in
           # through here.
           unwrappedPackage =
             if pkgs.stdenv.hostPlatform.isDarwin then
-              zenMacPackage pkgs
+              zenPackage pkgs
             else
               (zenPackage pkgs).override {
                 inherit (config.programs.zen-browser) policies enablePrivateDesktopEntry;
