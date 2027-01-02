@@ -2,6 +2,14 @@
 
 ## Contents
 
+### `foot`
+
+**Added:** 2027-01-01
+
+Foot, a lightweight Wayland terminal, running in server mode. Ghostty replaced it.
+
+**Why keep it:** To go back if Ghostty doesn't work out. The `core.dark-mode` aspect also used to run `pkill -USR1 -x foot` (dark) or `pkill -USR2 -x foot` (light) so Foot would switch themes.
+
 ### `is-admin.nix`
 
 **Added:** 2026-11-14

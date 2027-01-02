@@ -14,7 +14,7 @@
     '';
 
     includes = with den.aspects; [
-      apps.foot
+      apps.ghostty
       core.cursor
       fonts.system-ui
     ];

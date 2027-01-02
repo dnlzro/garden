@@ -25,7 +25,7 @@ Singleton {
 
     // The desktop and the bar. Windows have to stand out from it without a border.
     // In light mode they're lighter, at step 1. In dark mode the desktop is as dark
-    // as the scale goes, so they're at step 2 (see ../../foot/foot.ini).
+    // as the scale goes, so they're at step 2 (see ../../ghostty/themes/garden-dark).
     readonly property color desk: step(dark ? 1 : 3)
     readonly property color deskHover: step(dark ? 3 : 4)
 

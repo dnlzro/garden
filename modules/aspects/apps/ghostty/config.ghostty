@@ -10,3 +10,6 @@ window-padding-balance = true
 font-family = Cultivar
 # Fallback for missing glyphs
 font-family = Symbols Nerd Font
+
+# Only linked on Linux (see ./default.nix)
+config-file = ?linux.ghostty

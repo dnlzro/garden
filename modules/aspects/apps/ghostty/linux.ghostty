@@ -1,0 +1,12 @@
+# Settings for Linux only. ./config.ghostty loads this.
+
+# Keeps the background service running, so the next window opens instantly
+quit-after-last-window-closed = false
+
+# Hides the title bar
+window-decoration = none
+
+font-size = 11
+
+# Follows the system's dark and light mode
+theme = light:garden-light,dark:garden-dark
