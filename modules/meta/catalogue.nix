@@ -44,6 +44,15 @@ let
       ;
   };
   hostPage = import ./_catalogue/host-page.nix { inherit definitions lib markdown; };
+  rolesPage = import ./_catalogue/roles-page.nix {
+    inherit
+      definitions
+      den
+      hosts
+      lib
+      markdown
+      ;
+  };
   settingsPage = import ./_catalogue/settings-page.nix { inherit definitions lib markdown; };
 
   undescribed = lib.attrNames (
@@ -56,6 +65,7 @@ in
     {
       files.file = {
         "docs/catalogue/README.md".text = cataloguePage;
+        "docs/catalogue/roles.md".text = rolesPage;
         "docs/catalogue/settings.md".text = settingsPage;
       }
       // lib.listToAttrs (
