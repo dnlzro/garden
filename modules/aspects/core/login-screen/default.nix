@@ -44,7 +44,6 @@
         ];
 
         garden.login-screen = {
-          enable = true;
           user = lib.head users;
           # The UI font is only installed for the user
           fonts = "${user.home-files}/.config/fontconfig/conf.d";

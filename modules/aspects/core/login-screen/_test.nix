@@ -144,10 +144,7 @@ in
       ../wayland-session/_lock.nix
     ];
 
-    garden.login-screen = {
-      enable = true;
-      user = "alice";
-    };
+    garden.login-screen.user = "alice";
     programs.niri = {
       enable = true;
       package = niri;
