@@ -68,78 +68,6 @@ let
       Host ${key.hostName} ${key.hostName}.local
         User root
     '') (lib.filter (key: key.rootOnly) hostKeys);
-
-  hostAspect =
-    { host, ... }:
-    {
-      name = "ssh-keys/${host.name}";
-
-      ssh-host-keys = garden.lib.ssh.hostKey host;
-
-      # agenix decrypts it again at every boot
-      ephemeral = hostKeyPath;
-
-      includes = [ den.aspects.secrets.ssh-keys.fleet ];
-
-      ${host.class} =
-        { ssh-host-keys, ... }:
-        let
-          # Hosts without a key yet are left out
-          hostKeys = garden.lib.ssh.generated (garden.lib.ssh.sortHostKeys ssh-host-keys);
-        in
-        {
-          config = lib.mkMerge [
-            {
-              age.secrets.ssh-host-key = {
-                rekeyFile = host.keys.ssh.secret;
-                generator.script = "ssh-key";
-                settings.comment = "root@${host.hostName}";
-                path = hostKeyPath;
-                # Decrypt straight to `hostKeyPath` instead of linking it into
-                # `/run/agenix`, so sshd still finds a key if agenix hasn't run yet
-                symlink = false;
-              };
-
-              programs.ssh = {
-                knownHosts = knownHosts hostKeys;
-                extraConfig = sshConfig hostKeys;
-              };
-            }
-            # Only serve the managed key; otherwise, NixOS also generates RSA and
-            # `mldsa44-ed25519` keys
-            (lib.optionalAttrs (host.class == "nixos") {
-              services.openssh.hostKeys = [
-                {
-                  path = hostKeyPath;
-                  type = "ed25519";
-                }
-              ];
-            })
-          ];
-        };
-    };
-
-  userAspect =
-    { host, user, ... }:
-    let
-      key = garden.lib.ssh.userKey user;
-    in
-    {
-      name = "ssh-keys/${user.userName}@${host.name}";
-
-      homeManager = { config, ... }: {
-        age.secrets.ssh-key = {
-          rekeyFile = user.keys.ssh.secret;
-          generator.script = "ssh-key";
-          # NOTE: The same user key is used on every host, so the comment doesn't
-          # include a hostname
-          settings.comment = user.userName;
-          path = "${config.home.homeDirectory}/.ssh/id_ed25519";
-        };
-      };
-    }
-    # Users without a key yet are left out
-    // lib.optionalAttrs (key != null) { ssh-user-keys = key; };
 in
 {
   den.aspects.secrets.ssh-keys = {
@@ -150,7 +78,45 @@ in
         The part of `secrets.ssh-keys` for each host. Every host gets it through
         `den.schema.host.includes`, so you don't include it yourself.
       '';
-      includes = [ hostAspect ];
+
+      includes = [ den.aspects.secrets.ssh-keys.fleet ];
+
+      ssh-host-keys = { host, ... }: garden.lib.ssh.hostKey host;
+
+      # agenix decrypts it again at every boot
+      ephemeral = hostKeyPath;
+
+      os =
+        { host, ssh-host-keys, ... }:
+        let
+          # Hosts without a key yet are left out
+          hostKeys = garden.lib.ssh.generated (garden.lib.ssh.sortHostKeys ssh-host-keys);
+        in
+        {
+          age.secrets.ssh-host-key = {
+            rekeyFile = host.keys.ssh.secret;
+            generator.script = "ssh-key";
+            settings.comment = "root@${host.hostName}";
+            path = hostKeyPath;
+            # Decrypt straight to `hostKeyPath` instead of linking it into
+            # `/run/agenix`, so sshd still finds a key if agenix hasn't run yet
+            symlink = false;
+          };
+
+          programs.ssh = {
+            knownHosts = knownHosts hostKeys;
+            extraConfig = sshConfig hostKeys;
+          };
+        };
+
+      # Only serve the managed key; otherwise, NixOS also generates RSA and
+      # `mldsa44-ed25519` keys
+      nixos.services.openssh.hostKeys = [
+        {
+          path = hostKeyPath;
+          type = "ed25519";
+        }
+      ];
     };
 
     users = {
@@ -158,7 +124,25 @@ in
         The part of `secrets.ssh-keys` for each user. Every user gets it through
         `den.schema.user.includes`, so you don't include it yourself.
       '';
-      includes = [ userAspect ];
+
+      # Users without a key yet are left out
+      ssh-user-keys =
+        { user, ... }:
+        let
+          key = garden.lib.ssh.userKey user;
+        in
+        lib.optional (key != null) key;
+
+      homeManager = { config, user, ... }: {
+        age.secrets.ssh-key = {
+          rekeyFile = user.keys.ssh.secret;
+          generator.script = "ssh-key";
+          # NOTE: The same user key is used on every host, so the comment doesn't
+          # include a hostname
+          settings.comment = user.userName;
+          path = "${config.home.homeDirectory}/.ssh/id_ed25519";
+        };
+      };
     };
   };
 }

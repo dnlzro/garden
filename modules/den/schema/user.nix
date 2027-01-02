@@ -11,6 +11,19 @@
           `core.define-user`).
         '';
       };
+
+      options.identity = lib.mkOption {
+        type = lib.types.submodule {
+          options = {
+            name = lib.mkOption { type = lib.types.str; };
+            email = lib.mkOption { type = lib.types.str; };
+          };
+        };
+        description = ''
+          Who this user is to version-control tools. Required for users who
+          include `apps.git` or `apps.jj`.
+        '';
+      };
     }
   ];
 }

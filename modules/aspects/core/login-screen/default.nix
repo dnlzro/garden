@@ -44,7 +44,6 @@
         ];
 
         garden.login-screen = {
-          enable = true;
           user = lib.head users;
           # The UI font is only installed for the user
           fonts = "${user.home-files}/.config/fontconfig/conf.d";
@@ -55,11 +54,29 @@
       };
   };
 
+  # Takes several minutes, and compiles greetd first, so it's not one of the
+  # flake's checks. To run it by hand:
+  #
+  #   nix build .#login-screen-test
+  garden.ci.jobs.login-screen = {
+    description = "Test the login and lock screens";
+    pushBranches = [ "main" ];
+    pullRequests = true;
+    paths = [
+      "modules/aspects/core/login-screen/**"
+      "modules/aspects/core/wayland-session/**"
+    ];
+    # For what nixpkgs changes: Sundays at noon UTC
+    schedule = "0 12 * * 0";
+    run = "nix build --print-build-logs .#login-screen-test";
+    timeout = 30;
+  };
+
   perSystem =
     { pkgs, ... }:
     {
-      checks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        login-screen = pkgs.testers.runNixOSTest (import ./_test.nix { inherit pkgs; });
+      legacyPackages = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+        login-screen-test = pkgs.testers.runNixOSTest (import ./_test.nix { inherit pkgs; });
       };
     };
 }

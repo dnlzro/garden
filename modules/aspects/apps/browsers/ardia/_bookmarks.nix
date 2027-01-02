@@ -1,5 +1,4 @@
-# NOTE: Pleasance adds more keywords at the same path (see
-# `modules/meta/pleasance.nix`).
+bookmarks:
 { config, lib, ... }:
 let
   inherit (lib) mkOption types;
@@ -53,9 +52,8 @@ in
       ];
     }) config.programs.ardia.keywords;
 
-    keywords.tt = {
-      name = "TickTick";
-      url = "https://ticktick.com/webapp";
-    };
+    keywords = lib.listToAttrs (
+      map (b: lib.nameValuePair b.keyword { inherit (b) name url; }) bookmarks
+    );
   };
 }

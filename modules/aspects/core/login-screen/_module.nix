@@ -179,7 +179,6 @@ let
 in
 {
   options.garden.login-screen = {
-    enable = lib.mkEnableOption "the Quickshell login screen";
     user = mkOption {
       type = types.str;
       description = "Who signs in.";
@@ -206,7 +205,7 @@ in
     };
   };
 
-  config = lib.mkIf cfg.enable {
+  config = {
     services.greetd = {
       enable = true;
       # Lets the login screen stay up until the desktop takes over the display, like

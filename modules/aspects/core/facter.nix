@@ -10,13 +10,10 @@ in
   den.aspects.core.facter = {
     inherit description;
 
-    includes = [
-      (
-        { host, ... }:
-        {
-          nixos.hardware.facter.reportPath = lib.mkIf (builtins.pathExists host.facterReport) host.facterReport;
-        }
-      )
-    ];
+    nixos =
+      { host, ... }:
+      {
+        hardware.facter.reportPath = lib.mkIf (builtins.pathExists host.facterReport) host.facterReport;
+      };
   };
 }

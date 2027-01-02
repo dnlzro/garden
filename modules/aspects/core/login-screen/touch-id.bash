@@ -31,8 +31,11 @@ while ((mismatches < MAX_MISMATCHES && errors < 3)); do
 	verify=$!
 
 	while true; do
-		# Checks for a line from the sensor often enough that neither one waits
-		if read -r -t 0.05 -u "$results" line; then
+		# Only reads once there's a line. A read that times out partway through one
+		# loses the start of it, and with that, the sensor's result.
+		while read -r -t 0 -u "$results"; do
+			# The check ended
+			read -r -u "$results" line || break 2
 			case $line in
 			"Verify started!")
 				started=1
@@ -40,11 +43,9 @@ while ((mismatches < MAX_MISMATCHES && errors < 3)); do
 				;;
 			"Verify result: "*) result=${line#Verify result: } ;;
 			esac
-		elif (($? <= 128)); then
-			# The check ended
-			break
-		fi
-		if read -r -t 0.01 -N 1 -u "$cancel"; then
+		done
+		# Short enough that the sensor doesn't wait either
+		if read -r -t 0.05 -N 1 -u "$cancel"; then
 			exit 1
 		fi
 	done

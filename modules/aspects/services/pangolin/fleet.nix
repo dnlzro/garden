@@ -22,16 +22,21 @@ let
       `services.dawarich`). Pangolin's host serves them, directly or through
       a site's tunnel.
 
-    `services.pangolin` includes this aspect, so only Pangolin's host
-    collects. Producers don't need to include it.
+    `services.pangolin.resources` includes this aspect, so only Pangolin's
+    host collects. Producers don't need to include it.
   '';
 in
 {
-  # Where Pangolin's clients reach a host's TCP and UDP services, like
-  # "aloe.internal". Pangolin wants an alias with at least one dot, and
-  # .internal is reserved for private names, so it never clashes with a
-  # public domain.
   garden.lib.pangolin = {
+    # Pangolin's ID for garden.domains.anonymous. NixOS's Pangolin module lists
+    # baseDomain in Pangolin's config under the name "domain1", and Pangolin
+    # uses that name as the domain's ID.
+    domainId = "domain1";
+
+    # Where Pangolin's clients reach a host's TCP and UDP services, like
+    # "aloe.internal". Pangolin wants an alias with at least one dot, and
+    # .internal is reserved for private names, so it never clashes with a
+    # public domain.
     hostDomain = "internal";
     hostAlias = host: "${host.hostName}.${garden.lib.pangolin.hostDomain}";
   };

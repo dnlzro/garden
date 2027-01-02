@@ -3,7 +3,6 @@
 {
   den,
   garden,
-  inputs,
   lib,
   rootPath,
   ...
@@ -70,7 +69,7 @@ let
     | `modules/aspects/` | Reusable aspects (${
       lib.concatMapStringsSep ", " (g: "`${g}/`") aspectGroups
     }) |
-    | `modules/den/` | `den.default`, host/user schema options (`settings`, `keys`, `secrets`, `uid`), shared attributes, extra classes |
+    | `modules/den/` | `den.default`, host/user schema options (`settings`, `keys`, `secrets`, `uid`, `identity`), extra classes |
     | `modules/meta/` | Dev shell, formatting, CI, catalogue generation, `install-host`, and `bootstrap` ([details](docs/meta.md)) |
     | `pkgs/` | Local packages in `nixpkgs` layout ([details](docs/pkgs.md)) |
     | `.secrets/` | Master public keys and rekeyed secrets |
@@ -97,7 +96,5 @@ let
   '';
 in
 {
-  perSystem = lib.optionalAttrs (inputs ? files) {
-    files.file."README.md".text = readme;
-  };
+  perSystem.files.file."README.md".text = readme;
 }

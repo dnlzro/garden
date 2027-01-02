@@ -18,16 +18,7 @@
     ];
 
     homeManager =
-      {
-        config,
-        lib,
-        pkgs,
-        ...
-      }:
-      let
-        inherit (config.lib.file) mkSymlink;
-        unit = "systemd/user/app-com.mitchellh.ghostty.service";
-      in
+      { config, pkgs, ... }:
       {
         programs.ghostty = {
           enable = true;
@@ -37,19 +28,25 @@
           enableFishIntegration = config.programs.fish.enable;
         };
 
-        xdg.configFile = lib.mkMerge [
-          { "ghostty/config.ghostty" = mkSymlink ./config.ghostty; }
+        xdg.configFile."ghostty/config.ghostty" = config.lib.file.mkSymlink ./config.ghostty;
+      };
 
-          (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-            "ghostty/linux.ghostty" = mkSymlink ./linux.ghostty;
-            "ghostty/themes" = mkSymlink ./themes;
+    homeLinux =
+      { config, ... }:
+      let
+        inherit (config.lib.file) mkSymlink;
+        unit = "systemd/user/app-com.mitchellh.ghostty.service";
+      in
+      {
+        xdg.configFile = {
+          "ghostty/linux.ghostty" = mkSymlink ./linux.ghostty;
+          "ghostty/themes" = mkSymlink ./themes;
 
-            # Home Manager installs Ghostty's service, but doesn't enable it, so
-            # it would only start with the first window
-            "systemd/user/graphical-session.target.wants/app-com.mitchellh.ghostty.service".source =
-              config.xdg.configFile.${unit}.source;
-          })
-        ];
+          # Home Manager installs Ghostty's service, but doesn't enable it, so
+          # it would only start with the first window
+          "systemd/user/graphical-session.target.wants/app-com.mitchellh.ghostty.service".source =
+            config.xdg.configFile.${unit}.source;
+        };
       };
   };
 }

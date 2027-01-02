@@ -48,32 +48,23 @@ in
       };
     };
 
-    includes = [
-      (
-        { host, ... }:
-        {
-          name = "core/oracle-cloud/${host.name}";
-          nixos.assertions =
-            let
-              inherit (host.settings.core.oracle-cloud) ocpus memoryGBs;
-            in
-            [
-              {
-                assertion = memoryGBs >= ocpus && memoryGBs <= 64 * ocpus;
-                message = "oracle-cloud: host ${host.name} has memoryGBs = ${toString memoryGBs}, but Oracle allows 1 to 64 GB per OCPU, and it has ocpus = ${toString ocpus}.";
-              }
-            ];
-        }
-      )
-    ];
-
     nixos =
-      { modulesPath, ... }:
+      { host, modulesPath, ... }:
+      let
+        inherit (host.settings.core.oracle-cloud) ocpus memoryGBs;
+      in
       {
         imports = [
           "${modulesPath}/profiles/qemu-guest.nix"
         ]
         ++ [ (garden.lib.requireInput "disko" "core.oracle-cloud").nixosModules.disko ];
+
+        assertions = [
+          {
+            assertion = memoryGBs >= ocpus && memoryGBs <= 64 * ocpus;
+            message = "oracle-cloud: host ${host.name} has memoryGBs = ${toString memoryGBs}, but Oracle allows 1 to 64 GB per OCPU, and it has ocpus = ${toString ocpus}.";
+          }
+        ];
 
         # The firmware's boot entries don't stick, so boot from the fallback
         # path (EFI/BOOT/BOOTAA64.EFI), which systemd-boot also installs to

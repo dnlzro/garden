@@ -3,13 +3,14 @@
 # for it beside `githubWorkflow`.
 {
   config,
-  inputs,
   lib,
   self,
   ...
 }:
 let
   cfg = config.garden.ci;
+
+  onlyPaths = job: lib.optionalAttrs (job.paths != [ ]) { inherit (job) paths; };
 
   # Renovate bumps these and the pins in .github/workflows together, so the two
   # stay in sync (see /renovate.json).
@@ -30,10 +31,13 @@ let
       ];
     }
     // lib.optionalAttrs (job.pushBranches != [ ]) {
-      push.branches = job.pushBranches;
+      push = {
+        branches = job.pushBranches;
+      }
+      // onlyPaths job;
     }
     // lib.optionalAttrs job.pullRequests {
-      pull_request = { };
+      pull_request = onlyPaths job;
     };
     permissions.contents = if job.pushes then "write" else "read";
     concurrency =
@@ -133,6 +137,15 @@ in
             default = false;
             description = "Whether opening or updating a pull request starts the job.";
           };
+          paths = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [ ];
+            example = [ "modules/aspects/core/login-screen/**" ];
+            description = ''
+              Files that a push or pull request must change to start the job (any
+              file if empty).
+            '';
+          };
           pushes = lib.mkOption {
             type = lib.types.bool;
             default = false;
@@ -169,7 +182,7 @@ in
             } > $out
           '';
       in
-      lib.optionalAttrs (inputs ? files) {
+      {
         files.file = lib.mapAttrs' (
           name: job:
           lib.nameValuePair ".github/workflows/${name}.yml" {
@@ -177,8 +190,7 @@ in
             format = withHeader;
           }
         ) cfg.jobs;
-      }
-      // {
+
         # `nix flake check` doesn't evaluate darwinConfigurations by itself, so
         # this forces it.
         #

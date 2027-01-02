@@ -39,23 +39,23 @@
     };
 
     homeManager =
-      {
-        config,
-        inputs',
-        lib,
-        pkgs,
-        self',
-        ...
-      }:
+      { config, ... }:
       let
         inherit (config.lib.file) mkSymlink mkPrivateSymlink;
-        inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
-        # The signed app, since macOS ties permissions to the signature
-        darwinPackage = self'.packages.vicinae-bin;
       in
       {
-        # Home Manager's module only supports Linux
-        programs.vicinae = lib.mkIf isLinux {
+        xdg.configFile."vicinae/settings.json" = mkSymlink ./settings.jsonc;
+        xdg.dataFile."vicinae/themes/garden-dark.toml" = mkSymlink ./themes/garden-dark.toml;
+        xdg.dataFile."vicinae/themes/garden-light.toml" = mkSymlink ./themes/garden-light.toml;
+
+        xdg.dataFile."vicinae/snippets/snippets.json" = mkPrivateSymlink ./snippets.json;
+      };
+
+    # Home Manager's module only supports Linux
+    homeLinux =
+      { inputs', ... }:
+      {
+        programs.vicinae = {
           enable = true;
           package = inputs'.vicinae.packages.default;
           systemd.enable = true;
@@ -71,17 +71,25 @@
 
         # Qt only follows the system's light and dark modes by itself on GNOME and
         # KDE. This makes it ask the desktop portal.
-        systemd.user.services.vicinae = lib.mkIf isLinux {
-          Service.Environment = [ "QT_QPA_PLATFORMTHEME=xdgdesktopportal" ];
-        };
+        systemd.user.services.vicinae.Service.Environment = [
+          "QT_QPA_PLATFORMTHEME=xdgdesktopportal"
+        ];
+      };
 
-        home.packages = lib.mkIf isDarwin [ darwinPackage ];
+    homeDarwin =
+      { config, self', ... }:
+      let
+        # The signed app, since macOS ties permissions to the signature
+        package = self'.packages.vicinae-bin;
+      in
+      {
+        home.packages = [ package ];
 
-        launchd.agents.vicinae = lib.mkIf isDarwin {
+        launchd.agents.vicinae = {
           enable = true;
           config = {
             ProgramArguments = [
-              "${darwinPackage}/Applications/Vicinae.app/Contents/MacOS/vicinae-cli"
+              "${package}/Applications/Vicinae.app/Contents/MacOS/vicinae-cli"
               "server"
             ];
             RunAtLoad = true;
@@ -93,12 +101,7 @@
           };
         };
 
-        xdg.configFile."vicinae/settings.json" = mkSymlink ./settings.jsonc;
-        xdg.dataFile."vicinae/themes/garden-dark.toml" = mkSymlink ./themes/garden-dark.toml;
-        xdg.dataFile."vicinae/themes/garden-light.toml" = mkSymlink ./themes/garden-light.toml;
-        xdg.dataFile."vicinae/scripts" = lib.mkIf isDarwin (mkSymlink ./scripts);
-
-        xdg.dataFile."vicinae/snippets/snippets.json" = mkPrivateSymlink ./snippets.json;
+        xdg.dataFile."vicinae/scripts" = config.lib.file.mkSymlink ./scripts;
       };
   };
 }

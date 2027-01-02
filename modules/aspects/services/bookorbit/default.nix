@@ -53,10 +53,24 @@ in
 
     inherit settings;
 
-    persist = [
+    persist = { host, ... }: [
       "/var/lib/bookorbit"
       "/var/lib/postgresql"
+      host.settings.services.bookorbit.libraryDirectory
     ];
+
+    # Den checks these values for every output, so leave them out without
+    # Pleasance, whose domain they need (see
+    # /docs/inputs-chicken-or-the-egg.md)
+    pangolin-resources =
+      { host, ... }:
+      lib.optionals garden.optionalInputs.pleasance.available [
+        {
+          name = "BookOrbit";
+          domain = hostName;
+          inherit (host.settings.services.bookorbit) port;
+        }
+      ];
 
     nixos =
       { config, host, ... }:
@@ -129,25 +143,6 @@ in
       };
 
     includes = [
-      (
-        { host, ... }:
-        {
-          name = "services/bookorbit/${host.name}";
-
-          persist = host.settings.services.bookorbit.libraryDirectory;
-
-          # Den checks these values for every output, so leave them out
-          # without Pleasance, whose domain they need (see
-          # /docs/inputs-chicken-or-the-egg.md)
-          pangolin-resources = lib.optionals garden.optionalInputs.pleasance.available [
-            {
-              name = "BookOrbit";
-              domain = hostName;
-              inherit (host.settings.services.bookorbit) port;
-            }
-          ];
-        }
-      )
       (den.lib.policy.when ({ host, ... }: garden.lib.pocket-id.enabled) {
         nixos.age.secrets.bookorbit-oidc-secret = {
           rekeyFile = ./oidc-secret.age;

@@ -77,6 +77,12 @@
         }
       }
     },
+    "calculator": {
+      "preferences": {
+        // Only the macOS app comes with Soulver. Linux falls back to Numen.
+        "backend": "soulver-core"
+      }
+    },
     "clipboard": {
       "entrypoints": {
         "history": {

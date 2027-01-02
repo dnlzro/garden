@@ -185,112 +185,6 @@ let
       '';
   };
 
-  hostAspect = { host, ... }: {
-    name = "agenix/${host.name}";
-    ${host.class} =
-      {
-        config,
-        pkgs,
-        self',
-        ...
-      }:
-      {
-        imports = [
-          inputs.agenix."${host.class}Modules".default
-          inputs.agenix-rekey."${host.class}Modules".default
-        ];
-
-        # nix-darwin's `system.checks` and NixOS's `preSwitchChecks` both run
-        # before activation changes anything.
-        #
-        # NOTE: Skipped until the identity is generated, since there's nothing
-        # to install yet
-        system = lib.optionalAttrs (builtins.pathExists host.keys.age.pub) (
-          if host.class == "darwin" then
-            { checks.text = checkIdentity { inherit host pkgs; }; }
-          else
-            {
-              preSwitchChecks.agenix-identity = checkIdentity {
-                inherit host pkgs;
-                hint = "To switch anyway, set NIXOS_NO_CHECK=1.";
-              };
-            }
-        );
-
-        age = {
-          identityPaths = [ host.keys.age.path ];
-
-          rekey = rekeyFor {
-            inherit self';
-            inherit (host) secrets;
-            pubkey = host.keys.age.pub;
-          };
-
-          inherit generators;
-
-          secrets = {
-            host-identity = {
-              rekeyFile = host.keys.age.secret;
-              # NOTE: Only the master keys can decrypt this, never the host
-              # itself, since that would be circular. `install-host` or the
-              # bootstrap installs it instead; see "Installing a host's key" in
-              # the description at the top of this file.
-              intermediary = true;
-              generator.script = "age-identity";
-            };
-          }
-          // lib.mapAttrs' (
-            _: user:
-            lib.nameValuePair "user-identity-${user.userName}" {
-              rekeyFile = user.keys.age.secret;
-              generator.script = "age-identity";
-              owner = user.userName;
-              # The user's primary group. NixOS puts normal users in `users`
-              # rather than a group of their own. nix-darwin has no `group`
-              # option, and puts every user in `staff`.
-              group = if host.class == "darwin" then "staff" else config.users.users.${user.userName}.group;
-            }
-          ) host.users;
-        };
-      };
-  };
-
-  userAspect = { host, user, ... }: {
-    name = "agenix/${user.userName}@${host.name}";
-    homeManager =
-      {
-        config,
-        lib,
-        osConfig,
-        pkgs,
-        self',
-        ...
-      }:
-      {
-        imports = [
-          inputs.agenix.homeManagerModules.default
-          inputs.agenix-rekey.homeManagerModules.default
-        ];
-
-        age = {
-          identityPaths = [ osConfig.age.secrets."user-identity-${user.userName}".path ];
-
-          rekey = rekeyFor {
-            inherit self';
-            inherit (user) secrets;
-            pubkey = user.keys.age.pub;
-          };
-
-          inherit generators;
-        };
-
-        home.activation.checkAgenixTargets = lib.hm.dag.entryBefore [ "writeBoundary" ] (checkTargets {
-          cfg = config.age;
-          inherit config pkgs;
-        });
-      };
-  };
-
   # Fails activation, before anything is written, if a secret's `path` is taken
   # by a file agenix doesn't own. Otherwise, agenix would silently replace it.
   # This works like Home Manager's `checkLinkTargets`.
@@ -377,7 +271,82 @@ in
         The part of `secrets.agenix` for each host. Every host gets it through
         `den.schema.host.includes`, so you don't include it yourself.
       '';
-      includes = [ hostAspect ];
+
+      # `system.checks` and `system.preSwitchChecks` both run before activation
+      # changes anything.
+      #
+      # NOTE: They're skipped until the identity is generated, since there's
+      # nothing to install yet
+      darwin =
+        { host, pkgs, ... }:
+        {
+          imports = [
+            inputs.agenix.darwinModules.default
+            inputs.agenix-rekey.darwinModules.default
+          ];
+          system = lib.optionalAttrs (builtins.pathExists host.keys.age.pub) {
+            checks.text = checkIdentity { inherit host pkgs; };
+          };
+        };
+      nixos =
+        { host, pkgs, ... }:
+        {
+          imports = [
+            inputs.agenix.nixosModules.default
+            inputs.agenix-rekey.nixosModules.default
+          ];
+          system = lib.optionalAttrs (builtins.pathExists host.keys.age.pub) {
+            preSwitchChecks.agenix-identity = checkIdentity {
+              inherit host pkgs;
+              hint = "To switch anyway, set NIXOS_NO_CHECK=1.";
+            };
+          };
+        };
+
+      os =
+        {
+          config,
+          host,
+          self',
+          ...
+        }:
+        {
+          age = {
+            identityPaths = [ host.keys.age.path ];
+
+            rekey = rekeyFor {
+              inherit self';
+              inherit (host) secrets;
+              pubkey = host.keys.age.pub;
+            };
+
+            inherit generators;
+
+            secrets = {
+              host-identity = {
+                rekeyFile = host.keys.age.secret;
+                # NOTE: Only the master keys can decrypt this, never the host
+                # itself, since that would be circular. `install-host` or the
+                # bootstrap installs it instead; see "Installing a host's key"
+                # in the description at the top of this file.
+                intermediary = true;
+                generator.script = "age-identity";
+              };
+            }
+            // lib.mapAttrs' (
+              _: user:
+              lib.nameValuePair "user-identity-${user.userName}" {
+                rekeyFile = user.keys.age.secret;
+                generator.script = "age-identity";
+                owner = user.userName;
+                # The user's primary group. NixOS puts normal users in `users`
+                # rather than a group of their own. nix-darwin has no `group`
+                # option, and puts every user in `staff`.
+                group = if host.class == "darwin" then "staff" else config.users.users.${user.userName}.group;
+              }
+            ) host.users;
+          };
+        };
     };
 
     users = {
@@ -385,7 +354,40 @@ in
         The part of `secrets.agenix` for each user. Every user gets it through
         `den.schema.user.includes`, so you don't include it yourself.
       '';
-      includes = [ userAspect ];
+
+      homeManager =
+        {
+          config,
+          lib,
+          osConfig,
+          pkgs,
+          self',
+          user,
+          ...
+        }:
+        {
+          imports = [
+            inputs.agenix.homeManagerModules.default
+            inputs.agenix-rekey.homeManagerModules.default
+          ];
+
+          age = {
+            identityPaths = [ osConfig.age.secrets."user-identity-${user.userName}".path ];
+
+            rekey = rekeyFor {
+              inherit self';
+              inherit (user) secrets;
+              pubkey = user.keys.age.pub;
+            };
+
+            inherit generators;
+          };
+
+          home.activation.checkAgenixTargets = lib.hm.dag.entryBefore [ "writeBoundary" ] (checkTargets {
+            cfg = config.age;
+            inherit config pkgs;
+          });
+        };
     };
   };
 

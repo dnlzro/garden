@@ -28,6 +28,19 @@ in
       '';
     };
 
+    # Den checks these values for every output, so leave them out without
+    # Pleasance, whose domain they need (see
+    # /docs/inputs-chicken-or-the-egg.md)
+    pangolin-resources =
+      { host, ... }:
+      lib.optionals garden.optionalInputs.pleasance.available [
+        {
+          name = "Readeck";
+          domain = hostName;
+          inherit (host.settings.services.readeck) port;
+        }
+      ];
+
     nixos =
       { config, host, ... }:
       let
@@ -43,7 +56,7 @@ in
             inherit port;
             trusted_proxies = lib.mkDefault [ "127.0.0.1" ];
           }
-          // lib.optionalAttrs (proxied && garden.optionalInputs.pleasance.available) {
+          // lib.optionalAttrs proxied {
             base_url = lib.mkDefault "https://${hostName}";
           };
         };
@@ -59,24 +72,5 @@ in
             '';
         };
       };
-
-    includes = [
-      (
-        { host, ... }:
-        {
-          name = "services/readeck/${host.name}";
-          # Den checks these values for every output, so leave them out
-          # without Pleasance, whose domain they need (see
-          # /docs/inputs-chicken-or-the-egg.md)
-          pangolin-resources = lib.optionals garden.optionalInputs.pleasance.available [
-            {
-              name = "Readeck";
-              domain = hostName;
-              inherit (host.settings.services.readeck) port;
-            }
-          ];
-        }
-      )
-    ];
   };
 }

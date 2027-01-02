@@ -47,6 +47,28 @@ in
       '';
     };
 
+    # Den checks these values for every output, so leave them out without
+    # Pleasance, whose domain they need (see
+    # /docs/inputs-chicken-or-the-egg.md)
+    pangolin-resources =
+      { host, ... }:
+      lib.optionals garden.optionalInputs.pleasance.available [
+        {
+          name = "Dawarich";
+          domain = hostName;
+          inherit (host.settings.services.dawarich) port;
+          # Private, except for shared location links
+          pathAccess = lib.genAttrs [
+            "/s/*"
+            "/api/v1/shared/*"
+            "/cable"
+            "/assets/*"
+            "/maplibre/*"
+            "/maps_maplibre/*"
+          ] (_: "public");
+        }
+      ];
+
     nixos =
       {
         config,
@@ -75,31 +97,6 @@ in
       };
 
     includes = [
-      (
-        { host, ... }:
-        {
-          name = "services/dawarich/${host.name}";
-          # Den checks these values for every output, so leave them out
-          # without Pleasance, whose domain they need (see
-          # /docs/inputs-chicken-or-the-egg.md)
-          pangolin-resources = lib.optionals garden.optionalInputs.pleasance.available [
-            {
-              name = "Dawarich";
-              domain = hostName;
-              inherit (host.settings.services.dawarich) port;
-              # Private, except for shared location links
-              pathAccess = lib.genAttrs [
-                "/s/*"
-                "/api/v1/shared/*"
-                "/cable"
-                "/assets/*"
-                "/maplibre/*"
-                "/maps_maplibre/*"
-              ] (_: "public");
-            }
-          ];
-        }
-      )
       (den.lib.policy.when ({ host, ... }: garden.lib.pocket-id.enabled) {
         nixos =
           { config, ... }:

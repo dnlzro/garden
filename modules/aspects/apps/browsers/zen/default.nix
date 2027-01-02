@@ -1,17 +1,17 @@
 {
+  den,
   inputs,
   ...
 }:
 let
-
-  # Rename the app to "Zen", so it isn't "Zen Browser (Beta)"
+  # Built against this host's `pkgs`, so a host on another `nixpkgs` pin doesn't
+  # pull a second glibc/GTK/FFmpeg closure. Named just "Zen", instead of "Zen
+  # Browser (Beta)".
   zenPackage =
-    inputs':
-    inputs'.zen-browser.packages.beta-unwrapped.override {
-      applicationName = "Zen";
-    };
+    pkgs:
+    (import inputs.zen-browser { inherit pkgs; }).beta-unwrapped.override { applicationName = "Zen"; };
 
-  zenApp = inputs': "${zenPackage inputs'}/Applications/Zen.app";
+  zenApp = pkgs: "${zenPackage pkgs}/Applications/Zen.app";
 in
 {
   flake-file.inputs = {
@@ -24,15 +24,17 @@ in
   den.aspects.apps.browsers.zen = {
     description = ''
       Zen, a Firefox browser, from its beta releases, with its add-ons,
-      bookmarks, keyboard shortcuts, policies, and profiles. On macOS, the app is
+      bookmarks, keyboard shortcuts, policies, and profiles. The app is
       renamed to just "Zen". It can be pinned to the Dock (see
       `macos.dock-apps`) and opened for web links (see `macos.file-handlers`).
     '';
 
+    includes = [ den.aspects.apps.browsers.bookmarks ];
+
     homeManager =
       {
+        browser-bookmarks,
         config,
-        inputs',
         pkgs,
         ...
       }:
@@ -44,7 +46,7 @@ in
           # imports. Zen-specific ones (spaces, pins, sessions) come from Zen's
           # own module.
           ./_addons.nix
-          ./_bookmarks.nix
+          (import ./_bookmarks.nix browser-bookmarks)
           ./_keyboard-shortcuts.nix
           ./_policies.nix
           ./_profiles.nix
@@ -58,17 +60,14 @@ in
         # modules/hosts/rose-linux/firefox.nix.
         programs.zen-browser = {
           enable = true;
-          # On Linux, build against this host's `pkgs` so a host on another
-          # `nixpkgs` pin doesn't pull a second glibc/GTK/FFmpeg closure.
-          #
           # NOTE: Zen's module only injects `policies` and
           # `enablePrivateDesktopEntry` into its default package, so pass them
           # through here.
           unwrappedPackage =
             if pkgs.stdenv.hostPlatform.isDarwin then
-              zenPackage inputs'
+              zenPackage pkgs
             else
-              (import inputs.zen-browser { inherit pkgs; }).beta-unwrapped.override {
+              (zenPackage pkgs).override {
                 inherit (config.programs.zen-browser) policies enablePrivateDesktopEntry;
               };
         };
@@ -76,12 +75,12 @@ in
         home.file."${config.programs.zen-browser.configPath}/profiles.ini".force = true;
       };
 
-    dock-apps = { inputs', ... }: [ (zenApp inputs') ];
+    dock-apps = { pkgs, ... }: [ (zenApp pkgs) ];
 
     file-types =
-      { inputs', ... }:
+      { pkgs, ... }:
       {
-        app = zenApp inputs';
+        app = zenApp pkgs;
         utis = [
           "public.html"
           "public.xhtml"

@@ -23,11 +23,11 @@
                 pkgs.dprint-plugins.getPluginList (
                   plugins: with plugins; [
                     dprint-plugin-json
+                    dprint-plugin-markdown
                     dprint-plugin-toml
                   ]
                 )
                 ++ [
-                  "${pkgs.callPackage ../../pkgs/by-name/dprint-plugin-markdown.nix { }}/plugin.wasm"
                   "${pkgs.callPackage ../../pkgs/by-name/dprint-plugin-shuck.nix { }}/plugin.wasm"
                 ];
               markdown = {

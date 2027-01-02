@@ -9,23 +9,20 @@
     '';
 
     includes = [
-      {
-        __isPolicy = true;
-        name = "apps/shell/fish/babelfish";
-        fn =
-          {
-            host ? null,
-            home ? null,
-            ...
-          }:
-          lib.optional (host != null && (host.class or null) == "nixos" && home == null) (
-            den.lib.policy.provide {
-              class = "nixos";
-              module.programs.fish.useBabelfish = true;
-              receiver = host;
-            }
-          );
-      }
+      (den.lib.policy.mkPolicy "apps/shell/fish/babelfish" (
+        {
+          host ? null,
+          home ? null,
+          ...
+        }:
+        lib.optional (host != null && (host.class or null) == "nixos" && home == null) (
+          den.lib.policy.provide {
+            class = "nixos";
+            module.programs.fish.useBabelfish = true;
+            receiver = host;
+          }
+        )
+      ))
     ];
 
     homeManager = {

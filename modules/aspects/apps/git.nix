@@ -9,12 +9,11 @@
     homeManager =
       {
         config,
-        identity,
         user,
         ...
       }:
       let
-        inherit (builtins.head identity) name email;
+        inherit (user.identity) name email;
       in
       {
         programs.git = {

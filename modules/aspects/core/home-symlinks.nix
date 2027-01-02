@@ -96,9 +96,11 @@ let
     that live in the checkouts themselves (steps 1 and 2 above) are made on the
     next switch.
   '';
+in
+{
+  den.aspects.core.home-symlinks = {
+    inherit description;
 
-  symlinks = _: {
-    name = "home-symlinks";
     homeManager =
       {
         config,
@@ -274,11 +276,5 @@ let
               '';
         };
       };
-  };
-in
-{
-  den.aspects.core.home-symlinks = {
-    inherit description;
-    includes = [ symlinks ];
   };
 }

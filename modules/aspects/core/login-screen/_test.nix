@@ -138,16 +138,16 @@ in
 {
   name = "login-screen";
 
+  # It takes about 6 minutes in CI. Each wait can take 15 by default.
+  globalTimeout = 15 * 60;
+
   nodes.machine = {
     imports = [
       ./_module.nix
       ../wayland-session/_lock.nix
     ];
 
-    garden.login-screen = {
-      enable = true;
-      user = "alice";
-    };
+    garden.login-screen.user = "alice";
     programs.niri = {
       enable = true;
       package = niri;
@@ -189,6 +189,10 @@ in
     ];
 
     virtualisation.memorySize = 2048;
+
+    # The same as on rose-linux. Tests print every kernel message, so a driver that
+    # loads late would write on the console behind the login screen.
+    boot.consoleLogLevel = pkgs.lib.mkForce 3;
   };
 
   testScript = ''

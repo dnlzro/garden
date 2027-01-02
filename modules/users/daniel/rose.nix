@@ -17,6 +17,7 @@
       apps.aerospace
       apps.ai.parakeet-mlx
       apps.browsers.ardia
+      apps.ghostty
       apps.iina
       apps.mole
       apps.sonora

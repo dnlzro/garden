@@ -32,6 +32,8 @@ Terms used here are either Den's (defined as this repo uses them) or this repo's
 
 **Battery**: A ready-made **Aspect** that ships with Den, such as `host-aspects` or `user-shell`. _Avoid_: built-in, provider
 
+**Workaround**: Configuration that makes up for a bug or a missing feature upstream, and goes once upstream has its own fix. Where Nix can tell that it does, the workaround sets a warning that says what to remove. It sits beside what it fixes, or in a `workarounds.nix` if a **Host** or **Aspect** has several. _Avoid_: hack, quirk, patch
+
 ### Data flow
 
 **Attribute value**: A piece of structured data that an **Aspect** emits under an **Attribute**, without knowing who will read it. _Avoid_: quirk
