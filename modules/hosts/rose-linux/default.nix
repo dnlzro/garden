@@ -79,6 +79,12 @@ in
       # profiles with `powerprofilesctl`.
       services.power-profiles-daemon.enable = true;
 
+      # UPower defaults to HybridSleep, which needs hibernation support and a
+      # disk swap area. Aurora's kernel leaves hibernation out and this host
+      # only uses in-RAM zram swap, so make the clean shutdown fallback
+      # explicit.
+      services.upower.criticalPowerAction = "PowerOff";
+
       # Aurora's Apple Silicon mpv defaults (nixos-aurora#876): hardware video
       # decoding, no redundant Vulkan async queues, and no uncompressed
       # RGBA16F swapchains for standard-gamut SDR video.
