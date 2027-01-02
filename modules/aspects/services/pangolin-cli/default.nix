@@ -18,11 +18,6 @@ let
       sudo pangolin service status client
       sudo pangolin service logs client
 
-    SSH reaches other hosts through Pangolin by their bare name (`ssh aloe`),
-    when they run Newt (see pangolin-resources). SSH tries the host's alias
-    (aloe.internal) first, which the client resolves, and falls back to the
-    bare name if the alias doesn't resolve.
-
     To set up a new host, from the devshell, run `agenix generate`, then
     `agenix rekey`. The client keeps trying to connect until Pangolin's host
     has been deployed with it.
@@ -53,33 +48,9 @@ let
       };
 
       os =
-        {
-          pkgs,
-          ssh-host-keys,
-          ...
-        }:
-        let
-          hostKeys = garden.lib.ssh.sortHostKeys ssh-host-keys;
-        in
+        { pkgs, ... }:
         {
           environment.systemPackages = [ pkgs.pangolin-cli ];
-
-          # `ssh aloe` looks for aloe.internal first (see
-          # garden.lib.pangolin.hostAlias). Only for the fleet's bare names,
-          # so other names never wait on an extra lookup.
-          programs.ssh.extraConfig = ''
-            Host ${lib.concatMapStringsSep " " (key: key.hostName) hostKeys}
-              CanonicalizeHostname yes
-              CanonicalDomains ${garden.lib.pangolin.hostDomain}
-              CanonicalizeMaxDots 0
-          '';
-
-          # SSH checks the host's key under the name it ends up using
-          programs.ssh.knownHosts = lib.listToAttrs (
-            map (key: lib.nameValuePair key.name { hostNames = [ (garden.lib.pangolin.hostAlias key) ]; }) (
-              garden.lib.ssh.generated hostKeys
-            )
-          );
 
           age.secrets.pangolin-cli-env = {
             rekeyFile = envFile;
@@ -161,8 +132,7 @@ in
     inherit description;
     includes = [
       hostAspect
-      # Every host's key and name, from secrets.ssh-keys.hosts
-      den.aspects.secrets.ssh-keys.fleet
+      den.aspects.services.pangolin.ssh
     ];
   };
 }
