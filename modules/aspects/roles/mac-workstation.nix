@@ -15,6 +15,7 @@
       macos.bennie
       macos.defaults._ # Every area
       macos.hushlogin
+      macos.launchd-env
       macos.link-apps
       macos.pared
       macos.startup-chime

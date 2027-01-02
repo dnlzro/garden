@@ -20,13 +20,12 @@
     den.aspects.core.hostname
   ];
 
-  # The `core` and `macos` ones are only Home Manager config, so a host with no
+  # The `core` ones are only Home Manager config, so a host with no
   # users has no use for them
   den.schema.user.includes = [
     den.aspects.core.checkouts
     den.aspects.core.home-symlinks
     den.aspects.core.xdg
-    den.aspects.macos.launchd-env
     den.aspects.secrets.agenix.users
     den.aspects.secrets.ssh-keys.users
   ];
