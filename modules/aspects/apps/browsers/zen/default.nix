@@ -4,14 +4,14 @@
 }:
 let
 
-  # Rename the app to "Zen", so it isn't "Zen Browser (Beta)"
-  zenPackage =
-    inputs':
-    inputs'.zen-browser.packages.beta-unwrapped.override {
-      applicationName = "Zen";
-    };
+  # Built against this host's `pkgs`, so a host on another `nixpkgs` pin doesn't
+  # pull a second glibc/GTK/FFmpeg closure
+  zenPackage = pkgs: (import inputs.zen-browser { inherit pkgs; }).beta-unwrapped;
 
-  zenApp = inputs': "${zenPackage inputs'}/Applications/Zen.app";
+  # Rename the app to "Zen", so it isn't "Zen Browser (Beta)"
+  zenMacPackage = pkgs: (zenPackage pkgs).override { applicationName = "Zen"; };
+
+  zenApp = pkgs: "${zenMacPackage pkgs}/Applications/Zen.app";
 in
 {
   flake-file.inputs = {
@@ -32,7 +32,6 @@ in
     homeManager =
       {
         config,
-        inputs',
         pkgs,
         ...
       }:
@@ -58,17 +57,14 @@ in
         # modules/hosts/rose-linux/firefox.nix.
         programs.zen-browser = {
           enable = true;
-          # On Linux, build against this host's `pkgs` so a host on another
-          # `nixpkgs` pin doesn't pull a second glibc/GTK/FFmpeg closure.
-          #
           # NOTE: Zen's module only injects `policies` and
           # `enablePrivateDesktopEntry` into its default package, so pass them
           # through here.
           unwrappedPackage =
             if pkgs.stdenv.hostPlatform.isDarwin then
-              zenPackage inputs'
+              zenMacPackage pkgs
             else
-              (import inputs.zen-browser { inherit pkgs; }).beta-unwrapped.override {
+              (zenPackage pkgs).override {
                 inherit (config.programs.zen-browser) policies enablePrivateDesktopEntry;
               };
         };
@@ -76,12 +72,12 @@ in
         home.file."${config.programs.zen-browser.configPath}/profiles.ini".force = true;
       };
 
-    dock-apps = { inputs', ... }: [ (zenApp inputs') ];
+    dock-apps = { pkgs, ... }: [ (zenApp pkgs) ];
 
     file-types =
-      { inputs', ... }:
+      { pkgs, ... }:
       {
-        app = zenApp inputs';
+        app = zenApp pkgs;
         utis = [
           "public.html"
           "public.xhtml"
