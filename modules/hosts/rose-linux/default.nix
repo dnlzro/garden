@@ -85,6 +85,10 @@ in
       # explicit.
       services.upower.criticalPowerAction = "PowerOff";
 
+      # Aurora configures GameMode to pin games to P-cores while keeping
+      # `schedutil`, but only turns it on for KDE and GNOME.
+      programs.gamemode.enable = true;
+
       # Aurora's Apple Silicon mpv defaults (nixos-aurora#876): hardware video
       # decoding, no redundant Vulkan async queues, and no uncompressed
       # RGBA16F swapchains for standard-gamut SDR video.
