@@ -189,6 +189,10 @@ in
     ];
 
     virtualisation.memorySize = 2048;
+
+    # The same as on rose-linux. Tests print every kernel message, so a driver that
+    # loads late would write on the console behind the login screen.
+    boot.consoleLogLevel = pkgs.lib.mkForce 3;
   };
 
   testScript = ''
