@@ -9,15 +9,24 @@ let
     otherwise get no home directory and stay hidden. Each user on a darwin host
     needs an explicit `uid`.
   '';
+in
+{
+  den.aspects.core.define-user = {
+    inherit description;
 
-  # On NixOS, the `isNormalUser = true` from Den's define-user battery implies
-  # `createHome = true`. nix-darwin has no `isNormalUser`: it only creates
-  # users listed in `users.knownUsers`, defaults them to `createHome = false`
-  # and `isHidden = true`, and can't allocate UIDs.
-  darwinParity = { host, user, ... }: {
-    name = "core/define-user/darwin-parity/${user.userName}@${host.name}";
+    includes = [ den.batteries.define-user ];
+
+    # On NixOS, the `isNormalUser = true` from Den's define-user battery implies
+    # `createHome = true`. nix-darwin has no `isNormalUser`: it only creates
+    # users listed in `users.knownUsers`, defaults them to `createHome = false`
+    # and `isHidden = true`, and can't allocate UIDs.
     darwin =
-      { config, ... }:
+      {
+        config,
+        host,
+        user,
+        ...
+      }:
       {
         # Checks the final value, so a UID set on `users.users.<name>.uid`
         # instead of `den.hosts.<system>.<host>.users.<user>.uid` also passes.
@@ -49,15 +58,5 @@ let
           uid = lib.mkDefault user.uid;
         };
       };
-  };
-in
-{
-  den.aspects.core.define-user = {
-    inherit description;
-
-    includes = [
-      den.batteries.define-user
-      darwinParity
-    ];
   };
 }
