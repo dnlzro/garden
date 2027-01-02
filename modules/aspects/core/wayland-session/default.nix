@@ -7,8 +7,9 @@
       that its config names. `apps.niri` brings it.
 
       The power button locks the screen, then the machine goes to sleep after 30
-      seconds without activity, like on a Mac. Closing the lid locks the screen
-      before it sleeps. The lock screen looks and works like `core.login-screen`,
+      seconds without activity, like on a Mac. Leaving it idle dims, turns off
+      the display, locks, and sleeps (faster on battery), unless "Keep awake" is
+      turned on in the sidebar. Closing the lid locks the screen before it sleeps. The lock screen looks and works like `core.login-screen`,
       and takes a fingerprint or the password. If it crashes, the screen stays
       locked while it starts again.
     '';
