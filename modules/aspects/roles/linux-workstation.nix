@@ -1,4 +1,10 @@
 { den, ... }:
+let
+  sessionMemory = {
+    MemoryMin = "256M";
+    MemoryLow = "512M";
+  };
+in
 {
   den.aspects.roles.linux-workstation = {
     description = ''
@@ -26,11 +32,23 @@
       # Skip weekly SSD TRIM while running on battery
       systemd.services.fstrim.unitConfig.ConditionACPower = true;
 
-      # NixOS runs `systemd-oomd` with nothing to watch by default. Scoping it
-      # to `app.slice` spares the compositor in `session.slice`.
-      systemd.user.slices.app.sliceConfig = {
-        ManagedOOMMemoryPressure = "kill";
-        ManagedOOMSwap = "kill";
+      # Propagate memory protection down to `session.slice` so the compositor,
+      # bar, and audio aren't reclaimed under memory pressure
+      systemd.slices.user.sliceConfig = sessionMemory;
+      systemd.slices."user-".sliceConfig = sessionMemory;
+      systemd.services."user@".serviceConfig = sessionMemory;
+
+      systemd.user.slices = {
+        # NixOS runs `systemd-oomd` with nothing to watch by default. Scoping it
+        # to `app.slice` spares the compositor in `session.slice`.
+        app.sliceConfig = {
+          ManagedOOMMemoryPressure = "kill";
+          ManagedOOMSwap = "kill";
+        };
+        session.sliceConfig = sessionMemory // {
+          ManagedOOMMemoryPressure = "auto";
+          ManagedOOMSwap = "auto";
+        };
       };
     };
   };
