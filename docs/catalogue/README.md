@@ -40,6 +40,7 @@ This page is generated from the aspects' descriptions and the metadata's declara
 | [`apps.iina`](../../modules/aspects/apps/iina.nix) | IINA, a video and audio player for macOS. It can open video and audio files (see `macos.file-handlers`). |
 | [`apps.jj`](../../modules/aspects/apps/jj.nix) | Jujutsu (`jj`), a version-control tool that works on Git repos, with jjui. It uses your name and email from your `identity`, signs commits with your SSH key when you push them, and `jj push` runs the repo's pre-push hooks first. |
 | [`apps.mole`](../../modules/aspects/apps/mole.nix) | Mole, for cleaning up and checking on a Mac from the terminal. |
+| [`apps.mpv`](../../modules/aspects/apps/mpv.nix) | mpv, a video and audio player, with the ModernZ on-screen controls and thumbfast for seek-bar previews. |
 | [`apps.nh`](../../modules/aspects/apps/nh.nix) | nh, a nicer front end for switching to a new configuration, pointed at your flake's checkout (`home.flakeDirectory`). |
 | [`apps.niri`](../../modules/aspects/apps/niri/default.nix) | Niri, a scrollable-tiling Wayland compositor for NixOS, with its default key bindings. Its config is linked in place so you can edit it without a rebuild. |
 | [`apps.nixpkgs-track`](../../modules/aspects/apps/nixpkgs-track.nix) | nixpkgs-track, which shows the branches a nixpkgs pull request has reached. It can also save a list of pull requests to check later. |

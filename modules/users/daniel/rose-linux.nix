@@ -3,6 +3,7 @@
 {
   den.aspects.rose-linux.daniel = {
     includes = with den.aspects; [
+      apps.mpv
       apps.thunderbird
     ];
 
