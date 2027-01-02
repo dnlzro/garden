@@ -65,7 +65,7 @@ let
         timeout 1800 'idle-action ac lock' \
         before-sleep '
           idle-action resume
-          lock-screen --stay-awake &
+          lock-screen --at-once &
           for _ in $(seq 40); do
             [ ! -e "$XDG_RUNTIME_DIR/lock-screen/locked" ] || break
             sleep 0.1
