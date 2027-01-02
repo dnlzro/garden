@@ -5,7 +5,7 @@
 
 NixOS on `aarch64-linux`, with no Users. Its aspect is in [`modules/hosts/dew`](../../modules/hosts/dew/default.nix).
 
-These are the aspects dew gets, from its own aspect, its Roles, and the Default aspect. To see why it gets one, follow the route in the [README](../../README.md#how-a-hosts-aspects-are-chosen). The descriptions are in the [catalogue](README.md).
+These are the aspects dew gets, from its own aspect, its Roles, and the Default aspect. To see why it gets one, follow the route in the [README](../../README.md#how-a-host-is-composed). The descriptions are in the [catalogue](README.md).
 
 | Aspect | What it's for |
 | ------ | ------------- |

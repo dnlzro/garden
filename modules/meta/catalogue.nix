@@ -298,7 +298,7 @@ let
           "and the Default aspect"
         else
           "the Default aspect, and its Users, with a mark for each one a User gets"
-      }. To see why it gets one, follow the route in the [README](../../README.md#how-a-hosts-aspects-are-chosen). The descriptions are in the [catalogue](README.md).
+      }. To see why it gets one, follow the route in the [README](../../README.md#how-a-host-is-composed). The descriptions are in the [catalogue](README.md).
 
       | Aspect ${lib.concatMapStrings (user: "| `${user.name}` ") users}| What it's for |
       | ------ ${lib.concatMapStrings (_: "| :-: ") users}| ------------- |
@@ -426,7 +426,7 @@ let
     ${header}
     # Settings
 
-    Every [setting](../../README.md#settings) that this flake's aspects declare. A Host setting goes under `den.hosts.<system>.<host>.settings`, and a User setting under `den.users.<user>.settings`, at the setting's path. Hosts and Users share one settings type, so whether a setting is a Host's or a User's comes from its aspect: whether it reads it from `host.settings` or `user.settings`.
+    Every [setting](../../README.md#how-a-host-is-composed) that this flake's aspects declare. A Host setting goes under `den.hosts.<system>.<host>.settings`, and a User setting under `den.users.<user>.settings`, at the setting's path. Hosts and Users share one settings type, so whether a setting is a Host's or a User's comes from its aspect: whether it reads it from `host.settings` or `user.settings`.
 
     This page is generated from the settings' declarations (see [`modules/meta/catalogue.nix`](../../modules/meta/catalogue.nix)), so edit those, not this. The [aspect catalogue](README.md) lists the aspects themselves.
 

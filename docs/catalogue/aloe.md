@@ -5,7 +5,7 @@
 
 NixOS on `x86_64-linux`, with no Users. Its aspect is in [`modules/hosts/aloe`](../../modules/hosts/aloe/default.nix).
 
-These are the aspects aloe gets, from its own aspect, its Roles, and the Default aspect. To see why it gets one, follow the route in the [README](../../README.md#how-a-hosts-aspects-are-chosen). The descriptions are in the [catalogue](README.md).
+These are the aspects aloe gets, from its own aspect, its Roles, and the Default aspect. To see why it gets one, follow the route in the [README](../../README.md#how-a-host-is-composed). The descriptions are in the [catalogue](README.md).
 
 | Aspect | What it's for |
 | ------ | ------------- |

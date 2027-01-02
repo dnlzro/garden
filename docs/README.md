@@ -1,6 +1,6 @@
 # Docs
 
-New to the flake? Start with the [README](../README.md), which walks through how it's laid out and how to add to it.
+New to the flake? Start with the [README](../README.md), which walks through how it's laid out and how a host is put together.
 
 ## Aspects
 

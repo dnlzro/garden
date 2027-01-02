@@ -5,7 +5,7 @@
 
 NixOS on `aarch64-linux`, with `daniel` as its User. Its aspect is in [`modules/hosts/rose-linux`](../../modules/hosts/rose-linux/default.nix).
 
-These are the aspects rose-linux gets, from its own aspect, its Roles, the Default aspect, and its Users, with a mark for each one a User gets. To see why it gets one, follow the route in the [README](../../README.md#how-a-hosts-aspects-are-chosen). The descriptions are in the [catalogue](README.md).
+These are the aspects rose-linux gets, from its own aspect, its Roles, the Default aspect, and its Users, with a mark for each one a User gets. To see why it gets one, follow the route in the [README](../../README.md#how-a-host-is-composed). The descriptions are in the [catalogue](README.md).
 
 | Aspect | `daniel` | What it's for |
 | ------ | :-: | ------------- |
