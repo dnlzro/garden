@@ -43,6 +43,7 @@ Singleton {
         return wifi?.state === ConnectionState.Connecting ? "Connecting…" : "Not connected";
     }
     readonly property bool wifiDown: wifi !== null && !wifi.connected && wifi.state !== ConnectionState.Connecting
+    property bool stayAwake: false
 
     function duration(seconds: real): string {
         const minutes = Math.max(1, Math.round(seconds / 60));
@@ -73,5 +74,13 @@ Singleton {
                 clock.enabled = true;
             }
         }
+    }
+
+    // Keeps the machine from dimming or sleeping while idle. Holding a flock
+    // ensures a crash releases it on its own, and systemd-inhibit lets systemd
+    // know too.
+    Process {
+        running: root.stayAwake
+        command: ["setpriv", "--pdeathsig", "TERM", "sh", "-c", "exec flock \"$XDG_RUNTIME_DIR/stay-awake\" setpriv --pdeathsig TERM systemd-inhibit --what=idle --who=\"Keep awake\" --why=\"Turned on in the bar\" sleep infinity"]
     }
 }

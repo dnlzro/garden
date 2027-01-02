@@ -13,9 +13,9 @@
       Its side bar is made with Quickshell, and shows a map of the workspaces and
       their columns, the time and date in binary, the volume, and the battery. The
       volume moves with what's playing. Point at a part to read it, scroll on the
-      volume to change it, or click for a menu: a calendar at the top, and Wi-Fi and
-      power modes at the bottom. Mod+B switches between Peek, where the bar is
-      always there, and Tuck, where it hides when windows need the space.
+      volume to change it, or click for a menu: a calendar at the top, and Wi-Fi,
+      Keep awake, and power modes at the bottom. Mod+B switches between Peek, where
+      the bar is always there, and Tuck, where it hides when windows need the space.
 
       The bar also places windows. The first one in a workspace fills it, a second one
       shares it, and any after that get half the screen. Floating windows start in the

@@ -120,6 +120,66 @@ Menu {
         }
     }
 
+    Item {
+        width: parent.width
+        height: 48
+
+        Label {
+            id: awakeTitle
+
+            text: "Keep awake"
+        }
+
+        Label {
+            anchors.top: awakeTitle.bottom
+            width: parent.width - 36
+            text: System.stayAwake ? "On" : "Off"
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            color: Theme.quiet
+            font.pixelSize: 12
+        }
+
+        Row {
+            anchors.right: parent.right
+            y: 9
+            spacing: 2
+
+            Block {
+                width: System.stayAwake ? 19 : 5
+                height: 14
+                color: System.stayAwake ? Theme.ink : Theme.low
+
+                Behavior on width {
+                    NumberAnimation {
+                        duration: 140
+                    }
+                }
+            }
+
+            Block {
+                width: System.stayAwake ? 5 : 19
+                height: 14
+                color: Theme.low
+
+                Behavior on width {
+                    NumberAnimation {
+                        duration: 140
+                    }
+                }
+            }
+        }
+
+        HoverHandler {
+            cursorShape: Qt.PointingHandCursor
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: System.stayAwake = !System.stayAwake
+        }
+    }
+
     Row {
         id: segments
 
