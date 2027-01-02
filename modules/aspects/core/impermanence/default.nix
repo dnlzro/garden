@@ -7,45 +7,7 @@
 let
   inherit (lib) mkOption types;
 
-  absolutePath = types.strMatching "/.+" // {
-    description = "absolute path";
-  };
-
-  entryType = types.either absolutePath (
-    types.submodule {
-      options = {
-        directory = mkOption {
-          type = types.nullOr absolutePath;
-          default = null;
-          description = "A directory to keep. Set either this or `file`.";
-        };
-        file = mkOption {
-          type = types.nullOr absolutePath;
-          default = null;
-          description = ''
-            A file to keep. Prefer keeping its whole directory: a program that
-            saves by replacing the file can't replace one that's kept on its
-            own.
-          '';
-        };
-        user = mkOption {
-          type = types.str;
-          default = "root";
-          description = "Who owns the directory when it's first made.";
-        };
-        group = mkOption {
-          type = types.str;
-          default = "root";
-          description = "The directory's group when it's first made.";
-        };
-        mode = mkOption {
-          type = types.str;
-          default = "0755";
-          description = "The directory's permissions when it's first made.";
-        };
-      };
-    }
-  );
+  inherit (import ./_types.nix { inherit lib; }) absolutePath entryType;
 
   description = ''
     Impermanence (https://github.com/nix-community/impermanence): the host

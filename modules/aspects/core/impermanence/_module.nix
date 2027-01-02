@@ -9,6 +9,7 @@
 }:
 let
   cfg = config.garden.impermanence;
+  inherit (import ./_types.nix { inherit lib; }) absolutePath entryType;
 
   rootSubvolume = "root";
   ranFile = "/run/wipe-root-ran";
@@ -19,10 +20,9 @@ let
     cache = "/cache";
   };
 
-  normalize = entry: if lib.isString entry then { directory = entry; } else entry;
-  isFile = entry: entry.file or null != null;
+  isFile = entry: entry.file != null;
   pathOf = entry: if isFile entry then entry.file else entry.directory;
-  entriesOf = kind: lib.unique (map normalize cfg.${kind});
+  entriesOf = kind: lib.unique cfg.${kind};
 
   kept = lib.concatLists (
     lib.mapAttrsToList (
@@ -180,7 +180,7 @@ in
       entries =
         description:
         lib.mkOption {
-          type = lib.types.listOf lib.types.raw;
+          type = lib.types.listOf entryType;
           default = [ ];
           inherit description;
         };
@@ -189,7 +189,7 @@ in
       persist = entries "What to keep in `/persist`.";
       cache = entries "What to keep in `/cache`.";
       ephemeral = lib.mkOption {
-        type = lib.types.listOf lib.types.str;
+        type = lib.types.listOf absolutePath;
         default = [ ];
         description = "Paths that are wiped on purpose.";
       };
@@ -217,7 +217,7 @@ in
         message = "core.impermanence: `/nix`, `/home`, `/persist`, and `/cache` each need their own mount, or the wipe would delete them.";
       }
       {
-        assertion = lib.all (entry: (entry.file or null == null) != (entry.directory or null == null)) (
+        assertion = lib.all (entry: (entry.file == null) != (entry.directory == null)) (
           entriesOf "persist" ++ entriesOf "cache"
         );
         message = "core.impermanence: every `persist` and `cache` entry needs either `directory` or `file`, and not both.";
@@ -253,18 +253,14 @@ in
       lib.nameValuePair store {
         hideMounts = true;
         files = map (entry: { inherit (entry) file; }) entries.right;
-        directories = map (
-          entry:
-          lib.filterAttrs (
-            name: _:
-            lib.elem name [
-              "directory"
-              "user"
-              "group"
-              "mode"
-            ]
-          ) entry
-        ) entries.wrong;
+        directories = map (entry: {
+          inherit (entry)
+            directory
+            user
+            group
+            mode
+            ;
+        }) entries.wrong;
       }
     ) stores;
 
