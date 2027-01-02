@@ -13,16 +13,7 @@
     includes = with den.aspects; [
       core.comin.nightly
       macos.bennie
-      macos.defaults.appearance
-      macos.defaults.dock
-      macos.defaults.finder
-      macos.defaults.keyboard
-      macos.defaults.locale
-      macos.defaults.menubar
-      macos.defaults.privacy
-      macos.defaults.screenshots
-      macos.defaults.trackpad
-      macos.defaults.windows
+      macos.defaults._ # Every area
       macos.hushlogin
       macos.link-apps
       macos.pared
