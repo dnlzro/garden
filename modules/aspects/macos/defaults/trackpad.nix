@@ -1,41 +1,23 @@
-{
-  den,
-  ...
-}:
-let
-
-  tapToClick = {
-    name = "tap-to-click";
-    homeDarwin.targets.darwin = {
-      defaults."com.apple.AppleMultitouchTrackpad".Clicking = true;
-      currentHostDefaults.NSGlobalDomain."com.apple.mouse.tapBehavior" = 1;
-    };
-  };
-
-  noForceClick = {
-    name = "no-force-click";
-    homeDarwin.targets.darwin.defaults = {
-      "com.apple.AppleMultitouchTrackpad".ForceSuppressed = true;
-      NSGlobalDomain."com.apple.trackpad.forceClick" = false;
-    };
-  };
-
-  silentClicking = {
-    name = "silent-clicking";
-    homeDarwin.targets.darwin.defaults."com.apple.AppleMultitouchTrackpad".ActuationStrength = 0;
-  };
-in
+{ den, ... }:
 {
   den.aspects.macos.defaults.trackpad = {
     description = ''
       The trackpad: tap to click, no Force Click, and quieter clicks.
     '';
 
-    includes = [
-      den.aspects.macos.defaults.apply
-      tapToClick
-      noForceClick
-      silentClicking
-    ];
+    includes = [ den.aspects.macos.defaults.apply ];
+
+    homeDarwin.targets.darwin = {
+      # Tap to click
+      defaults."com.apple.AppleMultitouchTrackpad".Clicking = true;
+      currentHostDefaults.NSGlobalDomain."com.apple.mouse.tapBehavior" = 1;
+
+      # No Force Click
+      defaults."com.apple.AppleMultitouchTrackpad".ForceSuppressed = true;
+      defaults.NSGlobalDomain."com.apple.trackpad.forceClick" = false;
+
+      # Quieter clicks
+      defaults."com.apple.AppleMultitouchTrackpad".ActuationStrength = 0;
+    };
   };
 }
