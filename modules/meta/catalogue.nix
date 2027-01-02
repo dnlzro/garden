@@ -44,15 +44,7 @@ let
       ;
   };
   hostPage = import ./_catalogue/host-page.nix { inherit definitions lib markdown; };
-  settingsPage = import ./_catalogue/settings-page.nix {
-    inherit
-      config
-      definitions
-      lib
-      markdown
-      options
-      ;
-  };
+  settingsPage = import ./_catalogue/settings-page.nix { inherit definitions lib markdown; };
 
   undescribed = lib.attrNames (
     lib.filterAttrs (_: aspect: aspect.description == null) definitions.aspects

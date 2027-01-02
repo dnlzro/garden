@@ -52,8 +52,8 @@ let
     else
       [ value ];
 
-  # Every aspect in one definition, as `{ path; description; }`, read from the
-  # definition as written. `path` is the aspect's name, as a list.
+  # Every aspect in one definition, as `{ path; description; settings; }`, read
+  # from the definition as written. `path` is the aspect's name, as a list.
   aspectsIn = path: value: lib.concatMap (aspectsIn' path) (contentsOf value);
   aspectsIn' =
     path: value:
@@ -62,6 +62,7 @@ let
       lib.optional (path != [ ] && !lib.all (k: isNested k value.${k}) (lib.attrNames value)) {
         inherit path;
         description = value.description or null;
+        settings = value.settings or { };
       }
       ++ lib.concatLists (
         lib.mapAttrsToList (
@@ -76,6 +77,7 @@ let
       lib.optional (path != [ ]) {
         inherit path;
         description = null;
+        settings = { };
       };
 
   # Each public definition's aspects, with the file it's in
@@ -125,8 +127,7 @@ in
   inherit
     aspects
     contentsOf
-    isPublic
-    isStructuralKey
+    definitions
     metadata
     root
     ;

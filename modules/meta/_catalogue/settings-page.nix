@@ -1,78 +1,44 @@
-# The settings page: every setting that this flake's own files declare.
-# They're found the way the settings walker (../../den/schema/_settings-type.nix)
-# finds them, but in each public definition as written, so Pleasance's are
-# left out.
+# The settings page: every setting that this flake's own files declare, so
+# Pleasance's are left out. The ones on a Host's or User's own aspect are too,
+# since the catalogue doesn't cover those aspects.
 {
-  config,
   definitions,
   lib,
   markdown,
-  options,
 }:
 let
-  inherit (definitions)
-    contentsOf
-    isPublic
-    isStructuralKey
-    root
-    ;
+  inherit (definitions) contentsOf root;
   inherit (markdown) defaultOf header render;
 
-  # Keys that the settings walker skips: Den's structural keys, and, below the
-  # top level, Class names and Attributes
-  skipKey =
-    isRoot: k:
-    isStructuralKey k || (!isRoot && (config.den.classes ? ${k} || config.den.attributes ? ${k}));
+  # An aspect's `settings` can be a module, like `{ options = …; }`
+  optionsOf = raw: if raw ? options || raw ? config || raw ? imports then raw.options or { } else raw;
 
-  # Every setting in one definition, as `{ aspect; path; option; }`. `aspect`
-  # is the declaring aspect's name, and `path` the setting's, as lists.
+  # Every option in an aspect's settings, as `{ path; option; }`
   settingsIn =
     path: value:
-    lib.concatMap (
-      value:
-      lib.optionals (builtins.isAttrs value) (
-        lib.optionals (path != [ ]) (optionsIn path [ ] (ownSettings (value.settings or { })))
-        ++ lib.concatLists (
-          lib.mapAttrsToList (
-            k: child: lib.optionals (!skipKey (path == [ ]) k) (settingsIn (path ++ [ k ]) child)
-          ) value
-        )
-      )
-    ) (contentsOf value);
-
-  # An aspect's `settings` can be a module, like `{ options = …; }`
-  ownSettings =
-    raw: if raw ? options || raw ? config || raw ? imports then raw.options or { } else raw;
-
-  optionsIn =
-    aspect: path: value:
     if value._type or null == "option" then
       [
         {
-          inherit aspect;
-          path = aspect ++ path;
+          inherit path;
           option = value;
         }
       ]
     else if builtins.isAttrs value then
-      lib.concatLists (lib.mapAttrsToList (k: optionsIn aspect (path ++ [ k ])) value)
+      lib.concatLists (lib.mapAttrsToList (k: settingsIn (path ++ [ k ])) value)
     else
       [ ];
 
   settings = lib.sort (a: b: a.name < b.name) (
     lib.concatMap (
       def:
-      map (
-        setting:
-        setting
-        // {
-          name = lib.concatStringsSep "." setting.path;
-          aspectName = lib.concatStringsSep "." setting.aspect;
-          file = lib.removePrefix root def.file;
-          text = builtins.readFile def.file;
-        }
-      ) (settingsIn [ ] (def.value.aspects or { }))
-    ) (lib.filter (def: isPublic def.file) options.den.definitionsWithLocations)
+      map (setting: {
+        inherit (setting) option;
+        inherit (def) file;
+        name = lib.concatStringsSep "." setting.path;
+        aspectName = lib.concatStringsSep "." def.path;
+        text = builtins.readFile (root + def.file);
+      }) (lib.concatMap (value: settingsIn def.path (optionsOf value)) (contentsOf def.settings))
+    ) definitions.definitions
   );
 
   # Hosts and Users share one settings type, so whether a setting is a Host's
